@@ -871,6 +871,10 @@ Object.assign(GIRACT, {
         .slice(0, 300),
       id = ntId(A.ay, ben.key);
     S.ntL = S.ntL || new Map();
+    if (gunler.length && not.length < 3) {
+      toast("Gerekçe zorunlu: neden boş gün istediğinizi yazın (ör. sınav).");
+      return;
+    }
     if (!gunler.length && !not) {
       if (S.ntL.has(id)) {
         S.ntL.delete(id);

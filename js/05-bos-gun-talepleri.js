@@ -75,7 +75,10 @@ function ntPanelHTML() {
            .join(", ")}</b>`
        : "Henüz gün seçilmedi."
    }</p>
-   <label class="fld" style="margin:0"><span>Özel durum / not <small class="muted">· nöbeti planlayan görür; sağlık ayrıntısı yazmayın</small></span><textarea class="in" rows="2" maxlength="300" data-ntnot${yaz ? "" : " disabled"} placeholder="ör. 12–14 arası şehir dışındayım; hafta içi nöbeti tercih ederim">${esc(f.not || "")}</textarea></label>
+   ${r && r.sonuc ? `<div class="lo-tl nt-sonuc"><b>Değerlendirme</b><div>${Object.entries(r.sonuc)
+     .sort()
+     .map(([t, s]) => `<span class="lo-s ${s.k === "kabul" ? "kabul" : "red"}">${+t.slice(8)} · ${s.k === "kabul" ? "karşılandı" : "reddedildi"}<small>${esc(s.n || "")}</small></span>`)
+     .join("")}</div></div>` : ""}<label class="fld" style="margin:0"><span>Gerekçe <b>(zorunlu)</b> <small class="muted">· ör. sınav, düğün; sağlık ayrıntısı yazmayın</small></span><textarea class="in" rows="2" maxlength="300" data-ntnot${yaz ? "" : " disabled"} placeholder="ör. 12–14 arası şehir dışındayım; hafta içi nöbeti tercih ederim">${esc(f.not || "")}</textarea></label>
    <div class="adder" style="margin:0">${yaz ? `<button type="button" class="btn pri" data-act="ntKaydet">${A.ad} talebini kaydet</button>${r ? `<button type="button" class="btn sm dng${S.arm === "nt:sil" ? " arm" : ""}" data-act="ntSil">${S.arm === "nt:sil" ? "Talep silinsin mi?" : "Talebi sil"}</button>` : ""}` : ""}<span class="muted nt-dr">${r ? `Kayıtlı talep: ${(r.gunler || []).length} gün · ${ndSaat(r.zaman)}` : "Kayıtlı talep yok"}${f.kirli ? " · kaydedilmemiş değişiklik var" : ""}</span></div>
    <p class="muted" style="margin:0;font-size:12px">Talepler mümkün olduğunca karşılanır. Aynı güne birden çok kişi boş isterse, önceki aylarda talebi karşılanmamış olana öncelik verilir.</p>
    ${!S._cw ? `<p class="note nd-izn">${ICO_I}<span>Bu hesapla sayfada değişiklik yapılamıyor.</span></p>` : ""}</div>`;

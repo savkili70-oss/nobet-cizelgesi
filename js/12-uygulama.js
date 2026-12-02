@@ -311,10 +311,11 @@ function uCizelgeHTML() {
       : "";
   /* nöbet sorumlusu: Excel'den liste yükleme (13-excel-aktar.js) */
   let ex = "";
-  if (S.canWrite && typeof exPanelHTML === "function")
+  if (S.canWrite && S.loF && typeof loPanelHTML === "function") ex = loPanelHTML();
+  else if (S.canWrite && typeof exPanelHTML === "function")
     ex = S.exF
       ? exPanelHTML()
-      : `<button type="button" class="u-kart u-exb" data-act="exAc"><span class="u-hz-i">${uSvg(U_IC.yukle)}</span><span class="u-li-m"><strong>Excel'den liste yükle</strong><small>Aylık çalışma listesini seçin; önizleyip çizelgeye işleyin</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
+      : `<div class="u-hizli"><button type="button" class="u-hz" data-act="loAc"><span class="u-hz-i">${uSvg(U_IC.takvim)}</span><strong>Otomatik liste oluştur</strong><small>Pazar sırası ve kurallarla</small></button><button type="button" class="u-hz" data-act="exAc"><span class="u-hz-i">${uSvg(U_IC.yukle)}</span><strong>Excel'den yükle</strong><small>Aylık çalışma listesi</small></button></div>`;
   if (v === "tablo") return seg + ex + `<div class="u-tablo">${ecHTML(+S.ecAy.slice(0, 4))}</div>`;
   return seg + ex + uAyBasHTML() + uGunHTML();
 }

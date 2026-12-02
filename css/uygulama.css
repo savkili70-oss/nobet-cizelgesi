@@ -1541,3 +1541,287 @@ div.iz-ac {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+/* ---------- Tablo görünümü (yeniden tasarım) ---------- */
+.u-tablo > section.card {
+  padding: 14px 0 12px;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.u-tablo > section.card > :not(.ec-tw) {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+.u-tablo .sec-h h3 {
+  font-size: 18px;
+}
+.u-tablo .ec-tb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.u-tablo .ec-tb .btn {
+  border: 0;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 27, 36, 0.08);
+}
+.u-tablo .ec-tb .btn.on,
+.u-tablo .ec-tb .btn.pri {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.u-tablo .ec-ay b {
+  font: 800 17px/1 var(--f-disp);
+  padding: 0 6px;
+}
+.u-tablo .ec-nbb {
+  border-radius: 14px;
+}
+.u-tablo .ec-tw {
+  overflow: auto;
+  max-height: 72vh;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  margin: 10px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.u-tablo .ec-t {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12.5px;
+  min-width: max-content;
+}
+.u-tablo .ec-t th,
+.u-tablo .ec-t td {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 3px 2px;
+  background: var(--surface);
+}
+.u-tablo .ec-t thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 8px 2px 6px;
+  text-align: center;
+  font-weight: 700;
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+}
+.u-tablo .ec-t thead th span {
+  display: block;
+  font: 800 13px/1.1 var(--f-disp);
+}
+.u-tablo .ec-t thead th small {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+.u-tablo .ec-t th.ec-u {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 132px;
+  max-width: 150px;
+  padding: 6px 10px 6px 14px;
+  text-align: left;
+  box-shadow: 1px 0 0 var(--line);
+}
+.u-tablo .ec-t thead th.ec-u {
+  z-index: 4;
+}
+.u-tablo .ec-t th.ec-u b {
+  display: block;
+  font: 700 13px/1.2 var(--f-disp);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.u-tablo .ec-t th.ec-u small {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.u-tablo .ec-t .hs,
+.u-tablo .ec-t td.hs {
+  background: color-mix(in srgb, var(--surface-2) 70%, var(--surface));
+}
+.u-tablo .ec-t thead th.bug {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: 0 0 10px 10px;
+}
+.u-tablo .ec-t thead th.bug small {
+  color: inherit;
+  opacity: 0.8;
+}
+.u-tablo .ec-t td.bug {
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+.u-tablo .ec-t td.ge .ec-h {
+  opacity: 0.55;
+}
+.u-tablo .ec-t tr.ec-gr th,
+.u-tablo .ec-t tr.ec-gr td {
+  padding: 10px 14px 4px;
+  background: var(--surface);
+  font: 800 11px/1 var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 0;
+}
+.u-tablo .ec-t tr.ec-ben th.ec-u {
+  box-shadow: inset 3px 0 0 var(--accent), 1px 0 0 var(--line);
+}
+.u-tablo .ec-t .ec-h {
+  width: 30px;
+  height: 28px;
+  margin: 0 auto;
+  border-radius: 9px;
+  border: 0;
+  display: grid;
+  place-items: center;
+  font: 700 11px/1 var(--f-body);
+  color: var(--muted);
+  background: transparent;
+}
+.u-tablo .ec-t .ec-h:not(:disabled):hover {
+  outline: 2px solid var(--accent);
+}
+.u-tablo .ec-t .ec-h.pl {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.u-tablo .ec-t .ec-h.pl.nb {
+  color: #fff;
+  background: var(--psi);
+  font-size: 12px;
+}
+.u-tablo .ec-t .ec-h.yz {
+  color: var(--faint);
+  background: transparent;
+  border: 1.5px dashed var(--line-2);
+}
+.u-tablo .ec-t .ec-h.tur-y {
+  color: var(--ok);
+  background: var(--ok-s);
+  font-size: 10px;
+}
+.u-tablo .ec-t .ec-h.tur-i,
+.u-tablo .ec-t .ec-h.tur-r,
+.u-tablo .ec-t .ec-h.tur-g {
+  color: var(--kim);
+  background: var(--kim-s);
+}
+.u-tablo .ec-t .ec-h.sel {
+  outline: 2.5px solid var(--ink);
+}
+.u-tablo .ec-t .ec-tp {
+  padding: 4px 10px;
+  text-align: center;
+  font: 700 12.5px/1 var(--f-body);
+}
+.u-tablo .ec-lg {
+  gap: 8px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.u-tablo .ec-lg .ec-h {
+  width: 22px;
+  height: 18px;
+  border-radius: 6px;
+}
+
+/* ---------- Otomatik liste paneli ---------- */
+.lo .u-ay {
+  margin: 6px 0 4px;
+}
+.lo-tw {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.lo-t {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.lo-t th,
+.lo-t td {
+  padding: 7px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.lo-t th {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--faint);
+  text-transform: uppercase;
+  background: var(--surface-2);
+}
+.lo-t tr:last-child td {
+  border-bottom: 0;
+}
+.lo-g tr.hs td {
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+.lo-y {
+  color: var(--faint);
+  font-size: 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: 6px;
+  padding: 0 4px;
+}
+.lo-tl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lo-tl > li,
+.nt-sonuc {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.lo-tl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.lo-s {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 5px 9px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.lo-s small {
+  font-weight: 500;
+  font-size: 11.5px;
+}
+.lo-s.kabul {
+  color: var(--ok);
+  background: var(--ok-s);
+}
+.lo-s.red {
+  color: var(--crit);
+  background: var(--crit-s);
+}
+.nt-sonuc {
+  margin: 0;
+}
