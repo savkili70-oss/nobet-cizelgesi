@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Nöbet Çizelgesi</title>
+<meta name="description" content="Sağlık birimi nöbet ve çalışma çizelgesi">
+<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1216" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- iPhone / iPad: "Ana Ekrana Ekle" ile uygulama gibi açılır -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nöbet">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/uygulama.css">
+<link rel="stylesheet" href="css/excel-aktar.css">
+</head>
+<body>
+<header class="ab" id="ab"><div class="ab-in">
+  <button type="button" class="ab-marka" data-act="nbUst" aria-label="Ana ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3.2"/><path d="M3.5 20c0-3.6 2.5-6 5.5-6 1.2 0 2.3.3 3.2.9"/><circle cx="17" cy="16.5" r="4.2"/><path d="M17 14.3v2.4l1.6 1"/></svg></button>
+  <div class="ab-bas"><h1 id="ab-baslik">Nöbet Çizelgesi</h1><small id="brand-sub">Sağlık birimi</small></div>
+  <div class="ab-ara">
+    <button type="button" id="zm-tg" class="zm-tg" data-act="zmTg" aria-label="Yazı boyutu" hidden>A<small>A</small></button>
+    <button type="button" id="kul-tg" class="edit-tg" data-act="kulGit" aria-label="Kullanıcılar" hidden></button>
+    <button type="button" id="cik-tg" class="edit-tg cik-tg" data-act="cikTg" aria-label="Çıkış" hidden></button>
+    <button type="button" id="ab-hesap" class="ab-av" data-act="uMenu" aria-label="Hesap menüsü" aria-haspopup="dialog" hidden></button>
+  </div>
+</div></header>
+<div class="shell full">
+  <main id="main"><div class="empty">Kayıtlar yükleniyor…</div></main>
+</div>
+<nav id="altmenu" class="am" aria-label="Ana menü" hidden></nav>
+<div id="u-menu" hidden></div>
+<div id="toast" hidden></div>
+
+<!-- Firebase: uygulama, giriş (Auth), veritabanı (Firestore), sunucu işlevleri (Functions). Ayrıntı: KURULUM.md -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+<script src="js/ayar.js"></script>
+<script src="js/00-firebase.js"></script>
+<script src="js/01-temel.js"></script>
+<script src="js/02-cizelge.js"></script>
+<script src="js/03-planlayici.js"></script>
+<script src="js/04-izin-bakiyesi.js"></script>
+<script src="js/05-bos-gun-talepleri.js"></script>
+<script src="js/06-degisim-talepleri.js"></script>
+<script src="js/07-giris.js"></script>
+<script src="js/08-kullanicilar.js"></script>
+<script src="js/11-toplu-kurulum.js"></script>
+<script src="js/09-sayfa.js"></script>
+<script src="js/12-uygulama.js"></script>
+<script src="js/13-excel-aktar.js"></script>
+<script src="js/10-baslat.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="tr" data-rol="yok">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kullanım kılavuzu · Nöbet Çizelgesi</title>
+<meta name="description" content="Nöbet Çizelgesi uygulamasının rol rol, adım adım kullanım kılavuzu">
+<meta name="theme-color" content="#f3f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1116" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<script>(function(h){h.classList.add("js");var R=/^(saglik|sofor|sorumlu|yonetici|diger)$/,x=location.hash.slice(1),r=R.test(x)?x:"";if(!r)try{r=localStorage.getItem("nobet-kilavuz-rol")||""}catch(e){}h.setAttribute("data-rol",R.test(r)?r:"yok")})(document.documentElement)</script>
+<style>
+:root{--bg:#f3f6f8;--surface:#fff;--surface-2:#eef2f5;--line:#e3e9ee;--line-2:#cdd6dd;--ink:#0f1b24;--muted:#5b6b77;--faint:#8e9ca6;--accent:#0d7a72;--accent-2:#14b8a6;--accent-ink:#fff;--accent-soft:#daf1ed;--psi:#e11d48;--psi-s:#ffe4e9;--kim:#7c3aed;--kim-s:#efe9fe;--ok:#0f9960;--ok-s:#d9f6e9;--warn:#c2620a;--warn-s:#fdf0dc;--crit:#dc2626;--crit-s:#fde4e4;--vurgu:#f59e0b;--cerceve:#0f1b24;--shadow:0 1px 2px rgba(15,27,36,.04),0 6px 20px rgba(15,27,36,.06);--f-disp:"Plus Jakarta Sans","Inter",-apple-system,"Segoe UI",Roboto,sans-serif;--f-body:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1116;--surface:#111b22;--surface-2:#17232b;--line:#1f2d36;--line-2:#2c3d48;--ink:#e8eff3;--muted:#9badb8;--faint:#6d808c;--accent:#2dd4bf;--accent-2:#5eead4;--accent-ink:#032420;--accent-soft:#0d322e;--psi:#fb7185;--psi-s:#3a1620;--kim:#a78bfa;--kim-s:#241b3c;--ok:#34d399;--ok-s:#0b2e22;--warn:#fbbf24;--warn-s:#33280c;--crit:#f87171;--crit-s:#3a1717;--cerceve:#2c3d48;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);letter-spacing:-.005em}
+h1,h2,h3{font-family:var(--f-disp);letter-spacing:-.02em;line-height:1.2;margin:0}
+p{margin:0}
+a{color:var(--accent);text-underline-offset:3px}
+b,strong{font-weight:700}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px;border-radius:8px}
+[tabindex="-1"]:focus:not(:focus-visible){outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.atla{position:absolute;left:12px;top:-60px;z-index:99;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:12px;font-weight:700}
+.atla:focus{top:10px}
+.kap{max-width:1120px;margin:0 auto;padding:0 16px}
+/* rol süzgeci */
+.js[data-rol=yok] [data-r],.js[data-rol=saglik] [data-r]:not([data-r~=saglik]),.js[data-rol=sofor] [data-r]:not([data-r~=sofor]),.js[data-rol=sorumlu] [data-r]:not([data-r~=sorumlu]),.js[data-rol=yonetici] [data-r]:not([data-r~=yonetici]),.js[data-rol=diger] [data-r]:not([data-r~=diger]){display:none!important}
+.js:not([data-rol=yok]) .rolsuz,html:not(.js) .rolsuz,html:not(.js) .js-y,html:not(.js) .rolu,.js[data-rol=yok] .rolu{display:none!important}
+.js:not([data-rol=yok]):not(.secim) #secim{display:none}
+/* üst çubuk */
+.ust{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.ust .kap{display:flex;align-items:center;gap:10px;min-height:58px}
+.geri{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-decoration:none;padding:8px 4px;font-size:15px}
+.geri svg{width:18px;height:18px;stroke-width:2.3}
+.ust-ara{flex:1}
+.marka{display:none;align-items:center;gap:8px;font:800 15px/1 var(--f-disp);color:var(--ink)}
+.logo{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#0d7a72,#14b8a6);flex:none}
+.logo svg{width:18px;height:18px}
+@media (min-width:640px){.marka{display:flex}}
+.dug{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;min-height:40px}
+.dug:hover{border-color:var(--accent)}
+.dug svg{width:17px;height:17px}
+.dug.ana{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* giriş alanı */
+.bas{padding:28px 0 8px}
+.bas h1{font-size:clamp(28px,7vw,42px);font-weight:800}
+.bas .giris{margin-top:10px;color:var(--muted);font-size:17px;max-width:62ch}
+.not{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--warn-s);color:var(--ink);max-width:720px}
+.not svg{width:22px;height:22px;flex:none;color:var(--warn);margin-top:2px}
+.lej-v{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--muted)}
+.lej-v i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--vurgu),0 0 0 7px rgba(245,158,11,.25)}
+#secim{padding:22px 0 6px}
+.sec-b{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sec-b h2{font-size:26px;font-weight:800}
+.sec-b p{color:var(--muted);flex-basis:100%;font-size:15px}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-top:14px}
+@media (min-width:900px){.kartlar{grid-template-columns:repeat(5,1fr)}}
+.rol-kart{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--surface);box-shadow:var(--shadow);min-height:150px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.rol-kart:hover{border-color:var(--accent);transform:translateY(-1px)}
+.rol-kart[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.rol-i{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-bottom:4px}
+.rol-i svg{width:26px;height:26px}
+.rol-kart b{font:700 17px/1.25 var(--f-disp)}
+.rol-kart small{color:var(--muted);font-size:14px;line-height:1.4}
+.rol-kart[data-rol=sofor] .rol-i{background:var(--psi-s);color:var(--psi)}
+.rol-kart[data-rol=sorumlu] .rol-i{background:var(--warn-s);color:var(--warn)}
+.rol-kart[data-rol=yonetici] .rol-i{background:var(--kim-s);color:var(--kim)}
+.rol-kart[data-rol=diger] .rol-i{background:var(--ok-s);color:var(--ok)}
+/* rol özeti */
+.oz{margin-top:22px;padding:22px 20px;border-radius:26px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;gap:18px}
+@media (min-width:860px){.oz{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);padding:28px}}
+.oz-u{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.pil{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px}
+.oz h2{font-size:clamp(24px,5vw,32px);font-weight:800}
+.oz .giris{margin-top:8px;color:var(--muted)}
+.oz h3{font-size:16px;font-weight:700;margin:16px 0 8px}
+.oz ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.oz-m{font-size:14px;color:var(--muted);margin-top:8px}
+.oz-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+/* düzen */
+.duzen{display:grid;gap:22px;padding:24px 0 96px}
+@media (min-width:1024px){.duzen{grid-template-columns:230px minmax(0,1fr);align-items:start}.toc{position:sticky;top:78px;max-height:calc(100vh - 96px);overflow:auto}}
+main{min-width:0;display:grid;gap:18px}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px 12px}
+.toc-b{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:4px 8px 6px}
+.toc ul{list-style:none;margin:0 0 10px;padding:0}
+.toc a{display:block;padding:6px 8px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14.5px;font-weight:500}
+.toc a:hover{background:var(--surface-2);color:var(--accent)}
+.bolum{font-size:24px;font-weight:800;margin:6px 2px 0}
+.bolum-a{color:var(--muted);margin:-8px 2px 0}
+/* görev kartı */
+.gorev,.blok{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px 16px;box-shadow:var(--shadow);min-width:0}
+.gorev{display:grid;gap:22px}
+@media (min-width:760px){.gorev{grid-template-columns:minmax(0,1fr) 250px;padding:24px;align-items:start}.blok{padding:24px}}
+.gorev h3,.blok h2{font-size:21px;font-weight:800}
+.blok h3{font-size:18px;font-weight:800;margin:22px 0 8px}
+.lead{margin-top:6px;color:var(--muted)}
+.adim{counter-reset:a;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:11px}
+.adim>li{counter-increment:a;position:relative;padding-left:40px}
+.adim>li::before{content:counter(a);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:800 14px/28px var(--f-disp);text-align:center}
+.ip{position:relative;margin-top:14px;padding:12px 14px 12px 44px;border-radius:14px;background:var(--accent-soft);background:color-mix(in srgb,var(--accent-soft) 60%,var(--surface));font-size:15px}
+.ip::before{content:"i";position:absolute;left:14px;top:13px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:800 13px/20px var(--f-disp);text-align:center}
+.ip.u{background:var(--warn-s)}
+.ip.u::before{content:"!";background:var(--warn);color:#fff}
+.kbd{display:inline-block;padding:0 7px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);font-weight:600;font-size:.92em;white-space:nowrap}
+.ucl{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:14px}
+.uc{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--surface-2)}
+.uc h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 8px}
+.uc h3 svg{width:20px;height:20px;color:var(--accent)}
+.uc ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px}
+.iki{display:grid;gap:22px;margin-top:16px}
+@media (min-width:760px){.iki{grid-template-columns:minmax(0,1fr) auto;align-items:start}.iki.dik{grid-template-columns:minmax(0,1fr)}}
+.teller{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.liste{margin:10px 0 0;padding-left:20px;display:grid;gap:6px}
+/* kurallar */
+.yol{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));counter-reset:y}
+.yol li{counter-increment:y;padding:12px 14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column}
+.yol li::before{content:counter(y);font:800 22px/1 var(--f-disp);color:var(--accent);margin-bottom:6px}
+.yol small{color:var(--muted);font-size:14px}
+.kural{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
+.ga{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.ga span{width:48px;height:48px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 16px/1 var(--f-disp)}
+.ga span small{font:600 10.5px/1.2 var(--f-body);color:var(--muted)}
+.ga .n{background:var(--psi);border-color:var(--psi);color:#fff}
+.ga .n small{color:#fff;opacity:.85}
+.ga .x{border:2px dashed var(--crit);color:var(--crit)}
+.ga .x small{color:var(--crit)}
+.ga-a{font-size:15px;color:var(--muted)}
+.cipler{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:15px}
+.cipler span{display:inline-flex;align-items:center;gap:8px}
+.cip{display:inline-grid;place-items:center;min-width:34px;height:26px;padding:0 8px;border-radius:8px;font:700 13px/1 var(--f-body);color:var(--accent);background:var(--accent-soft)}
+.cip.n{color:var(--psi);background:var(--psi-s)}.cip.i{color:var(--ok);background:var(--ok-s)}.cip.r{color:var(--kim);background:var(--kim-s)}.cip.y{color:var(--faint);background:var(--surface-2);border:1px dashed var(--line-2)}
+.tab{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+.tab th,.tab td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tab th{font-weight:600;color:var(--muted)}
+/* sss */
+.sss{display:grid;gap:8px;margin-top:12px}
+.sss details{border:1px solid var(--line);border-radius:16px;background:var(--surface-2);padding:0 16px}
+.sss summary{cursor:pointer;padding:13px 0;font-weight:700;list-style:none;display:flex;gap:10px;align-items:flex-start}
+.sss summary::-webkit-details-marker{display:none}
+.sss summary::before{content:"+";flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:800 16px/22px var(--f-disp);text-align:center;margin-top:1px}
+.sss details[open] summary::before{content:"−"}
+.sss details p{padding:0 0 14px 32px;color:var(--ink)}
+.son{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between}
+.basa{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:11px 16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;box-shadow:0 10px 26px rgba(13,122,114,.35);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+.basa.on{opacity:1;visibility:visible;transform:none}
+.basa svg{width:17px;height:17px;stroke-width:2.3}
+/* ---------- telefon maketi ---------- */
+.tel{justify-self:center;width:250px;flex:none;padding:8px;border-radius:36px;background:var(--cerceve);box-shadow:0 18px 40px rgba(15,27,36,.22);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ek{position:relative;height:480px;border-radius:28px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;font:500 9.5px/1.35 var(--f-body);color:var(--ink);letter-spacing:0}
+.ek::before{content:"";position:absolute;top:7px;left:50%;width:62px;height:15px;margin-left:-31px;border-radius:10px;background:var(--cerceve);z-index:5}
+.ek i,.ek em,.ek s,.ek u{font-style:normal;text-decoration:none}
+.ek small{font-size:8px;color:var(--muted)}
+.m-ab{display:flex;align-items:center;gap:7px;padding:30px 12px 7px}
+.m-ab::before{content:"";width:22px;height:22px;border-radius:8px;background:linear-gradient(140deg,#0d7a72,#14b8a6);flex:none}
+.m-ab b{flex:1;font:800 13px/1.1 var(--f-disp)}
+.m-av{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 8px/22px var(--f-disp);text-align:center}
+.m-ic{flex:1;overflow:hidden;padding:2px 10px 8px;display:flex;flex-direction:column;gap:7px}
+.m-am{display:flex;justify-content:space-around;gap:2px;padding:5px 4px 9px;border-top:1px solid var(--line);background:var(--surface)}
+.m-am i{flex:1;min-width:0;max-width:56px;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 7.5px/1.1 var(--f-body);font-style:normal;color:var(--muted);position:relative;white-space:nowrap}
+.m-am svg{width:30px;height:18px;padding:1px 7px;border-radius:999px}
+.m-am .on{color:var(--accent)}
+.m-am .on svg{background:var(--accent-soft);stroke-width:2.2}
+.m-am em{position:absolute;top:-3px;left:calc(50% + 5px);min-width:12px;height:12px;padding:0 3px;border-radius:6px;background:var(--psi);color:#fff;font:700 7px/12px var(--f-body);font-style:normal;text-align:center;box-shadow:0 0 0 1.5px var(--surface)}
+.m-am.genis{margin-top:10px;border:1px solid var(--line);border-radius:18px;padding:10px 6px;box-shadow:var(--shadow);max-width:470px}
+.m-am.genis i{font-size:clamp(9px,2.6vw,11.5px);max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.m-am.genis svg{width:100%;max-width:50px;height:30px;padding:4px 10px}
+.mu{color:var(--muted);font-size:8.5px}
+.m-sel{font:800 15px/1.15 var(--f-disp)}
+.mk{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:3px}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 10.5px/1.2 var(--f-disp);margin-bottom:2px}
+.mh>span{display:flex;flex-direction:column}
+.mh small{font:500 7.5px var(--f-body)}
+.m-nbc{border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--accent-soft) 70%,var(--surface)),var(--surface) 46px)}
+.mg{font:700 7px/1 var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-top:4px}
+.mg span{color:var(--muted);margin-left:3px}
+.ml{display:flex;align-items:center;gap:6px;padding:3px 0}
+.ml>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.ml b{font-weight:600;font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ma{width:19px;height:19px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 7px/19px var(--f-disp);text-align:center;flex:none}
+.ma.b{width:28px;height:28px;font-size:9.5px;line-height:28px}
+.mtg{width:26px;height:26px;border-radius:8px;background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 6px/1 var(--f-body);color:var(--muted);flex:none}
+.mtg b{font:800 10.5px/1 var(--f-disp);color:var(--ink)}
+.mc{display:inline-block;flex:none;padding:3px 6px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font:700 7.5px/1.1 var(--f-body)}
+.mc.n{background:var(--psi-s);color:var(--psi)}.mc.i{background:var(--ok-s);color:var(--ok)}.mc.r{background:var(--kim-s);color:var(--kim)}.mc.y{background:var(--surface-2);color:var(--faint)}.mc.w{background:var(--warn-s);color:var(--warn)}.mc.k{background:var(--crit-s);color:var(--crit)}
+.msay{display:inline-block;margin-left:3px;min-width:13px;padding:1px 4px;border-radius:7px;background:var(--psi);color:#fff;font:700 7px/11px var(--f-body);text-align:center}
+.m-lk{color:var(--accent);font:600 8.5px/1.2 var(--f-body)}
+.mb{display:inline-block;padding:5px 9px;border-radius:999px;font:700 8.5px/1.15 var(--f-body);background:var(--surface-2);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.mb.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mb.d{color:var(--crit)}
+.mb.h{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+.mb.on{border-color:var(--accent);color:var(--accent)}
+.mr{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.mseg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.mseg i{flex:1;text-align:center;padding:4px 6px;border-radius:7px;font:600 8.5px/1 var(--f-body);color:var(--muted)}
+.mseg .on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(15,27,36,.14)}
+.mh .mseg{flex:none}
+.mh .mseg i{padding:3px 6px;font-size:7.5px}
+.may{display:flex;align-items:center;gap:6px}
+.may i{width:20px;height:20px;border-radius:7px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;font:700 11px/1 var(--f-body)}
+.may b{font:800 12px/1 var(--f-disp);flex:1;text-align:center}
+.mhero{position:relative;overflow:hidden;border-radius:16px;padding:10px 11px;color:#fff;background:linear-gradient(135deg,#9f1239 0%,#e11d48 60%,#fb7185 100%);display:flex;flex-direction:column;gap:6px}
+.mhero::after{content:"";position:absolute;right:-30px;top:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1)}
+.mhero-u{display:flex;justify-content:space-between;font-weight:600;font-size:8.5px}
+.mhero-u b{padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.22);font-size:8px}
+.mhero-g{display:flex;align-items:center;gap:9px}
+.mhero-g>b{font:800 34px/.9 var(--f-disp);letter-spacing:-.04em}
+.mhero-g span{display:flex;flex-direction:column}
+.mhero-g strong{font:700 11px/1.2 var(--f-disp)}
+.mhero-g small{color:#fff;opacity:.9}
+.mtk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mtk s{text-align:center;font:700 6.5px/1 var(--f-body);color:var(--faint);padding-bottom:2px}
+.mtk i{height:21px;border-radius:6px;background:var(--surface-2);display:grid;place-items:center;font:700 8px/1 var(--f-disp)}
+.mtk .e{background:none}
+.mtk .n{background:var(--psi);color:#fff}.mtk .g{background:var(--accent-soft);color:var(--accent)}.mtk .i{background:var(--ok-s);color:var(--ok)}.mtk .y{background:none;border:1px dashed var(--line-2);color:var(--faint)}
+.mtk .b{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.mtk .s{background:var(--accent);color:var(--accent-ink)}
+.mlej{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:7.5px;color:var(--muted);margin-top:4px;align-items:center}
+.mlej .mc{padding:2px 4px;font-size:6.5px;margin-right:2px}
+.mstat{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.mstat p{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:4px 6px;display:flex;flex-direction:column;font-size:7px;color:var(--muted)}
+.mstat b{font:800 13px/1.1 var(--f-disp);color:var(--ink)}
+.mser{display:flex;gap:4px;overflow:hidden;border-radius:10px}
+.mser i{flex:none;width:29px;padding:4px 0 3px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:1px;font:700 11px/1.1 var(--f-disp)}
+.mser small{font:600 6.5px/1 var(--f-body)}
+.mser u{width:4px;height:4px;border-radius:50%}
+.mser u.n{background:var(--psi)}
+.mser .on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mser .on small{color:inherit}
+.mgb{display:flex;align-items:center;gap:5px;font:800 11px/1.2 var(--f-disp)}
+.mbos{border-top:1px solid var(--line);padding-top:5px;margin-top:3px;color:var(--muted);font-weight:600;font-size:8.5px}
+.mhz{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mhz>p{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:2px}
+.mhz b{font:700 9.5px/1.2 var(--f-disp);margin-top:2px}
+.mhz-i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.mhz-i.k{background:var(--kim-s);color:var(--kim)}
+.mhz-i svg{width:13px;height:13px}
+.mf{display:flex;flex-direction:column;gap:2px;font-size:7.5px;color:var(--muted);font-weight:600;min-width:0}
+.mi{display:block;border:1px solid var(--line-2);border-radius:7px;padding:4px 6px;background:var(--surface);font-size:8.5px;font-weight:500;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi b{color:var(--ink);font-weight:600}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mok{font-size:7.5px;color:var(--ok);font-weight:600}
+.mbil{font-size:8px;color:var(--muted);line-height:1.4}
+.mbil b{color:var(--ink)}
+.mcb{display:flex;align-items:center;gap:5px;font-size:8.5px}
+.mcb::before{content:"";width:9px;height:9px;border-radius:3px;border:1.5px solid var(--line-2);flex:none}
+.mcb.on::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--surface)}
+.mcb small{margin-left:auto}
+.mch{display:inline-block;padding:3px 7px;border-radius:999px;border:1px solid var(--line-2);font:600 8px/1.2 var(--f-body);background:var(--surface)}
+.mch.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.mks{display:inline-flex;border:1px solid var(--line-2);border-radius:6px;overflow:hidden;flex:none}
+.mks i{width:16px;text-align:center;font:700 8px/15px var(--f-body);color:var(--faint)}
+.mks .on{background:var(--accent);color:var(--accent-ink)}
+.mrow{display:flex;align-items:center;gap:6px;padding:3px 0;border-top:1px solid var(--line);font-size:9px}
+.mrow:first-of-type{border-top:0}
+.mrow>b{flex:1;font-weight:600}
+.mrow svg{width:12px;height:12px;color:var(--muted)}
+.mrow .mi{flex:1}
+.mt{width:100%;border-collapse:collapse;font-size:7px;table-layout:fixed}
+.mt th,.mt td{border:1px solid var(--line);padding:3px 1px;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt th:first-child{text-align:left;padding-left:3px;width:36%}
+.mt thead th{color:var(--faint);font-size:6.5px}
+.mt .n{background:var(--psi);color:#fff}.mt .g{background:var(--accent-soft);color:var(--accent)}.mt .i{background:var(--ok-s);color:var(--ok)}.mt .t{background:var(--warn-s)}
+.mt.l th:first-child{width:44%}
+.mt td.neg{color:var(--crit)}
+.mnd{border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));border-radius:10px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;background:var(--surface)}
+.mnd-h{display:flex;align-items:center;gap:4px;font-size:9px;flex-wrap:wrap}
+.mnd-h .mc{margin-left:auto;font-size:6.5px}
+.mnd-g{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mnd-g p{background:var(--surface-2);border-radius:7px;padding:4px 5px;display:flex;flex-direction:column}
+.mnd-g b{font:800 10px/1.2 var(--f-disp)}
+.mnd-g small{font-size:6.5px}
+.mnd-iz{font-size:7px;color:var(--muted);line-height:1.45}
+.miz{display:flex;gap:8px;align-items:stretch}
+.miz-b{flex:none;width:66px;border-radius:11px;background:var(--ok-s);color:var(--ok);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}
+.miz-b b{font:800 26px/1 var(--f-disp)}
+.miz-b small{color:var(--ok)}
+.miz dl{margin:0;flex:1;display:grid;gap:2px;font-size:8px}
+.miz dl div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:1px 0}
+.miz dt{color:var(--muted)}.miz dd{margin:0;font-weight:700}
+.msub{border-top:1px solid var(--line);margin-top:3px;padding-top:5px;display:flex;flex-direction:column;gap:3px}
+.mku{border-top:1px solid var(--line);padding:5px 0 2px;display:flex;flex-direction:column;gap:4px}
+.mku p:first-child{display:flex;align-items:center;gap:4px;font-size:9px}
+.mku .mi{flex:1}
+.mperde{position:absolute;inset:0;background:rgba(8,15,20,.38);z-index:3}
+.mmenu{position:absolute;z-index:4;top:58px;right:8px;width:176px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:7px;box-shadow:0 10px 30px rgba(15,27,36,.25);display:flex;flex-direction:column;gap:1px}
+.mmk{display:flex;align-items:center;gap:7px;padding:4px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:3px}
+.mmk span{display:flex;flex-direction:column;min-width:0}
+.mmb{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:9px;font-weight:600;font-size:9.5px}
+.mmb svg{width:14px;height:14px;color:var(--muted)}
+.mmb.d,.mmb.d svg{color:var(--crit)}
+.mgir{background:radial-gradient(260px 200px at 0% 0%,rgba(20,184,166,.35),transparent 60%),radial-gradient(240px 220px at 100% 100%,rgba(13,122,114,.4),transparent 60%),#071014;color:#ecf4f6;justify-content:center;padding:14px}
+.mgc{background:rgba(15,27,33,.85);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px 13px 13px;display:flex;flex-direction:column;gap:8px}
+.mgir small,.mgir .mf{color:#9cb2ba}
+.mgu{display:flex;align-items:center;gap:6px;font-size:8px;color:#9cb2ba;font-weight:600}
+.mgl{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,#0d7a72,#14b8a6)}
+.mgl svg{width:14px;height:14px}
+.mgt{font:800 17px/1.1 var(--f-disp);color:#fff}
+.mgir .mi{background:#15242b;border-color:#2a424c;color:#6a828b;padding:7px 8px;display:flex;align-items:center;justify-content:space-between}
+.mgir .mi b{color:#ecf4f6}
+.mgir .mi svg{width:12px;height:12px;color:#9cb2ba}
+.mfl{display:flex;justify-content:space-between}
+.mfl em{color:#2dd4bf}
+.mgbt{display:block;text-align:center;padding:9px;border-radius:11px;background:linear-gradient(135deg,#0d8a80,#14b8a6);color:#fff;font:700 10px/1.1 var(--f-body)}
+.mgbt.l{background:none;border:1px solid #2a424c;color:#ecf4f6}
+.mtar{display:flex;align-items:center;gap:6px;margin:28px 8px 0;padding:6px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);font-size:8.5px;color:var(--muted)}
+.mtar svg{width:10px;height:10px}
+.mtar span{flex:1}
+.mpwa{position:absolute;left:8px;right:8px;bottom:10px;z-index:4;display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:12px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.25);font-size:8px}
+.mpwa p{flex:1}
+.mpwa-i{width:22px;height:22px;border-radius:7px;flex:none;background:linear-gradient(140deg,#0d7a72,#14b8a6)}
+.v{position:relative;box-shadow:0 0 0 2px var(--vurgu),0 0 0 5px rgba(245,158,11,.28);animation:nabiz 1.8s ease-in-out infinite}
+@keyframes nabiz{50%{box-shadow:0 0 0 2px var(--vurgu),0 0 0 8px rgba(245,158,11,.08)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.v{animation:none}.rol-kart,.basa{transition:none}}
+@media print{
+.ust,.basa,#secim,.toc,.atla,.js-y,.lej-v{display:none!important}
+body{background:#fff;font-size:11pt}
+.duzen{display:block;padding:0}
+main{display:block}
+.gorev,.blok,.oz{box-shadow:none;break-inside:avoid;margin-top:12px;border-color:#ccc}
+.tel{box-shadow:none}
+.v{animation:none}
+a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="i-ana" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5.5h4V20"/></symbol>
+<symbol id="i-nobetlerim" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.2"/><path d="M3.5 20c0-3.6 2.5-6 5.5-6 1.2 0 2.3.3 3.2.9"/><circle cx="17" cy="16.5" r="4.2"/><path d="M17 14.3v2.4l1.6 1"/></symbol>
+<symbol id="i-cizelge" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></symbol>
+<symbol id="i-talep" viewBox="0 0 24 24"><path d="M7 4 3.5 7.5 7 11M3.5 7.5h13M17 13l3.5 3.5L17 20M20.5 16.5h-13"/></symbol>
+<symbol id="i-izin" viewBox="0 0 24 24"><path d="M12 20v-8"/><path d="M4 11a8 8 0 0 1 16 0z"/><path d="M12 3v1"/><path d="M5 20h14"/></symbol>
+<symbol id="i-yonetim" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M2.5 19.5a6.5 6.5 0 0 1 13 0"/><path d="M16.5 5.2a3.3 3.3 0 0 1 0 5.6M18.5 14.2a6.5 6.5 0 0 1 3 5.3"/></symbol>
+<symbol id="i-takvim" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></symbol>
+<symbol id="i-anahtar" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M16.5 6.5l3 3M14 9l2 2"/></symbol>
+<symbol id="i-yazi" viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4"/><path d="M15 19l3-8 3 8M15.9 16.5h4.2"/></symbol>
+<symbol id="i-cikis" viewBox="0 0 24 24"><path d="M9 20.5H5.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H9"/><path d="M15.5 16.5 20 12l-4.5-4.5"/><path d="M20 12H9"/></symbol>
+<symbol id="i-saglik" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12h6M12 9v6"/></symbol>
+<symbol id="i-sofor" viewBox="0 0 24 24"><path d="M2.5 16.5v-9a1 1 0 0 1 1-1H14v10"/><path d="M14 10h4.2l3.3 3.5v3H14"/><circle cx="7" cy="17" r="2"/><circle cx="17.5" cy="17" r="2"/><path d="M8.2 8.8v4M6.2 10.8h4"/></symbol>
+<symbol id="i-sorumlu" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="m9 13 2.2 2.2 4.3-4.2"/></symbol>
+<symbol id="i-goz" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-sol" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-yukari" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a4.8 4.8 0 0 1 6.4 0"/><path d="M12 19.5h.01"/></symbol>
+<symbol id="i-yazdir" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></symbol>
+<symbol id="i-tel" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+<symbol id="i-bilg" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></symbol>
+<symbol id="i-kilit" viewBox="0 0 24 24"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-cop" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+</svg>
+<a class="atla" href="#icerik">İçeriğe geç</a>
+<header class="ust"><div class="kap">
+<a class="geri" href="./"><svg aria-hidden="true"><use href="#i-sol"/></svg>Uygulamaya dön</a>
+<span class="ust-ara"></span>
+<span class="marka"><span class="logo"><svg aria-hidden="true"><use href="#i-nobetlerim"/></svg></span>Kullanım kılavuzu</span>
+<button type="button" class="dug rolu" data-degis>Rolü değiştir</button>
+</div></header>
+
+<div class="kap">
+<section class="bas" aria-labelledby="ust-baslik">
+<h1 id="ust-baslik" tabindex="-1">Nöbet Çizelgesi kullanım kılavuzu</h1>
+<p class="giris">Hoş geldiniz! Bu sayfa nöbet uygulamasını kendi işinize göre adım adım anlatır. Aşağıdan kendinizi seçin; size gereken bölümler açılır, gerisi gizlenir. Seçiminiz bu cihazda hatırlanır.</p>
+<p class="not"><svg aria-hidden="true"><use href="#i-wifi"/></svg><span><b>Kurum Wi-Fi’ında açılmıyor mu?</b> Yöneticinizin verdiği diğer adresi kullanın ya da mobil veriye geçin. <a href="#wifi">Ayrıntı</a></span></p>
+<p class="lej-v"><i aria-hidden="true"></i>Telefon resimlerindeki turuncu halka, dokunacağınız yeri gösterir.</p>
+</section>
+
+<section id="secim" aria-labelledby="secim-b">
+<div class="sec-b"><h2 id="secim-b">Siz kimsiniz?</h2><button type="button" class="dug rolu" data-kapat>Vazgeç</button><p>Size uyan kartı seçin. İstediğiniz zaman üstteki “Rolü değiştir” ile değiştirebilirsiniz.</p></div>
+<div class="kartlar">
+<button type="button" class="rol-kart" data-rol="saglik" aria-pressed="false"><span class="rol-i"><svg aria-hidden="true"><use href="#i-saglik"/></svg></span><b>Sağlık personeli</b><small>Nöbet tutarım, tüm listeyi görürüm.</small></button>
+<button type="button" class="rol-kart" data-rol="sofor" aria-pressed="false"><span class="rol-i"><svg aria-hidden="true"><use href="#i-sofor"/></svg></span><b>Ambulans şoförü</b><small>Nöbet tutarım, kendi nöbetlerimi görürüm.</small></button>
+<button type="button" class="rol-kart" data-rol="sorumlu" aria-pressed="false"><span class="rol-i"><svg aria-hidden="true"><use href="#i-sorumlu"/></svg></span><b>Nöbet sorumlusu</b><small>Gündüz personeliyim, nöbet listesini ben hazırlarım.</small></button>
+<button type="button" class="rol-kart" data-rol="yonetici" aria-pressed="false"><span class="rol-i"><svg aria-hidden="true"><use href="#i-yonetim"/></svg></span><b>Yönetici</b><small>Hekimim; kullanıcıları, yetkileri ve grupları yönetirim.</small></button>
+<button type="button" class="rol-kart" data-rol="diger" aria-pressed="false"><span class="rol-i"><svg aria-hidden="true"><use href="#i-goz"/></svg></span><b>Diğer çalışanlar</b><small>Diyetisyen, fizyoterapist, spor eğitmeni ya da hekimim; listeyi görüntülerim.</small></button>
+</div>
+</section>
+
+<!-- ============ ROL ÖZETLERİ ============ -->
+<section class="oz" id="saglik" data-r="saglik" aria-labelledby="oz-saglik">
+<div><p class="oz-u"><span class="pil">Seçili rol</span></p><h2 id="oz-saglik" tabindex="-1">Sağlık personeli olarak</h2>
+<p class="giris">Nöbet tutuyorsunuz ve ekibin tüm nöbet listesini görebiliyorsunuz. Listeyi siz düzenlemezsiniz: bir değişiklik için talep açarsınız, nöbet sorumlusu onaylar.</p>
+<h3>Alt menünüz</h3><p>Ana sayfa · Nöbetlerim · Çizelge · Talepler · İzin</p>
+<div class="m-am genis" data-aktif="ana" aria-hidden="true"></div>
+<p class="oz-m">Bilgisayarda bu menü ekranın solunda dikey bir şerit olarak durur.</p></div>
+<div><h3>Neler yapabilirsiniz?</h3><ul>
+<li>Bugün ve yarın kimlerin nöbette olduğunu Ana sayfada görmek</li>
+<li>Kendi nöbet takviminizi ve sıradaki nöbetinizi izlemek</li>
+<li>Tüm ekibin aylık çizelgesine göz atmak</li>
+<li>Bir arkadaşınızla nöbet değişimi istemek, size gelen talepleri kabul ya da reddetmek</li>
+<li>Sonraki ay için boş kalmak istediğiniz günleri bildirmek (her ayın 25’ine kadar)</li>
+<li>Yıllık izin bakiyenizi görmek</li></ul>
+<div class="oz-a js-y"><button type="button" class="dug" data-degis>Rolü değiştir</button><button type="button" class="dug" data-yazdir><svg aria-hidden="true"><use href="#i-yazdir"/></svg>Yazdır</button></div></div>
+</section>
+
+<section class="oz" id="sofor" data-r="sofor" aria-labelledby="oz-sofor">
+<div><p class="oz-u"><span class="pil">Seçili rol</span></p><h2 id="oz-sofor" tabindex="-1">Ambulans şoförü olarak</h2>
+<p class="giris">Nöbet tutuyorsunuz ve uygulamada yalnız kendi nöbetlerinizi görürsünüz; bu yüzden menünüzde “Çizelge” sekmesi yoktur. Nöbet değişimini yalnız ambulans şoförü arkadaşlarınızla yapabilirsiniz.</p>
+<h3>Alt menünüz</h3><p>Ana sayfa · Nöbetlerim · Talepler · İzin</p>
+<div class="m-am genis" data-aktif="ana" aria-hidden="true"></div>
+<p class="oz-m">Bilgisayarda bu menü ekranın solunda dikey bir şerit olarak durur.</p></div>
+<div><h3>Neler yapabilirsiniz?</h3><ul>
+<li>Ana sayfada bugün ve yarın nöbette mi, boş mu, izinli mi olduğunuzu görmek</li>
+<li>Nöbetlerim’de ay takviminizi, sıradaki nöbetinizi ve yaklaşanları görmek</li>
+<li>Başka bir ambulans şoförüyle nöbet değişimi istemek; size gelen talepleri yanıtlamak</li>
+<li>Sonraki ay için boş gün istemek (her ayın 25’ine kadar)</li>
+<li>Yıllık izin bakiyenizi görmek</li></ul>
+<div class="oz-a js-y"><button type="button" class="dug" data-degis>Rolü değiştir</button><button type="button" class="dug" data-yazdir><svg aria-hidden="true"><use href="#i-yazdir"/></svg>Yazdır</button></div></div>
+</section>
+
+<section class="oz" id="sorumlu" data-r="sorumlu" aria-labelledby="oz-sorumlu">
+<div><p class="oz-u"><span class="pil">Seçili rol</span></p><h2 id="oz-sorumlu" tabindex="-1">Nöbet sorumlusu olarak</h2>
+<p class="giris">Gündüz personelisiniz ve nöbet listesini siz hazırlarsınız. Çizelgeyi düzenlemek, değişim taleplerine son onayı vermek ve izin bakiyelerini girmek sizin elinizde. Kendi takviminiz ve talepleriniz de aynı uygulamada.</p>
+<h3>Alt menünüz</h3><p>Ana sayfa · Nöbetlerim · Çizelge · Talepler · İzin</p>
+<div class="m-am genis" data-aktif="ana" aria-hidden="true"></div>
+<p class="oz-m">Bilgisayarda bu menü ekranın solunda dikey bir şerit olarak durur.</p></div>
+<div><h3>Neler yapabilirsiniz?</h3><ul>
+<li>Çizelgede bir kişinin bir gününü düzenlemek (saat, nöbet, izin, rapor, not)</li>
+<li>Aylık Excel çalışma listesini yükleyip çizelgeye işlemek</li>
+<li>Ekibi ve herkesin haftalık planını ayarlamak, hesapları çizelgedeki adlara bağlamak</li>
+<li>Değişim taleplerine son onayı vermek; onaylanan değişim çizelgeye kendiliğinden işlenir</li>
+<li>Herkesin yıllık izin bakiyesini görmek ve girmek</li>
+<li>Kendi takviminizi görmek; nöbet tutuyorsanız değişim ve boş gün talebi açmak</li></ul>
+<p class="ip u">Tarafı olduğunuz bir değişim talebini kendiniz onaylayamazsınız; onu başka bir nöbet sorumlusu ya da yönetici onaylar.</p>
+<div class="oz-a js-y"><button type="button" class="dug" data-degis>Rolü değiştir</button><button type="button" class="dug" data-yazdir><svg aria-hidden="true"><use href="#i-yazdir"/></svg>Yazdır</button></div></div>
+</section>
+
+<section class="oz" id="yonetici" data-r="yonetici" aria-labelledby="oz-yonetici">
+<div><p class="oz-u"><span class="pil">Seçili rol</span></p><h2 id="oz-yonetici" tabindex="-1">Yönetici olarak</h2>
+<p class="giris">Uygulamanın kullanıcılarını yönetirsiniz: hesap açar, yetkileri ve görev gruplarını ayarlar, nöbet sorumlusunu seçersiniz. Nöbet listesini görürsünüz ama listeyi nöbet sorumlusu hazırlar; sorumlu seçilmemişse yedek olarak siz düzenler ve onaylarsınız.</p>
+<h3>Alt menünüz</h3><p>Ana sayfa · Çizelge · Talepler · İzin · Yönetim</p>
+<div class="m-am genis" data-aktif="ana" aria-hidden="true"></div>
+<p class="oz-m">Çizelgede adınız varsa menünüzde “Nöbetlerim” de görünür. Bilgisayarda menü ekranın solundadır.</p></div>
+<div><h3>Neler yapabilirsiniz?</h3><ul>
+<li>Yeni kullanıcı eklemek; ad soyad, unvan, görev grubu ve yöneticilik ayarlamak</li>
+<li>Kimin tüm listeyi, kimin yalnız kendi nöbetlerini göreceğini belirlemek</li>
+<li>Görev grupları oluşturmak</li>
+<li>Nöbet sorumlusunu seçmek</li>
+<li>Şifresini unutana yeni ya da geçici şifre vermek; ekibi dosyadan toplu kurmak</li>
+<li>Çizelgeyi, değişim taleplerini ve herkesin izin bakiyesini izlemek</li></ul>
+<div class="oz-a js-y"><button type="button" class="dug" data-degis>Rolü değiştir</button><button type="button" class="dug" data-yazdir><svg aria-hidden="true"><use href="#i-yazdir"/></svg>Yazdır</button></div></div>
+</section>
+
+<section class="oz" id="diger" data-r="diger" aria-labelledby="oz-diger">
+<div><p class="oz-u"><span class="pil">Seçili rol</span></p><h2 id="oz-diger" tabindex="-1">Diğer çalışanlar olarak</h2>
+<p class="giris">Diyetisyen, fizyoterapist, spor eğitmeni ya da hekim olarak nöbet listesini görüntülersiniz: bugün kimin nöbette olduğunu, ayın tamamını ve değişim taleplerini görürsünüz. Listeyi düzenlemek nöbet sorumlusunun, talep açmak nöbet tutanların işidir.</p>
+<h3>Alt menünüz</h3><p>Ana sayfa · Çizelge · Talepler</p>
+<div class="m-am genis" data-aktif="ana" aria-hidden="true"></div>
+<p class="oz-m">Hesabınız çizelgedeki bir kişiye bağlıysa menünüzde “Nöbetlerim” ve “İzin” de görünür.</p></div>
+<div><h3>Neler yapabilirsiniz?</h3><ul>
+<li>Ana sayfada bugünün ve yarının nöbetçilerini görmek</li>
+<li>Çizelge’de istediğiniz günü ya da ayın tamamını açmak</li>
+<li>Talepler’de açık ve sonuçlanan değişim taleplerini izlemek</li></ul>
+<div class="oz-a js-y"><button type="button" class="dug" data-degis>Rolü değiştir</button><button type="button" class="dug" data-yazdir><svg aria-hidden="true"><use href="#i-yazdir"/></svg>Yazdır</button></div></div>
+</section>
+
+<div class="duzen">
+<nav class="toc" aria-label="Bu sayfada">
+<div data-r="saglik sofor sorumlu yonetici diger"><p class="toc-b">Adım adım</p><ul>
+<li data-r="saglik sorumlu yonetici diger"><a href="#g-ana">Ana sayfada neler var?</a></li>
+<li data-r="sofor"><a href="#g-ana-sofor">Ana sayfada neler var?</a></li>
+<li data-r="yonetici"><a href="#g-kullanici">Yeni kullanıcı eklemek</a></li>
+<li data-r="yonetici"><a href="#g-yetki">Yetkiler ve görev grupları</a></li>
+<li data-r="yonetici"><a href="#g-sorumlu">Nöbet sorumlusunu seçmek</a></li>
+<li data-r="yonetici"><a href="#g-sifre-ver">Şifre ve toplu kurulum</a></li>
+<li data-r="saglik sofor sorumlu"><a href="#g-nobetlerim">Nöbetlerim ve takvimim</a></li>
+<li data-r="saglik sorumlu yonetici diger"><a href="#g-cizelge">Çizelgeye bakmak</a></li>
+<li data-r="sorumlu"><a href="#g-gun">Bir günü düzenlemek</a></li>
+<li data-r="sorumlu"><a href="#g-excel">Excel’den liste yüklemek</a></li>
+<li data-r="sorumlu"><a href="#g-plan">Ekip ve haftalık plan</a></li>
+<li data-r="sorumlu yonetici"><a href="#g-onay">Değişime son onay</a></li>
+<li data-r="sorumlu yonetici"><a href="#g-izinler">Ekibin izin bakiyeleri</a></li>
+<li data-r="saglik sofor"><a href="#g-degisim">Nöbet değişimi istemek</a></li>
+<li data-r="saglik sofor"><a href="#g-gelen">Gelen talebi yanıtlamak</a></li>
+<li data-r="saglik sofor"><a href="#g-bosgun">Boş gün istemek</a></li>
+<li data-r="saglik sofor"><a href="#g-izin">İzin bakiyem</a></li>
+<li data-r="diger"><a href="#g-talep-izle">Talepleri izlemek</a></li>
+</ul></div>
+<p class="toc-b">Herkes için</p><ul>
+<li><a href="#kurulum">Telefona kurulum</a></li>
+<li><a href="#wifi">Kurum Wi-Fi’ında açılmıyorsa</a></li>
+<li><a href="#giris">İlk giriş ve şifre</a></li>
+<li><a href="#hesap">Hesap menüsü</a></li>
+<li><a href="#kurallar">Kurallar özeti</a></li>
+<li><a href="#sss">Sık sorulanlar</a></li>
+</ul>
+</nav>
+
+<main id="icerik" tabindex="-1">
+<div class="blok rolsuz"><h2>Önce rolünüzü seçin</h2><p class="lead">Yukarıdaki “Siz kimsiniz?” kartlarından birine dokunun; size özel adımlar burada açılır. Aşağıdaki kurulum, giriş ve sık sorulanlar herkes içindir.</p></div>
+<h2 class="bolum" data-r="saglik sofor sorumlu yonetici diger">Adım adım</h2>
+<p class="bolum-a" data-r="saglik sofor sorumlu yonetici diger">Her başlık bir işi anlatır. Yanındaki telefon resmi, o ekranın sizin göreceğiniz hâline benzer.</p>
+
+<!-- Ana sayfa (tüm listeyi görenler) -->
+<article class="gorev" id="g-ana" data-r="saglik sorumlu yonetici diger">
+<div><h3>Ana sayfada neler var?</h3>
+<p class="lead">Uygulamayı açınca ilk gördüğünüz ekran. Günün özeti tek bakışta burada.</p>
+<ol class="adim">
+<li>En üstte tarih ve selamlama yer alır; resmî tatil günlerinde tatilin adı da yazar.</li>
+<li>Büyük <b>Bugünün nöbetçileri</b> kartında nöbettekiler gruplarına göre (sağlık personeli, ambulans şoförü), altında gündüz çalışanlar ve izinliler görünür. Çizelgede adınız varsa satırınızda “siz” etiketi olur.</li>
+<li>Kartın sağ üstündeki <b>Yarın</b> düğmesine dokununca ertesi günün listesi gelir; <b>Bugün</b> ile geri dönersiniz.</li>
+<li><b>Tüm çizelgeyi aç</b> sizi Çizelge sekmesine götürür.</li>
+<li><b>Gelen talepler</b> kartında yanıtınızı ya da onayınızı bekleyen talepler, düğmeleriyle birlikte durur. Kendi açtığınız ve sonucu beklenen talepler de burada listelenir.</li>
+<li data-r="sorumlu yonetici">Son onayınızı bekleyen değişim talepleri bu kartta <b>Onayla ve çizelgeye işle</b> düğmesiyle görünür.</li>
+<li data-r="saglik sorumlu">En altta <b>Sıradaki nöbetin</b> kısa kartı çıkar; dokununca Nöbetlerim açılır.</li>
+</ol></div>
+<div class="tel" role="img" aria-label="Ana sayfa: selamlama, Bugün ve Yarın düğmeli Bugünün nöbetçileri kartı, Gelen talepler"><div class="ek">
+<div class="m-ab"><b>Ana sayfa</b><i class="m-av">AY</i></div><div class="m-ic">
+<div><small class="mu">2 Aralık Çarşamba</small><p class="m-sel">Günaydın, Ayşe</p></div>
+<div class="mk m-nbc"><div class="mh"><span>Bugünün nöbetçileri<small>2 Aralık Çarşamba</small></span><span class="mseg"><i class="on">Bugün</i><i class="v">Yarın</i></span></div>
+<p class="mg">Sağlık Personeli</p>
+<p class="ml"><i class="ma">PA</i><span><b>Personel A</b><small>24 saat nöbet · 08:00–08:00</small></span></p>
+<p class="ml"><i class="ma">PB</i><span><b>Personel B</b><small>24 saat nöbet · 08:00–08:00</small></span></p>
+<p class="mg">Ambulans Şoförü</p>
+<p class="ml"><i class="ma">ŞA</i><span><b>Şoför A</b><small>24 saat nöbet · 08:00–08:00</small></span></p>
+<p class="mg">Gündüz</p>
+<p class="ml"><i class="ma">GP</i><span><b>Gündüz personeli</b><small>Gündüz mesaisi · 08:00–17:00</small></span></p>
+<p class="m-lk">Tüm çizelgeyi aç ›</p></div>
+<div class="mk"><div class="mh"><span>Gelen talepler</span><span class="m-lk">Tümü ›</span></div><small>Yanıtınızı bekleyen talep yok.</small></div>
+</div><div class="m-am" data-aktif="ana"></div></div></div>
+</article>
+
+<!-- Ana sayfa (şoför) -->
+<article class="gorev" id="g-ana-sofor" data-r="sofor">
+<div><h3>Ana sayfada neler var?</h3>
+<p class="lead">Uygulamayı açınca ilk gördüğünüz ekran. Kendi gününüz tek bakışta burada.</p>
+<ol class="adim">
+<li>En üstte tarih ve selamlama yer alır.</li>
+<li><b>Bugün ve yarın</b> kartı, bugün ve yarın nöbette mi, boş mu, izinli mi olduğunuzu saatiyle gösterir. Sağdaki renkli harf: <b>N</b> nöbet, <b>Yİ</b> yıllık izin.</li>
+<li>Kartın üstündeki <b>Nöbetlerim</b> bağlantısı sizi ay takviminize götürür.</li>
+<li><b>Gelen talepler</b>: bir arkadaşınız size değişim talebi gönderdiyse burada <b>Kabul ediyorum</b> ve <b>Reddet</b> düğmeleriyle görünür. Kendi açtığınız talepler de sonuçlanana kadar burada durur.</li>
+</ol>
+<p class="ip">Tüm ekibin listesini görme yetkiniz yoktur; yalnız kendi günleriniz görünür. Bu, kişisel verilerin korunması için böyle ayarlanmıştır.</p></div>
+<div class="tel" role="img" aria-label="Ambulans şoförünün Ana sayfası: Bugün ve yarın kartı ve Gelen talepler"><div class="ek">
+<div class="m-ab"><b>Ana sayfa</b><i class="m-av">AY</i></div><div class="m-ic">
+<div><small class="mu">2 Aralık Çarşamba</small><p class="m-sel">Günaydın, Ayşe</p></div>
+<div class="mk"><div class="mh"><span>Bugün ve yarın</span><span class="m-lk v">Nöbetlerim ›</span></div>
+<p class="ml"><i class="mtg"><b>2</b>ARA</i><span><b>Bugün</b><small>Boş gün</small></span></p>
+<p class="ml"><i class="mtg"><b>3</b>ARA</i><span><b>Yarın</b><small>24 saat nöbet · 08:00–08:00</small></span><i class="mc n">N</i></p></div>
+<div class="mk"><div class="mh"><span>Gelen talepler</span><span class="m-lk">Tümü ›</span></div><small>Yanıtınızı bekleyen talep yok.</small></div>
+</div><div class="m-am" data-aktif="ana"></div></div></div>
+</article>
+
+<!-- YÖNETİCİ: yeni kullanıcı -->
+<article class="gorev" id="g-kullanici" data-r="yonetici">
+<div><h3>Yeni kullanıcı nasıl eklerim?</h3>
+<ol class="adim">
+<li>Menüden <b>Yönetim</b>’e dokunun; <b>Kullanıcılar ve yetkiler</b> bölümünün altındaki <b>Yeni kullanıcı</b> alanına gelin.</li>
+<li><b>Kullanıcı adı</b>nı ad.soyad biçiminde, Türkçe harf kullanmadan ve küçük harfle yazın (ör. <span class="kbd">ayse.yilmaz</span>).</li>
+<li><b>Şifre</b> alanına ilk şifreyi yazın. Kural herkes için aynı: <b>ilk şifre, kullanıcı adının kendisidir</b>. Şifre en az 6 karakter olmalıdır; kullanıcı adı daha kısaysa sonuna birkaç karakter ekleyip kişiye öyle iletin.</li>
+<li><b>Unvan</b> ve <b>Görev grubu</b>nu seçin. Unvan kişinin nöbet grubudur; değişimler yalnız aynı unvandakiler arasında yapılır.</li>
+<li><b>Nöbet listesi</b> için <b>T</b> (tüm liste) ya da <b>K</b> (yalnız kendi nöbetleri) seçin; gruba atanan kişide bu ayar gruptan gelir. Gerekiyorsa <b>Yönetici</b> kutusunu işaretleyin.</li>
+<li><b>İlk girişte şifresini değiştirsin</b> işaretli kalsın ve <b>Kullanıcı ekle</b>’ye basın.</li>
+<li>Hesabın çizelgedeki adına bağlanması gerekir; bunu nöbet sorumlusu <b>Ekip ve haftalık plan</b> bölümünden yapar. Sonra kişiye kullanıcı adını ve ilk şifresini birebir iletin.</li>
+</ol>
+<p class="ip">Kişinin adı soyadı ve unvanı, kullanıcılar listesinde adının altındaki “+ ad soyad” ve “+ unvan” alanlarından sonradan da düzeltilebilir.</p></div>
+<div class="tel" role="img" aria-label="Yönetim ekranı: Yeni kullanıcı formu ve Kullanıcı ekle düğmesi"><div class="ek">
+<div class="m-ab"><b>Yönetim</b><i class="m-av">YH</i></div><div class="m-ic">
+<div class="mk"><div class="mh"><span>Kullanıcılar ve yetkiler<small>kullanıcılar · görev grupları</small></span><small>Kapat ▴</small></div></div>
+<div class="mk"><div class="mh"><span>Yeni kullanıcı</span></div>
+<p class="mf">Kullanıcı adı<span class="mi"><b>ayse.yilmaz</b></span></p>
+<p class="mf">Şifre<span class="mi"><b>•••••••••••</b></span></p>
+<p class="m2"><span class="mf">Unvan<i class="mi"><b>Sağlık Personeli</b></i></span><span class="mf">Görev grubu<i class="mi"><b>Sağlık Personeli</b> ▾</i></span></p>
+<p class="mrow"><b>Nöbet listesi</b><span class="mks"><i>K</i><i class="on">T</i></span></p>
+<p class="mcb">Yönetici</p>
+<p class="mcb on">İlk girişte şifresini değiştirsin</p>
+<p class="mr"><i class="mb p v">Kullanıcı ekle</i></p></div>
+<p class="mbil">Yeni hesabı “Ekip ve haftalık plan” bölümünde çizelgedeki adına bağlayın.</p>
+</div><div class="m-am" data-aktif="yonetim"></div></div></div>
+</article>
+
+<!-- YÖNETİCİ: yetkiler -->
+<article class="gorev" id="g-yetki" data-r="yonetici">
+<div><h3>Yetkileri ve görev gruplarını nasıl ayarlarım?</h3>
+<ol class="adim">
+<li><b>Yönetim</b> → <b>Kullanıcılar ve yetkiler</b>. Üstteki açıklamada kodlar yazar: <b>T</b> tüm nöbet listesini görür, <b>K</b> yalnız kendi nöbetlerini görür.</li>
+<li><b>Görev grupları</b> tablosunda her grubun görme düzeyini (T ya da K) seçin. Yeni grup için alttaki alana ad yazıp (ör. Ambulans Şoförü) <b>Grup ekle</b>’ye basın. Üyesi olan grup silinemez.</li>
+<li><b>Kullanıcılar</b> tablosunda kişinin <b>Görev grubu</b>nu seçin; gruba atanan kişinin görme düzeyi gruptan gelir. Grupsuz kişide T ya da K’yı doğrudan seçebilirsiniz. Bir koda dokunmak yetkiyi hemen değiştirir.</li>
+<li><b>Yönetici</b> kutusu kişiye kullanıcı yönetimi yetkisi verir. En az bir yönetici kalmalıdır; yönetici silinemez.</li>
+<li>Satırın sonundaki anahtar simgesi <b>Şifre değiştir</b>, çöp kutusu <b>Sil</b>’dir. Silmek için çıkan <b>Evet, sil</b>’e basın; bu geri alınamaz.</li>
+</ol>
+<p class="ip">Kullanıcının yanındaki <b>ilk giriş</b> etiketi henüz kendi şifresini belirlemediğini, <b>sorumlu</b> etiketi nöbet sorumlusu olduğunu gösterir.</p></div>
+<div class="tel" role="img" aria-label="Görev grupları ve kullanıcılar tablosu: T ve K seçimi, grup seçimi, yönetici kutusu, şifre ve silme simgeleri"><div class="ek">
+<div class="m-ab"><b>Yönetim</b><i class="m-av">YH</i></div><div class="m-ic">
+<div class="mk"><p class="mlej"><span class="mks"><i class="on">T</i></span> tüm nöbet listesi <span class="mks"><i class="on">K</i></span> yalnız kendi nöbetleri</p></div>
+<div class="mk"><div class="mh"><span>Görev grupları</span></div>
+<p class="mrow"><b>Sağlık Personeli</b><span class="mks"><i>K</i><i class="on">T</i></span></p>
+<p class="mrow"><b>Ambulans Şoförü</b><span class="mks v"><i class="on">K</i><i>T</i></span></p>
+<p class="mrow"><b>Gündüz Personeli</b><span class="mks"><i>K</i><i class="on">T</i></span></p>
+<p class="mr"><i class="mi" style="flex:1">Yeni görev grubu…</i><i class="mb">Grup ekle</i></p></div>
+<div class="mk"><div class="mh"><span>Kullanıcılar</span></div>
+<div class="mku"><p><b>ayse.yilmaz</b><i class="mc w">ilk giriş</i></p><p class="mrow"><i class="mi">Sağlık Personeli ▾</i><span class="mks"><i>K</i><i class="on">T</i></span><svg><use href="#i-anahtar"/></svg><svg><use href="#i-cop"/></svg></p></div>
+<div class="mku"><p><b>ali.vural</b></p><p class="mrow"><i class="mi">Ambulans Şoförü ▾</i><span class="mks"><i class="on">K</i><i>T</i></span><svg><use href="#i-anahtar"/></svg><svg><use href="#i-cop"/></svg></p></div></div>
+</div><div class="m-am" data-aktif="yonetim"></div></div></div>
+</article>
+
+<!-- YÖNETİCİ: sorumlu seçimi -->
+<article class="gorev" id="g-sorumlu" data-r="yonetici">
+<div><h3>Nöbet sorumlusunu nasıl seçerim?</h3>
+<ol class="adim">
+<li>Menüden <b>Talepler</b>’e dokunun; <b>Nöbet değişim talepleri</b> bölümünde “Nöbet sorumlusu” satırını bulun.</li>
+<li><b>Nöbet sorumlusunu seç</b>’e basın.</li>
+<li><b>Kişiler</b> listesinden sorumlu olacak kişileri işaretleyin ya da bir <b>görev grubu</b> seçin (ör. Gündüz Personeli grubundaki herkes).</li>
+<li>Seçim hemen kaydedilir. Seçilen kişiler değişim taleplerine son onayı verir ve nöbet listesini hazırlar: çizelge, ekip ve haftalık plan, izin bakiyeleri.</li>
+<li>Kimse seçilmezse son onay ve liste düzenleme yöneticiye kalır.</li>
+</ol>
+<p class="ip">Talebin tarafları kendi talebini onaylayamaz. Birden çok sorumlu seçmek, sorumlunun kendi değişimi olduğunda işi kolaylaştırır.</p>
+<p class="ip">Aynı bölümdeki <b>Ekip gözüyle</b> tablosunda her kişinin hesap durumunu ve yaklaşan nöbetini görebilir, <b>Gözüyle bak</b> ile o kişinin ekranını önizleyebilirsiniz.</p></div>
+<div class="tel" role="img" aria-label="Talepler ekranında nöbet sorumlusu satırı, Nöbet sorumlusunu seç düğmesi, kişi kutuları ve görev grubu seçimi"><div class="ek">
+<div class="m-ab"><b>Talepler</b><i class="m-av">YH</i></div><div class="m-ic">
+<div class="mk"><div class="mh"><span>Nöbet değişim talepleri<small>açık talep yok</small></span></div>
+<p class="mbil"><b>Nöbet sorumlusu:</b> — · seçilmedi, yönetici<br>değişim taleplerine son onayı verir ve nöbet listesini hazırlar</p>
+<p class="mr"><i class="mb v">Nöbet sorumlusunu seç</i></p>
+<div class="msub"><p class="mf">Kişiler</p>
+<p class="mcb on">Gündüz personeli</p><p class="mcb">Personel A</p><p class="mcb">Personel B</p><p class="mcb">Şoför A</p>
+<p class="mf">ya da görev grubu<span class="mi">— grup seçilmedi — ▾</span></p></div></div>
+<div class="mk"><div class="mh"><span>Ekip gözüyle<small>yalnız yönetici görür</small></span><small>▾</small></div></div>
+</div><div class="m-am" data-aktif="talep"></div></div></div>
+</article>
+
+<!-- YÖNETİCİ: şifre ve toplu kurulum -->
+<article class="gorev" id="g-sifre-ver" data-r="yonetici">
+<div><h3>Şifre unutulursa ya da ekip toplu açılacaksa</h3>
+<ol class="adim">
+<li>Şifresini unutan biri size başvurur. <b>Yönetim</b>’de kişinin satırındaki anahtar simgesine basın, yeni şifreyi yazıp <b>Kaydet</b>’e basın.</li>
+<li>Birden çok kişiye şifre vermek için <b>Çizelgedeki kişilere geçici şifre ver…</b>’e basın, kişileri işaretleyin ve <b>Şifreleri oluştur</b>’a basın.</li>
+<li>Oluşan liste yalnız o an görünür; sayfa yenilenince bir daha gösterilmez. <b>Listeyi kopyala</b> ile alıp kişilere birebir iletin. Kişiler ilk girişte kendi şifrelerini belirler.</li>
+<li>Ekibi bir dosyadan toplu kurmak için <b>Toplu kurulum (dosyadan)</b> bölümünde <b>Kurulum dosyası seç</b>’e basın, önizlemeyi kontrol edip <b>Kurulumu başlat</b>’a basın. Var olan hesaplar yeniden açılmaz; yeni hesapların şifreleri aynı şekilde bir kez listelenir.</li>
+</ol>
+<p class="ip u">Kendi şifresini belirlemiş birine geçici şifre verirseniz eski şifresi geçersiz olur. Başkasının şifresini değiştirmek ve geçici şifre vermek, kurulumda sunucu işlevlerinin açık olmasını gerektirir; hata alırsanız uygulamayı kuran kişiye başvurun.</p></div>
+<div class="tel" role="img" aria-label="Geçici şifre listesi, Listeyi kopyala düğmesi ve Toplu kurulum bölümü"><div class="ek">
+<div class="m-ab"><b>Yönetim</b><i class="m-av">YH</i></div><div class="m-ic">
+<div class="mk"><div class="mh"><span>Geçici şifre ver<small>kişi ilk girişte kendi şifresini belirler</small></span></div>
+<table class="mt l"><thead><tr><th>Çizelgedeki adı</th><th>Kullanıcı adı</th><th>Geçici şifre</th></tr></thead><tbody><tr><th>Personel C</th><td>personel.c</td><td>••••••••</td></tr><tr><th>Şoför B</th><td>sofor.b</td><td>••••••••</td></tr></tbody></table>
+<p class="mbil">Şifreler yalnız şimdi görünür; listeyi kopyalayıp kişilere iletin.</p>
+<p class="mr"><i class="mb p v">Listeyi kopyala</i><i class="mb">Listeyi kapat</i></p></div>
+<div class="mk"><div class="mh"><span>Toplu kurulum (dosyadan)</span></div><p class="mbil">Hesapları, grupları ve ayın çizelgesini birlikte açar.</p><p class="mr"><i class="mb">Kurulum dosyası seç (.json)…</i></p></div>
+</div><div class="m-am" data-aktif="yonetim"></div></div></div>
+</article>
+
+<!-- Nöbetlerim -->
+<article class="gorev" id="g-nobetlerim" data-r="saglik sofor sorumlu">
+<div><h3>Sıradaki nöbetimi ve ay takvimimi nasıl görürüm?</h3>
+<ol class="adim">
+<li>Alttaki menüden <b>Nöbetlerim</b>’e dokunun.</li>
+<li>En üstteki renkli kart sıradaki nöbetinizi gösterir: kaç gün kaldığı, tarih, gün ve saat. Nöbetse kart pembe, gündüz mesaisiyse yeşil-mavi olur (“Sıradaki mesain”).</li>
+<li data-r="saglik sofor">Karttaki <b>Değişim iste</b> ve <b>Boş gün iste</b> düğmeleri sizi doğrudan ilgili talebe götürür. Değiştirilebilir nöbetiniz yoksa <b>Değişim iste</b> görünmez.</li>
+<li>Altında ay takviminiz durur. Ay adının yanındaki oklarla önceki ya da sonraki aya geçersiniz; başka bir aydaysanız <b>Bugün</b> düğmesi bu aya döndürür.</li>
+<li>Takvimdeki renkler: pembe <b>N</b> nöbet, açık yeşil-mavi <b>G</b> gündüz mesaisi, yeşil <b>Yİ</b> izin (raporlu günler mor), kesikli çerçeveli <b>Y</b> listede yazılı ama gelmez. Bugün çerçeveyle işaretlidir.</li>
+<li>Takvimin altında ayın sayıları (nöbet, hafta sonu nöbeti, toplam saat, izin günü), sonra <b>Yaklaşanlar</b> listesi ve <b>Yıllık izin</b> kartı gelir.</li>
+</ol>
+<p class="ip" data-r="saglik sorumlu">Takvimde bir güne dokunursanız Çizelge o günü açar; o gün kimlerle birlikte çalıştığınızı görürsünüz.</p></div>
+<div class="tel" role="img" aria-label="Nöbetlerim: pembe sıradaki nöbet kartı, Değişim iste ve Boş gün iste düğmeleri, renkli ay takvimi ve aylık sayılar"><div class="ek">
+<div class="m-ab"><b>Nöbetlerim</b><i class="m-av">AY</i></div><div class="m-ic">
+<div class="mhero"><p class="mhero-u"><span>Sıradaki nöbetin</span><b>3 gün sonra</b></p>
+<p class="mhero-g"><b>5</b><span><strong>Aralık · Cumartesi</strong><small>24 saat nöbet · 08:00–08:00</small></span></p>
+<p class="mr"><i class="mb h v">⇄ Değişim iste</i><i class="mb h">Boş gün iste</i></p></div>
+<p class="may"><i>‹</i><b>Aralık 2026</b><i>›</i></p>
+<div class="mk"><div class="mtk"><s>Pzt</s><s>Sal</s><s>Çar</s><s>Per</s><s>Cum</s><s>Cmt</s><s>Paz</s><i class="e"></i><i class="n">1</i><i class="b">2</i><i>3</i><i>4</i><i class="n">5</i><i>6</i><i>7</i><i>8</i><i class="n">9</i><i>10</i><i>11</i><i>12</i><i class="n">13</i><i>14</i><i>15</i><i>16</i><i class="n">17</i><i>18</i><i>19</i><i>20</i><i class="n">21</i><i>22</i><i class="i">23</i><i>24</i><i class="n">25</i><i>26</i><i class="y">27</i><i>28</i><i class="n">29</i><i>30</i><i>31</i></div>
+<p class="mlej"><span><i class="mc n">N</i>Nöbet</span><span><i class="mc">G</i>Gündüz</span><span><i class="mc i">Yİ</i>İzin</span><span><i class="mc y">Y</i>Yazılı, gelmez</span></p></div>
+<div class="mstat"><p><b>8</b>Nöbet</p><p><b>2</b>Hafta sonu</p><p><b>192</b>Saat</p><p><b>1</b>İzin günü</p></div>
+</div><div class="m-am" data-aktif="nobetlerim"></div></div></div>
+</article>
+
+<!-- Çizelge -->
+<article class="gorev" id="g-cizelge" data-r="saglik sorumlu yonetici diger">
+<div><h3>Bir günde kimin çalıştığını nasıl görürüm?</h3>
+<ol class="adim">
+<li>Menüden <b>Çizelge</b>’ye dokunun. Telefonda <b>Gün</b> görünümü açılır; bilgisayarda ayın tablosu gelir.</li>
+<li>Üstteki tarih şeridini parmağınızla kaydırıp bir güne dokunun. Kendi nöbet ve izin günlerinizin altında küçük renkli bir nokta olur.</li>
+<li>Seçtiğiniz günde önce nöbettekiler gruplarına göre, sonra <b>Gündüz</b>, <b>İzinli / raporlu</b> ve <b>Yazılı, gelmez</b> başlıkları gelir. O gün kaydı olmayanlar en altta <b>Kaydı olmayanlar</b> altında toplanır.</li>
+<li>Ay adının yanındaki oklarla aylar arasında geçin; başka bir aydaysanız <b>Bugün</b> düğmesi bu aya döndürür.</li>
+<li>Ayın tamamı için üstten <b>Tablo</b>’ya dokunun. Tabloda 24 saatlik nöbetler <b>N</b>, diğer çalışmalar saat olarak yazar; hafta sonu ve resmî tatiller gölgelidir, sağda kişinin aylık nöbet sayısı ve saati vardır.</li>
+</ol>
+<p class="ip" data-r="saglik diger">Listeyi yalnız görüntülersiniz. Bir yanlışlık görürseniz nöbet sorumlusuna bildirin.</p>
+<p class="ip" data-r="yonetici">Listeyi nöbet sorumlusu düzenler. Sorumlu seçilmemişse bir kişiye dokunarak günü siz düzenleyebilirsiniz; adımları nöbet sorumlusu kılavuzundaki “Bir günü nasıl düzenlerim?” bölümündedir.</p>
+<p class="ip" data-r="sorumlu">Bir kişiye dokunursanız o günü düzenleme formu açılır; ayrıntısı hemen aşağıdaki “Bir günü nasıl düzenlerim?” bölümünde.</p></div>
+<div class="tel" role="img" aria-label="Çizelge Gün görünümü: Gün ve Tablo seçimi, ay okları, kaydırılan tarih şeridi ve seçilen günde nöbet, gündüz ve izinli olanlar"><div class="ek">
+<div class="m-ab"><b>Çizelge</b><i class="m-av">AY</i></div><div class="m-ic">
+<div class="mseg"><i class="on">Gün</i><i>Tablo</i></div>
+<p class="may"><i>‹</i><b>Aralık 2026</b><i>›</i></p>
+<div class="mser v"><i><small>Sal</small>1<u class="n"></u></i><i class="on"><small>Çar</small>2<u></u></i><i><small>Per</small>3<u></u></i><i><small>Cum</small>4<u></u></i><i><small>Cmt</small>5<u class="n"></u></i><i><small>Paz</small>6<u></u></i><i><small>Pzt</small>7<u></u></i></div>
+<p class="mgb">2 Aralık Çarşamba <i class="mc">Bugün</i></p>
+<div class="mk"><p class="mg">Nöbet · Sağlık Personeli <span>2</span></p>
+<p class="ml"><i class="ma">PA</i><span><b>Personel A</b><small>24 saat nöbet · 08:00–08:00</small></span><i class="mc n">N</i></p>
+<p class="ml"><i class="ma">PB</i><span><b>Personel B</b><small>24 saat nöbet · 08:00–08:00</small></span><i class="mc n">N</i></p>
+<p class="mg">Nöbet · Ambulans Şoförü <span>1</span></p>
+<p class="ml"><i class="ma">ŞA</i><span><b>Şoför A</b><small>24 saat nöbet · 08:00–08:00</small></span><i class="mc n">N</i></p>
+<p class="mg">Gündüz <span>1</span></p>
+<p class="ml"><i class="ma">GP</i><span><b>Gündüz personeli</b><small>Gündüz mesaisi · 08:00–17:00</small></span><i class="mc">G</i></p>
+<p class="mg">İzinli / raporlu <span>1</span></p>
+<p class="ml"><i class="ma">PC</i><span><b>Personel C</b><small>Yıllık izin</small></span><i class="mc i">Yİ</i></p>
+<p class="mbos">Kaydı olmayanlar (5) ▸</p></div>
+</div><div class="m-am" data-aktif="cizelge"></div></div></div>
+</article>
+
+<!-- SORUMLU: gün düzenleme -->
+<article class="gorev" id="g-gun" data-r="sorumlu">
+<div><h3>Bir günü nasıl düzenlerim?</h3>
+<ol class="adim">
+<li><b>Çizelge</b>’de <b>Gün</b> görünümünde tarih şeridinden günü seçin ve kişinin satırına dokunun. O gün kaydı olmayanlar <b>Kaydı olmayanlar</b> altındadır. Tablo görünümünde kişinin o günkü hücresine dokunmak da olur.</li>
+<li>Açılan formda <b>Çalışma saati</b> başlangıç ve bitişini girin. Bitiş başlangıçtan küçük ya da ona eşitse ertesi güne sarkar; 08:00–08:00 24 saattir. Boş bırakırsanız o gün çalışma yok sayılır.</li>
+<li>Nöbetse <b>Nöbet</b>’i seçin. <b>+ 24 saat nöbet</b> saatleri 08:00–08:00 yapıp nöbet olarak işaretler. <b>Yazılı, gelmez</b>: kişi listede yazılıdır ama nöbete gelmez; saate ve nöbet sayısına katılmaz.</li>
+<li><b>Durum</b> bölümünden gerekirse <b>Yıllık izin</b>, <b>Diğer izin</b>, <b>Raporlu</b> ya da <b>Gelmedi</b>’yi seçin. Yıllık izin günleri kişinin izin bakiyesinden düşer.</li>
+<li>İsterseniz <b>Not</b> yazın (ör. eğitim, saha ziyareti). Tanı ya da sağlık ayrıntısı yazmayın.</li>
+<li><b>Kaydet</b>’e basın. <b>Günü temizle</b> o günün kaydını siler (sorulan onaya bir kez daha dokunun); gün yeniden haftalık plana döner.</li>
+</ol>
+<p class="ip">Tek tek gün düzenlemek yerine ayın tamamını Excel listesinden yükleyebilirsiniz (bir sonraki bölüm).</p></div>
+<div class="tel" role="img" aria-label="Gün düzenleme formu: çalışma saati, Nöbet, Yazılı gelmez ve 24 saat nöbet düğmeleri, durum seçimi, not, Kaydet ve Günü temizle"><div class="ek">
+<div class="m-ab"><b>Çizelge</b><i class="m-av">GP</i></div><div class="m-ic">
+<div class="mseg"><i class="on">Gün</i><i>Tablo</i></div>
+<p class="mgb">14 Aralık Pazartesi</p>
+<div class="mk"><p class="ml v"><i class="ma">PC</i><span><b>Personel C</b><small>Kayıt yok · eklemek için dokunun</small></span></p></div>
+<div class="mk"><div class="mh"><span>Personel C<small>14.12.2026 Pzt</small></span><span>×</span></div>
+<p class="mf">Çalışma saati<span class="mr"><i class="mi"><b>08:00</b></i>–<i class="mi"><b>08:00</b></i><small>24 sa</small></span></p>
+<p class="mr"><i class="mch on">Nöbet</i><i class="mch">Yazılı, gelmez</i><i class="mch v">+ 24 saat nöbet</i></p>
+<p class="mf">Durum</p>
+<p class="mr"><i class="mch on">Normal</i><i class="mch">Yıllık izin</i><i class="mch">Diğer izin</i><i class="mch">Raporlu</i><i class="mch">Gelmedi</i></p>
+<p class="mf">Not<span class="mi">ör. saha ziyareti, eğitim</span></p>
+<p class="mr"><i class="mb p">Kaydet</i><i class="mb">Vazgeç</i><i class="mb d">Günü temizle</i></p></div>
+</div><div class="m-am" data-aktif="cizelge"></div></div></div>
+</article>
+
+<!-- SORUMLU: Excel -->
+<article class="gorev" id="g-excel" data-r="sorumlu">
+<div><h3>Excel listesini nasıl yüklerim?</h3>
+<p class="lead">Her ay hazırladığınız Excel çalışma listesini tek seferde çizelgeye aktarabilirsiniz.</p>
+<ol class="adim">
+<li><b>Çizelge</b>’de üstten <b>Tablo</b> görünümüne geçin.</li>
+<li>Tablonun üstündeki araçlardan <b>Excel’den liste yükle</b>’ye dokunun.</li>
+<li>Aylık çalışma listesinin Excel dosyasını cihazınızdan seçin.</li>
+<li>Önizlemeyi dikkatle kontrol edin: kişiler doğru adlarla eşleşmiş mi, nöbet, gündüz ve izin günleri doğru okunmuş mu?</li>
+<li>Her şey doğruysa onaylayıp çizelgeye işleyin. Sonra Gün ya da Tablo görünümünde birkaç günü kontrol edin; tek tük düzeltmeleri günü düzenleyerek yapın.</li>
+</ol>
+<p class="ip u">Excel’i her ay aynı düzende hazırlayın. Dosya kişisel veri içerir: yalnız kendi cihazınızdan seçin, ortak klasörlerde ya da mesajlaşma gruplarında paylaşmayın.</p></div>
+<div class="tel" role="img" aria-label="Çizelge Tablo görünümü: Ekip ve haftalık plan ile Excel’den liste yükle düğmeleri ve yüklenen listenin önizlemesi"><div class="ek">
+<div class="m-ab"><b>Çizelge</b><i class="m-av">GP</i></div><div class="m-ic">
+<div class="mseg"><i>Gün</i><i class="on">Tablo</i></div>
+<p class="may"><i>‹</i><b>Ocak 2027</b><i>›</i></p>
+<p class="mr"><i class="mb">Ekip ve haftalık plan</i><i class="mb v">Excel’den liste yükle</i></p>
+<div class="mk"><div class="mh"><span>Önizleme<small>Ocak 2027 çalışma listesi.xlsx</small></span></div>
+<table class="mt"><thead><tr><th>Kişi</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr></thead><tbody>
+<tr><th>Personel A</th><td class="n">N</td><td></td><td></td><td class="n">N</td><td></td><td></td></tr>
+<tr><th>Personel B</th><td></td><td class="n">N</td><td></td><td></td><td class="n">N</td><td></td></tr>
+<tr><th>Personel C</th><td class="i">Yİ</td><td class="i">Yİ</td><td></td><td></td><td></td><td class="n">N</td></tr>
+<tr><th>Gündüz p.</th><td class="t"></td><td></td><td></td><td class="g">9</td><td class="g">9</td><td class="g">9</td></tr>
+<tr><th>Şoför A</th><td></td><td></td><td class="n">N</td><td></td><td></td><td class="n">N</td></tr></tbody></table>
+<p class="mbil">Kontrol edin: kişiler ve günler doğru mu?</p>
+<p class="mr"><i class="mb p">Çizelgeye işle</i><i class="mb">Vazgeç</i></p></div>
+</div><div class="m-am" data-aktif="cizelge"></div></div></div>
+</article>
+
+<!-- SORUMLU: ekip ve haftalık plan -->
+<article class="gorev" id="g-plan" data-r="sorumlu">
+<div><h3>Ekibi ve haftalık planı nasıl ayarlarım?</h3>
+<ol class="adim">
+<li><b>Çizelge</b> → <b>Tablo</b> → <b>Ekip ve haftalık plan</b>’a dokunun.</li>
+<li>Her kişinin olağan haftası için gün gün başlangıç ve bitiş saatini girin (ör. gündüz personeli için hafta içi 08:00–17:00). Ayın planı bu şablondan kendiliğinden dolar; resmî tatillerde şablon uygulanmaz.</li>
+<li><b>Çizelgede</b> kutusunun işaretini kaldırırsanız kişi listede görünmez.</li>
+<li>Sistemi kullanmayan birini eklemek için en alttaki <b>Ekip üyesi ekle</b> alanına ad soyad ve unvan yazıp <b>Ekle</b>’ye basın. Unvan kişinin nöbet grubudur; değişimler yalnız aynı unvan içinde yapılır.</li>
+<li>Yeni açılan bir hesabı çizelgedeki adına bağlamak için kişinin satırındaki hesap listesinden kullanıcı adını seçin. Bağlanan kişi giriş yapınca kendi nöbetlerini ve taleplerini görür.</li>
+<li>Tek bir günü değiştirmek için bu tabloyu değil, çizelgedeki o günü düzenleyin.</li>
+</ol>
+<p class="ip">Elle eklenen bir kişiyi <b>Sil</b> ile çizelgeden çıkarabilirsiniz; girilmiş günleri kayıtta kalır.</p></div>
+<div class="tel" role="img" aria-label="Ekip ve haftalık plan: kişiler, çizelgede görünme kutusu, gün gün saatler, hesap bağlama ve ekip üyesi ekleme"><div class="ek">
+<div class="m-ab"><b>Çizelge</b><i class="m-av">GP</i></div><div class="m-ic">
+<div class="mseg"><i>Gün</i><i class="on">Tablo</i></div>
+<p class="mr"><i class="mb on v">Ekip ve haftalık plan</i><i class="mb">Excel’den liste yükle</i></p>
+<div class="mk"><p class="mbil">Haftalık planı bir kez girin; ayın planlanan saatleri buradan dolar.</p>
+<table class="mt"><thead><tr><th>Kişi</th><th>Çiz.</th><th>Pzt</th><th>Sal</th><th>Çar</th><th>…</th></tr></thead><tbody>
+<tr><th>Gündüz p.</th><td>✓</td><td>08–17</td><td>08–17</td><td>08–17</td><td>…</td></tr>
+<tr><th>Personel A</th><td>✓</td><td></td><td></td><td></td><td></td></tr>
+<tr><th>Personel B</th><td>✓</td><td></td><td></td><td></td><td></td></tr>
+<tr><th>Fizyoterapist</th><td></td><td>09–17</td><td></td><td>09–17</td><td>…</td></tr></tbody></table>
+<p class="mf">Hesap<span class="mi">hesap: ayse.yilmaz ▾</span></p>
+<p class="mf">Ekip üyesi ekle (sistemi kullanmayan)<span class="mi">Ad soyad</span></p>
+<p class="mr"><i class="mi" style="flex:1">Unvan</i><i class="mb">Ekle</i></p></div>
+</div><div class="m-am" data-aktif="cizelge"></div></div></div>
+</article>
+
+<!-- SORUMLU + YÖNETİCİ: son onay -->
+<article class="gorev" id="g-onay" data-r="sorumlu yonetici">
+<div><h3>Değişim talebine son onayı nasıl veririm?</h3>
+<p class="lead" data-r="yonetici">Nöbet sorumlusu seçilmemişse son onay size düşer; aşağıdaki adımlar o zaman sizin için de geçerlidir.</p>
+<ol class="adim">
+<li>Karşı taraf kabul edince talep size düşer: <b>Talepler</b> simgesinde kırmızı bir sayı belirir, talep Ana sayfadaki <b>Gelen talepler</b> kartında da görünür.</li>
+<li>Kartta iki tarafın verdiği günleri, talebin geçmişini (kim ne zaman talep etti, kim kabul etti) ve varsa gerekçeyi okuyun.</li>
+<li>Kart <b>Acil · gün aşırı istisnası</b> taşıyorsa gerekçeyi dikkatle okuyun; bu yol yalnız yöneticinin önceden bilgisi ve onayıyla kullanılır.</li>
+<li><b>Onayla ve çizelgeye işle</b>’ye basın; düğme “Onaylansın ve çizelgeye işlensin mi?” diye sorar, bir kez daha dokunun. Değişim çizelgeye kendiliğinden işlenir, ilgili günlerin notuna “Değişim · … yerine” yazılır.</li>
+<li>Uygun değilse <b>Reddet</b>’e basın ve sorulan onaya bir kez daha dokunun.</li>
+</ol>
+<p class="ip u">Kurallar onay anında yeniden denetlenir. Çizelge bu arada değiştiyse kartta kırmızı açıklama çıkar ve onay düğmesi çalışmaz. Tarafı olduğunuz bir talebi kendiniz onaylayamazsınız.</p></div>
+<div class="tel" role="img" aria-label="Son onay bekleyen değişim talebi kartı: iki tarafın verdiği günler, talep geçmişi, Onayla ve çizelgeye işle ile Reddet düğmeleri"><div class="ek">
+<div class="m-ab"><b>Ana sayfa</b><i class="m-av">GP</i></div><div class="m-ic">
+<div><small class="mu">2 Aralık Çarşamba</small><p class="m-sel">İyi günler</p></div>
+<div class="mk"><div class="mh"><span>Gelen talepler <em class="msay">1</em></span><span class="m-lk">Tümü ›</span></div>
+<div class="mnd"><p class="mnd-h"><b>Personel A</b> ⇄ <b>Personel B</b><i class="mc w">Son onay bekleniyor</i></p>
+<div class="mnd-g"><p><small>Personel A verir</small><b>10.12 Per</b><small>08:00–08:00 · nöbet</small></p><p><small>Personel B verir</small><b>12.12 Cmt</b><small>08:00–08:00 · nöbet</small></p></div>
+<p class="mnd-iz">02.12 09:10 · Personel A talep etti<br>02.12 10:25 · Personel B kabul etti</p>
+<p class="mr"><i class="mb p v">Onayla ve çizelgeye işle</i><i class="mb d">Reddet</i></p></div></div>
+</div><div class="m-am" data-aktif="ana" data-rozet="talep:1"></div></div></div>
+</article>
+
+<!-- SORUMLU + YÖNETİCİ: izin bakiyeleri -->
+<article class="gorev" id="g-izinler" data-r="sorumlu yonetici">
+<div><h3>Ekibin izin bakiyeleri nasıl girilir?</h3>
+<p class="lead" data-r="yonetici"><b>İzin</b> sekmesinde herkesin bakiyesini tablo hâlinde görürsünüz. Bakiyeleri nöbet sorumlusu girer; sorumlu seçilmemişse aşağıdaki adımlarla siz girersiniz.</p>
+<ol class="adim">
+<li>Menüden <b>İzin</b>’e dokunun. Tabloda herkesin kıdemi, devreden, hak edilen, kullanılan, kalan ve planlanan günleri görünür; eksi bakiye kırmızıdır.</li>
+<li>Kişinin satırındaki <b>Başlat</b> (ilk kez) ya da <b>Düzenle</b> düğmesine basın.</li>
+<li><b>İşe giriş</b> tarihini girin. Yıllık hak, işe giriş yıl dönümlerinde kendiliğinden eklenir.</li>
+<li><b>Takip başlangıcı</b> ve <b>O tarihte kalan izin</b> alanlarına, takibe başladığınız tarihi ve o gün kişinin kalan iznini yazın. Gerekirse <b>Düzeltme</b> (± gün) ve açıklamasını ekleyin.</li>
+<li><b>İzinden düşülmeyen günler</b>’i seçin: pazar ve resmî tatiller; cumartesi, pazar ve resmî tatiller; ya da vardiyalı çalışma için yalnız resmî tatiller. Kişi 18 yaş ve altında ya da 50 yaş ve üstündeyse kutuyu işaretleyin (yıllık en az 20 gün).</li>
+<li><b>Kaydet</b>’e basın. Kullanılan günler çizelgedeki <b>Yıllık izin</b> kayıtlarından kendiliğinden sayılır.</li>
+</ol>
+<p class="ip">Herkes yalnız kendi bakiyesini görür; tüm ekibin tablosunu yalnız nöbet sorumlusu ve yönetici görür.</p></div>
+<div class="tel" role="img" aria-label="İzin bakiyeleri tablosu ve bir kişinin yıllık izin bilgisi formu"><div class="ek">
+<div class="m-ab"><b>İzin</b><i class="m-av">GP</i></div><div class="m-ic">
+<div class="mk"><div class="mh"><span>Yıllık izin bakiyeleri</span></div>
+<table class="mt l"><thead><tr><th>Kişi</th><th>Kalan</th><th>Planlanan</th><th></th></tr></thead><tbody>
+<tr><th>Personel A</th><td>14</td><td>2</td><td>Düzenle</td></tr>
+<tr><th>Personel B</th><td class="neg">−1,5</td><td>—</td><td>Düzenle</td></tr>
+<tr><th>Şoför A</th><td>—</td><td>—</td><td><i class="mb v">Başlat</i></td></tr></tbody></table></div>
+<div class="mk"><div class="mh"><span>Şoför A<small>yıllık izin bilgisi</small></span><span>×</span></div>
+<p class="m2"><span class="mf">İşe giriş<i class="mi"><b>15.03.2020</b></i></span><span class="mf">Takip başlangıcı<i class="mi"><b>01.01.2026</b></i></span></p>
+<p class="m2"><span class="mf">O tarihte kalan<i class="mi"><b>4</b></i></span><span class="mf">Düzeltme (± gün)<i class="mi">0</i></span></p>
+<p class="mf">İzinden düşülmeyen günler<span class="mi"><b>Pazar ve resmî tatiller</b> ▾</span></p>
+<p class="mcb">18 yaş ve altı ya da 50 yaş ve üstü</p>
+<p class="mr"><i class="mb p">Kaydet</i><i class="mb">Vazgeç</i></p></div>
+</div><div class="m-am" data-aktif="izin"></div></div></div>
+</article>
+
+<!-- Değişim talebi -->
+<article class="gorev" id="g-degisim" data-r="saglik sofor">
+<div><h3>Nöbetimi nasıl değiştiririm?</h3>
+<p class="lead">Değişim, bir arkadaşınızla nöbet günlerinizi karşılıklı takas etmektir: siz bir nöbetinizi verirsiniz, karşılığında onun bir nöbetini alırsınız.</p>
+<ol class="adim">
+<li>Menüden <b>Talepler</b>’e dokunun ve <b>Nöbet değişimi</b> kartına basın. Nöbetlerim’deki <b>Değişim iste</b> düğmesi de aynı yeri açar.</li>
+<li><b>Vermek istediğim nöbet</b> listesinden vereceğiniz nöbeti seçin. Listede yalnız önümüzdeki yaklaşık üç aydaki, kurallara uygun bir değişimi olan nöbetleriniz çıkar.</li>
+<li><b>Kiminle</b> listesinden arkadaşınızı seçin. Yalnız kendi nöbet grubunuzdan<span data-r="sofor"> (ambulans şoförleri)</span><span data-r="saglik"> (sağlık personeli)</span>, kullanıcı hesabı olan ve bu nöbet için uygun değişimi bulunan kişiler görünür; adın yanında kaç uygun nöbeti olduğu yazar.</li>
+<li><b>Karşılığında alacağım nöbet</b> listesinden onun nöbetini seçin.</li>
+<li>İsterseniz kısa bir gerekçe yazın (ör. eğitim, ailevi durum). Sağlık ayrıntısı yazmayın.</li>
+<li>“<b>✓ Kurallara uygun</b>” yazısını görünce <b>Talebi gönder</b>’e basın. Talep önce arkadaşınıza gider; o kabul edince nöbet sorumlusunun onayına düşer, onaylanınca çizelgeye kendiliğinden işlenir.</li>
+</ol>
+<p class="ip">Talebiniz sonuçlanana kadar Talepler’de ve Ana sayfada görünür. Vazgeçerseniz <b>Talebi geri çek</b>’e basıp sorulan onaya bir kez daha dokunun.</p>
+<p class="ip u">Bir seçenek yalnız “ayda en fazla 2 gün aşırı” sınırı yüzünden çıkmıyorsa listenin altında <b>Acil durum</b> bağlantısı görünür. Bu yol yalnız acil durumda ve yöneticinin önceden bilgisi ve onayıyla kullanılır: “Acil durum · yönetici önceden bilgilendirildi ve onay verdi” seçeneğini işaretler, en az 10 karakterlik gerekçe yazar ve <b>Acil talebi gönder</b>’e basarsınız. Gerekçeyi son onaylayan görür.</p></div>
+<div class="tel" role="img" aria-label="Talepler: Nöbet değişimi ve Boş gün talebi kartları; değişim formunda vereceğiniz nöbet, kişi ve alacağınız nöbet listeleri ve Talebi gönder düğmesi"><div class="ek">
+<div class="m-ab"><b>Talepler</b><i class="m-av">AY</i></div><div class="m-ic">
+<div class="mhz"><p class="v"><i class="mhz-i"><svg><use href="#i-talep"/></svg></i><b>Nöbet değişimi</b><small>Nöbetini bir arkadaşınla değiş</small></p><p><i class="mhz-i k"><svg><use href="#i-takvim"/></svg></i><b>Boş gün talebi</b><small>Ocak 2027 için</small></p></div>
+<div class="mk"><div class="mh"><span>Nöbet değişim talebi</span><span>×</span></div>
+<p class="mf">Vermek istediğim nöbet<span class="mi"><b>05.12.2026 Cmt · 08:00–08:00</b> ▾</span></p>
+<p class="mf">Kiminle<span class="mi"><b>Personel B · 2 uygun nöbet</b> ▾</span></p>
+<p class="mf">Karşılığında alacağım nöbet<span class="mi"><b>07.12.2026 Pzt · 08:00–08:00</b> ▾</span></p>
+<p class="mf">Gerekçe (isteğe bağlı)<span class="mi">ör. ailevi durum, eğitim</span></p>
+<p class="mok">✓ Kurallara uygun: art arda nöbet yok, dinlenme en az 11 saat, ayda en fazla 2 gün aşırı.</p>
+<p class="mr"><i class="mb p v">Talebi gönder</i><i class="mb">Vazgeç</i></p></div>
+</div><div class="m-am" data-aktif="talep"></div></div></div>
+</article>
+
+<!-- Gelen talep -->
+<article class="gorev" id="g-gelen" data-r="saglik sofor">
+<div><h3>Bana gelen talebi nasıl yanıtlarım?</h3>
+<ol class="adim">
+<li>Bir arkadaşınız size talep gönderince menüdeki <b>Talepler</b> simgesinde kırmızı bir sayı belirir; talep Ana sayfadaki <b>Gelen talepler</b> kartında da görünür.</li>
+<li>Kartta “… verir” satırlarına bakın: arkadaşınız hangi gün nöbetini veriyor, karşılığında sizin hangi nöbetinizi istiyor.</li>
+<li>Uygunsa <b>Kabul ediyorum</b>’a basın. Talep nöbet sorumlusunun son onayına gider.</li>
+<li>Uygun değilse <b>Reddet</b>’e basın; düğme “Reddedilsin mi?” diye sorar, bir kez daha dokunarak onaylayın.</li>
+<li>Sonucu kartın durum etiketinden izleyin: <b>Son onay bekleniyor</b>, <b>Onaylandı · çizelgeye işlendi</b> ya da <b>Reddedildi</b>.</li>
+</ol>
+<p class="ip">Çizelge bu arada değiştiyse ve talep artık kurallara uymuyorsa kartta kırmızı açıklama çıkar ve talep kabul edilemez.</p></div>
+<div class="tel" role="img" aria-label="Gelen talepler kartında yanıt bekleyen değişim talebi, Kabul ediyorum ve Reddet düğmeleri; Talepler simgesinde kırmızı sayı"><div class="ek">
+<div class="m-ab"><b>Ana sayfa</b><i class="m-av">AY</i></div><div class="m-ic">
+<div><small class="mu">2 Aralık Çarşamba</small><p class="m-sel">Günaydın, Ayşe</p></div>
+<div class="mk"><div class="mh"><span>Gelen talepler <em class="msay">1</em></span><span class="m-lk">Tümü ›</span></div>
+<div class="mnd"><p class="mnd-h"><b>Personel B</b> ⇄ <b>Ayşe Y.</b><i class="mc w">Karşı tarafın yanıtı bekleniyor</i></p>
+<div class="mnd-g"><p><small>Personel B verir</small><b>15.12 Sal</b><small>08:00–08:00 · nöbet</small></p><p><small>Ayşe Y. verir</small><b>17.12 Per</b><small>08:00–08:00 · nöbet</small></p></div>
+<p class="mnd-iz">02.12 08:40 · Personel B talep etti</p>
+<p class="mr"><i class="mb p v">Kabul ediyorum</i><i class="mb d">Reddet</i></p></div></div>
+<div class="mk"><div class="mh"><span>Sıradaki nöbetin · 3 gün sonra</span><span>›</span></div><small>Cumartesi · 24 saat nöbet · 08:00–08:00</small></div>
+</div><div class="m-am" data-aktif="ana" data-rozet="talep:1"></div></div></div>
+</article>
+
+<!-- Boş gün -->
+<article class="gorev" id="g-bosgun" data-r="saglik sofor">
+<div><h3>Boş gün nasıl isterim?</h3>
+<p class="lead">Sonraki ayın nöbet planı hazırlanmadan önce boş kalmak istediğiniz günleri bildirirsiniz. Her ayın 25’ine kadar (25’i dahil) bir sonraki ay için talep girilir.</p>
+<ol class="adim">
+<li><b>Talepler</b>’de <b>Boş gün talebi</b> kartına dokunun; Nöbetlerim’deki <b>Boş gün iste</b> de aynı yeri açar. Kartın altında talebin hangi ay için olduğu yazar.</li>
+<li>Açılan takvimde boş kalmak istediğiniz günlere dokunun; seçilenler renklenir. Vazgeçtiğiniz güne yeniden dokunun.</li>
+<li>İsterseniz <b>Özel durum / not</b> alanına kısa bir açıklama yazın (ör. “12–14 arası şehir dışındayım”). Notu nöbeti planlayan görür; sağlık ayrıntısı yazmayın.</li>
+<li><b>… talebini kaydet</b>’e basın. Kayıtlı talebinizi son güne kadar değiştirebilir ya da <b>Talebi sil</b> ile kaldırabilirsiniz.</li>
+<li>Ayın 25’inden sonra o ayın talepleri kapanır ve değiştirilemez; bir sonraki ayın talepleri ayın 1’inde açılır.</li>
+</ol>
+<p class="ip">Talepler mümkün olduğunca karşılanır ama kesin söz değildir. Aynı güne birden çok kişi boş isterse, önceki aylarda talebi karşılanmamış olana öncelik verilir.</p></div>
+<div class="tel" role="img" aria-label="Boş gün talebi: sonraki ayın takviminde seçilen günler, not alanı ve talebi kaydet düğmesi"><div class="ek">
+<div class="m-ab"><b>Talepler</b><i class="m-av">AY</i></div><div class="m-ic">
+<div class="mhz"><p><i class="mhz-i"><svg><use href="#i-talep"/></svg></i><b>Nöbet değişimi</b></p><p class="v"><i class="mhz-i k"><svg><use href="#i-takvim"/></svg></i><b>Boş gün talebi</b><small>Ocak 2027 için</small></p></div>
+<div class="mk"><div class="mh"><span>Boş gün talebim · Ocak 2027</span><span>×</span></div>
+<p class="mbil">Bu talep <b>Ocak 2027</b> nöbet planı içindir. Son gün <b>25 Aralık</b>.</p>
+<div class="mtk"><s>Pz</s><s>Sa</s><s>Ça</s><s>Pe</s><s>Cu</s><s>Cm</s><s>Pa</s><i class="e"></i><i class="e"></i><i class="e"></i><i class="e"></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i class="s">9</i><i class="s">10</i><i>11</i><i>12</i><i>13</i><i>14</i><i>15</i><i class="s">16</i><i>17</i><i>18</i><i>19</i><i>20</i><i>21</i><i>22</i><i>23</i><i>24</i><i>25</i><i>26</i><i>27</i><i>28</i><i>29</i><i>30</i><i>31</i></div>
+<p class="mbil">Ocak 2027 için seçilen 3 gün: <b>9, 10, 16</b></p>
+<p class="mf">Özel durum / not<span class="mi">ör. 12–14 arası şehir dışındayım</span></p>
+<p class="mr"><i class="mb p v">Ocak 2027 talebini kaydet</i></p></div>
+</div><div class="m-am" data-aktif="talep"></div></div></div>
+</article>
+
+<!-- İzin (kendi) -->
+<article class="gorev" id="g-izin" data-r="saglik sofor">
+<div><h3>İzin bakiyemi nerede görürüm?</h3>
+<ol class="adim">
+<li>Menüden <b>İzin</b>’e dokunun. Nöbetlerim’in altındaki <b>Yıllık izin</b> kartı da buraya götürür.</li>
+<li>Büyük sayı <b>kalan</b> izninizdir: devreden + hak edilen ± düzeltme − kullanılan.</li>
+<li>Yanında kıdeminiz, devreden, hak edilen, düzeltme, kullanılan ve planlanan günler ile <b>sonraki hak</b> tarihiniz yazar.</li>
+<li>Kullanılan günler, çizelgede <b>Yıllık izin</b> işaretli günlerden sayılır. Pazar ve resmî tatiller izinden düşülmez, arefe yarım gün sayılır. İleri tarihli izinleriniz <b>planlanan</b> olarak görünür.</li>
+</ol>
+<p class="ip">Yalnız kendi bakiyenizi görürsünüz. Bakiye henüz girilmediyse ya da yanlış görünüyorsa nöbet sorumlusuna başvurun.</p></div>
+<div class="tel" role="img" aria-label="İzin ekranı: kalan gün sayısı ve kıdem, devreden, hak edilen, kullanılan, planlanan, sonraki hak satırları"><div class="ek">
+<div class="m-ab"><b>İzin</b><i class="m-av">AY</i></div><div class="m-ic">
+<div class="mk"><div class="mh"><span>Yıllık izin bakiyem<small>02.12.2026 itibarıyla</small></span></div>
+<p class="mbil"><b>Yalnız kendi bakiyenizi görürsünüz;</b> bakiyeyi yönetici ya da nöbet sorumlusu girer.</p>
+<div class="miz"><p class="miz-b v"><small>Kalan</small><b>14</b><small>gün</small></p>
+<dl><div><dt>Kıdem</dt><dd>6 yıl</dd></div><div><dt>Devreden</dt><dd>4</dd></div><div><dt>Hak edilen</dt><dd>+20</dd></div><div><dt>Düzeltme</dt><dd>—</dd></div><div><dt>Kullanılan</dt><dd>−10</dd></div><div><dt>Planlanan</dt><dd>2</dd></div><div><dt>Sonraki hak</dt><dd>15.03 · +20</dd></div></dl></div>
+<p class="mbil">Kalan = devreden + hak edilen ± düzeltme − kullanılan. Pazar ve resmî tatiller düşülmez, arefe yarım gün sayılır.</p></div>
+</div><div class="m-am" data-aktif="izin"></div></div></div>
+</article>
+
+<!-- Diğer: talepleri izleme -->
+<article class="gorev" id="g-talep-izle" data-r="diger">
+<div><h3>Talepler sekmesinde ne görürüm?</h3>
+<ol class="adim">
+<li>Menüden <b>Talepler</b>’e dokunun.</li>
+<li><b>Nöbet değişim talepleri</b> bölümünde açık talepler kart kart durur: kim kiminle, hangi günleri değişiyor ve talep hangi aşamada (karşı tarafın yanıtı ya da son onay bekleniyor).</li>
+<li><b>Sonuçlanan talepler</b> açılır listesinde onaylanan, reddedilen ve geri çekilen talepler görünür.</li>
+<li>Onaylanan değişimler çizelgeye kendiliğinden işlenir; güncel hâlini Çizelge’de görürsünüz.</li>
+</ol>
+<p class="ip">Talep açmak ve yanıtlamak nöbet tutanlara özeldir; siz yalnız izlersiniz.</p></div>
+<div class="tel" role="img" aria-label="Talepler ekranı: açık bir değişim talebi kartı ve Sonuçlanan talepler listesi"><div class="ek">
+<div class="m-ab"><b>Talepler</b><i class="m-av">DY</i></div><div class="m-ic">
+<div class="mk"><div class="mh"><span>Nöbet değişim talepleri<small>1 açık talep · 3 sonuçlanan</small></span></div>
+<p class="mbil">Talebi yalnız nöbet tutan kişi kendi hesabıyla oluşturur; önce karşı tarafa, kabul ederse son onaya düşer.</p>
+<div class="mnd v"><p class="mnd-h"><b>Personel A</b> ⇄ <b>Personel B</b><i class="mc w">Son onay bekleniyor</i></p>
+<div class="mnd-g"><p><small>Personel A verir</small><b>10.12 Per</b><small>08:00–08:00 · nöbet</small></p><p><small>Personel B verir</small><b>12.12 Cmt</b><small>08:00–08:00 · nöbet</small></p></div>
+<p class="mnd-iz">02.12 09:10 · Personel A talep etti<br>02.12 10:25 · Personel B kabul etti</p></div>
+<p class="mbos">Sonuçlanan talepler (3) ▸</p></div>
+</div><div class="m-am" data-aktif="talep"></div></div></div>
+</article>
+
+<!-- ============ HERKES İÇİN ============ -->
+<p class="bolum">Herkes için</p>
+
+<section class="blok" id="kurulum" aria-labelledby="kurulum-b">
+<h2 id="kurulum-b">Uygulamayı telefona kurun</h2>
+<p class="lead">Uygulama mağazadan değil, tarayıcıdan kurulur. Kurunca ana ekranda kendi simgesiyle, tarayıcı çubuğu olmadan açılır.</p>
+<div class="iki"><div>
+<div class="ucl">
+<div class="uc"><h3><svg aria-hidden="true"><use href="#i-tel"/></svg>Android (Chrome)</h3><ol><li>Uygulamanın adresini Chrome’da açın.</li><li>Altta çıkan <b>Yükle</b> düğmesine basın.</li><li>Çıkmazsa sağ üstteki <b>⋮</b> menüsünden <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>’yi seçin.</li></ol></div>
+<div class="uc"><h3><svg aria-hidden="true"><use href="#i-tel"/></svg>iPhone / iPad (Safari)</h3><ol><li>Adresi <b>Safari</b>’de açın.</li><li>Alttaki <b>Paylaş</b> düğmesine (kare ve yukarı ok) dokunun.</li><li><b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</li></ol></div>
+<div class="uc"><h3><svg aria-hidden="true"><use href="#i-bilg"/></svg>Bilgisayar (Chrome / Edge)</h3><ol><li>Adresi açın.</li><li>Adres çubuğunun sağındaki <b>yükle</b> simgesine tıklayın.</li></ol></div>
+</div>
+<ul class="liste">
+<li>İnternet yokken de açılır ve son görülen listeyi gösterir; bağlantı gelince güncellenir.</li>
+<li>Çıkış yapınca cihazdaki kopya silinir.</li>
+<li>Açık ya da koyu görünüm telefonunuzun ayarına uyar.</li>
+<li>Yeni sürüm, uygulamayı bir sonraki açışınızda kendiliğinden gelir; mağazadan güncelleme gerekmez.</li>
+<li>Kurulum önerisini kapattıysanız bir daha çıkmaz; yukarıdaki menü yoluyla yine kurabilirsiniz.</li>
+</ul></div>
+<div class="tel" role="img" aria-label="Tarayıcıda açılan uygulama ve altta Yükle düğmeli kurulum önerisi"><div class="ek">
+<div class="mtar"><svg><use href="#i-kilit"/></svg><span>uygulamanın adresi</span><b>⋮</b></div>
+<div class="m-ic" style="padding-top:12px"><div class="mk"><div class="mh"><span>Hoş geldiniz<small>Nöbetlerinizi görmek için hesabınızla giriş yapın.</small></span></div><p class="mf">Kullanıcı adı<span class="mi">Kullanıcı adınız</span></p><p class="mf">Şifre<span class="mi">Şifreniz</span></p><p class="mr"><i class="mb p">Giriş →</i></p></div></div>
+<div class="mpwa"><i class="mpwa-i"></i><p><b>Nöbet Çizelgesi</b>’ni telefonunuza uygulama olarak yükleyin.</p><i class="mb p v">Yükle</i><b>✕</b></div>
+</div></div></div>
+
+<h3 id="wifi">Kurum Wi-Fi’ında açılmıyorsa</h3>
+<p class="not"><svg aria-hidden="true"><use href="#i-wifi"/></svg><span><b>Kurum ağında açılmıyorsa yöneticinizin verdiği diğer adresi kullanın ya da mobil veriye geçin.</b></span></p>
+<p class="lead" style="margin-top:10px">İki adres de aynı uygulamayı ve aynı listeyi açar. Diğer adresi ilk kez açtığınızda yeniden giriş yapmanız gerekebilir; isterseniz onu da telefonunuza ayrıca kurabilirsiniz.</p>
+</section>
+
+<section class="blok" id="giris" aria-labelledby="giris-b">
+<h2 id="giris-b">İlk giriş ve şifre</h2>
+<div class="iki dik"><div>
+<ol class="adim">
+<li>Uygulamayı açın; <b>Hoş geldiniz</b> ekranı gelir.</li>
+<li><b>Kullanıcı adı</b>nızı yazın: adınız.soyadınız, Türkçe harf olmadan ve küçük harfle (ör. <span class="kbd">ayse.yilmaz</span>).</li>
+<li><b>Şifre</b>: ilk şifreniz <b>kullanıcı adınızın aynısıdır</b>. Yöneticiniz size ayrıca geçici bir şifre verdiyse onu yazın. Göz simgesiyle yazdığınızı görebilirsiniz. <b>Giriş</b>’e basın.</li>
+<li>İlk girişte <b>Şifrenizi belirleyin</b> ekranı gelir. Yeni şifrenizi iki kez yazın: en az 6 karakter olmalı ve kullanıcı adınızla aynı olamaz.</li>
+<li><b>Şifreyi kaydet ve devam et</b>’e basın. Bundan sonra bu şifreyle girersiniz; oturumunuz siz çıkış yapana kadar açık kalır.</li>
+</ol>
+<p class="ip">Şifrenizi unutursanız giriş ekranındaki <b>Şifremi unuttum</b>’a dokunun ve yöneticinize başvurun; size yeni bir şifre verir. Şifrenizi kimseyle paylaşmayın.</p></div>
+<div class="teller">
+<div class="tel" role="img" aria-label="Giriş ekranı: kullanıcı adı, şifre, Şifremi unuttum bağlantısı ve Giriş düğmesi"><div class="ek mgir"><div class="mgc">
+<p class="mgu"><i class="mgl"><svg><use href="#i-saglik"/></svg></i>Nöbet Çizelgesi · Sağlık birimi</p>
+<p class="mgt">Hoş geldiniz</p><small>Nöbetlerinizi görmek için hesabınızla giriş yapın.</small>
+<p class="mf">Kullanıcı adı<span class="mi"><b>ayse.yilmaz</b></span></p>
+<p class="mf"><span class="mfl">Şifre<em>Şifremi unuttum</em></span><span class="mi"><b>•••••••••••</b><svg><use href="#i-goz"/></svg></span></p>
+<p class="mgbt v">Giriş →</p>
+<small>İlk girişte şifreniz kullanıcı adınızdır; giriş yapınca yenisini belirlemeniz istenir.</small></div></div></div>
+<div class="tel" role="img" aria-label="Şifrenizi belirleyin ekranı: yeni şifre, yeni şifre tekrar ve Şifreyi kaydet ve devam et düğmesi"><div class="ek mgir"><div class="mgc">
+<p class="mgu"><i class="mgl"><svg><use href="#i-saglik"/></svg></i>Nöbet Çizelgesi · Sağlık birimi</p>
+<p class="mgt">Şifrenizi belirleyin</p><small>Hoş geldiniz, ayse.yilmaz. İlk şifreniz kullanıcı adınızdı; kendinize yeni bir şifre belirleyin.</small>
+<p class="mf">Yeni şifre (en az 6 karakter)<span class="mi"><b>••••••••</b></span></p>
+<p class="mf">Yeni şifre tekrar<span class="mi"><b>••••••••</b></span></p>
+<p class="mgbt v">Şifreyi kaydet ve devam et</p>
+<p class="mgbt l">Çıkış</p></div></div></div>
+</div></div>
+</section>
+
+<section class="blok" id="hesap" aria-labelledby="hesap-b">
+<h2 id="hesap-b">Hesap menüsü</h2>
+<div class="iki"><div>
+<p class="lead">Sağ üstteki, adınızın baş harflerinin yazdığı yuvarlağa dokunun. Açılan menüde adınız, rolünüz ve kullanıcı adınız yazar.</p>
+<ul class="liste">
+<li><b>Şifremi değiştir</b>: yeni şifrenizi iki kez yazıp kaydedin; vazgeçmek için <b>Vazgeç</b>.</li>
+<li><b>Yazı boyutu</b>: her dokunuşta küçük, orta ve büyük arasında sırayla değişir; seçiminiz cihazınızda hatırlanır.</li>
+<li><b>Çıkış yap</b>: oturumu kapatır ve cihazdaki kopyayı siler. Ortak kullanılan bir cihazda işiniz bitince mutlaka çıkış yapın.</li>
+</ul>
+<p class="ip">Menüyü kapatmak için boş bir yere dokunun.</p></div>
+<div class="tel" role="img" aria-label="Hesap menüsü açık: Şifremi değiştir, Yazı boyutu ve Çıkış yap"><div class="ek">
+<div class="m-ab"><b>Ana sayfa</b><i class="m-av v">AY</i></div><div class="m-ic">
+<div><small class="mu">2 Aralık Çarşamba</small><p class="m-sel">Günaydın, Ayşe</p></div>
+<div class="mk m-nbc"><div class="mh"><span>Bugünün nöbetçileri</span></div><p class="ml"><i class="ma">PA</i><span><b>Personel A</b><small>24 saat nöbet</small></span></p><p class="ml"><i class="ma">PB</i><span><b>Personel B</b><small>24 saat nöbet</small></span></p></div></div>
+<div class="m-am" data-aktif="ana"></div>
+<div class="mperde"></div>
+<div class="mmenu"><p class="mmk"><i class="ma b">AY</i><span><b>Ayşe Yılmaz</b><small>Sağlık Personeli · ayse.yilmaz</small></span></p>
+<p class="mmb"><svg><use href="#i-anahtar"/></svg>Şifremi değiştir</p><p class="mmb"><svg><use href="#i-yazi"/></svg>Yazı boyutu</p><p class="mmb d"><svg><use href="#i-cikis"/></svg>Çıkış yap</p></div>
+</div></div></div>
+</section>
+
+<section class="blok" id="kurallar" aria-labelledby="kurallar-b">
+<h2 id="kurallar-b">Kurallar özeti</h2>
+<h3>Değişim talebinin yolu</h3>
+<ol class="yol">
+<li><b>Talep</b><small>Nöbetini vermek isteyen kişi açar.</small></li>
+<li><b>Karşı taraf</b><small>Kabul eder ya da reddeder.</small></li>
+<li><b>Nöbet sorumlusu</b><small>Son onayı verir ya da reddeder.</small></li>
+<li><b>Çizelge</b><small>Değişim kendiliğinden işlenir.</small></li>
+</ol>
+<p class="lead" style="margin-top:10px">Talep sonuçlanana kadar talep eden <b>Talebi geri çek</b> ile vazgeçebilir.</p>
+<h3>Değişim kuralları</h3>
+<ol class="kural">
+<li>Değişim yalnız aynı nöbet grubundakiler arasında olur: sağlık personeli sağlık personeliyle, ambulans şoförü ambulans şoförüyle. Karşı tarafın kullanıcı hesabı olmalıdır.</li>
+<li>Başlamış ya da geçmiş nöbet değişmez; en erken yarınki nöbet değiştirilebilir.</li>
+<li>Aynı günün nöbetleri birbiriyle değiştirilemez.</li>
+<li>Nöbeti alan kişi o gün izinli, raporlu ya da başka bir görevde olmamalıdır.</li>
+<li>İki görev arasında en az 11 saat dinlenme kalmalıdır. 24 saatlik nöbette bu, art arda iki gün nöbeti engeller.</li>
+<li>Kişi başı ayda en fazla 2 gün aşırı nöbet olabilir (iki nöbet arasında tek boş gün). Kesintisiz zincirde her ardışık çift sayılır: 3–5–7 iki kez sayılır.</li>
+<li>Ay geçişindeki gün aşırı (ör. 31 Aralık – 2 Ocak) ayın 2 hakkından sayılmaz; ama ardından gelen nöbet gün aşırı olamaz (2 Ocak’tan sonra 4 Ocak olmaz).</li>
+<li>Gün aşırı sınırı yalnız acil durumda, yöneticinin önceden bilgisi ve onayıyla, en az 10 karakterlik gerekçeyle aşılabilir. Gerekçeyi son onaylayan görür.</li>
+<li>Kurallar her adımda (gönderirken, kabul ederken, onaylarken) yeniden denetlenir. Listelerde zaten yalnız kurallara uyan seçenekler çıkar.</li>
+</ol>
+<p class="ga-a" style="margin-top:14px">Örnek: 3, 5 ve 7’de nöbet tutmak iki gün aşırı sayılır; o ayın hakkı dolmuştur.</p>
+<div class="ga" aria-hidden="true"><span class="n">3</span><span>4</span><span class="n">5</span><span>6</span><span class="n">7</span></div>
+<p class="ga-a">Ay geçişi: 31 Aralık ile 2 Ocak arası gün aşırı, Ocak’ın hakkından sayılmaz; ama 2 Ocak’tan sonra 4 Ocak nöbeti olmaz.</p>
+<div class="ga" aria-hidden="true"><span class="n">31<small>Ara</small></span><span>1<small>Oca</small></span><span class="n">2<small>Oca</small></span><span>3<small>Oca</small></span><span class="x">4<small>olmaz</small></span></div>
+<h3>Boş gün talebi</h3>
+<ul class="liste">
+<li>Sonraki ay için, her ayın 25’ine kadar (25’i dahil) girilir; sonra kapanır. Bir sonraki ayın talepleri ayın 1’inde açılır.</li>
+<li>Mümkün olduğunca karşılanır. Aynı güne çakışan taleplerde önceki aylarda talebi karşılanmamış olana öncelik verilir.</li>
+<li>Not alanına sağlık ayrıntısı yazılmaz.</li>
+</ul>
+<h3>Yıllık izin</h3>
+<ul class="liste">
+<li>Kalan = devreden + hak edilen ± düzeltme − kullanılan.</li>
+<li>Kullanılan gün, çizelgede “Yıllık izin” işaretli günlerden sayılır. Pazar ve resmî tatiller izinden düşülmez, arefe yarım gün sayılır.</li>
+<li>Herkes yalnız kendi bakiyesini görür; nöbet sorumlusu ve yönetici herkesinkini görür, bakiyeleri nöbet sorumlusu girer.</li>
+</ul>
+<table class="tab"><thead><tr><th scope="col">Kıdem (işe giriş yıl dönümünde)</th><th scope="col">Yıllık hak</th></tr></thead><tbody>
+<tr><td>1–5 yıl (5 dahil)</td><td>14 gün</td></tr>
+<tr><td>5 yıldan fazla, 15 yıldan az</td><td>20 gün</td></tr>
+<tr><td>15 yıl ve üstü</td><td>26 gün</td></tr>
+<tr><td>18 yaş ve altı ya da 50 yaş ve üstü</td><td>en az 20 gün</td></tr></tbody></table>
+<h3>Renkler ve kısaltmalar</h3>
+<p class="cipler"><span><i class="cip n">N</i>Nöbet (24 saat)</span><span><i class="cip">G</i>Gündüz mesaisi (kişisel takvim)</span><span><i class="cip">9</i>Gündüz çalışması, saat (tablo)</span><span><i class="cip i">Yİ</i>Yıllık izin</span><span><i class="cip i">İ</i>Diğer izin</span><span><i class="cip r">R</i>Raporlu</span><span><i class="cip r">G</i>Gelmedi (tablo)</span><span><i class="cip y">Y</i>Listede yazılı, gelmez</span></p>
+</section>
+
+<section class="blok" id="sss" aria-labelledby="sss-b">
+<h2 id="sss-b">Sık sorulanlar</h2>
+<div class="sss">
+<details><summary>Uygulama kurum Wi-Fi’ında açılmıyor.</summary><p>Kurum ağında açılmıyorsa yöneticinizin verdiği diğer adresi kullanın ya da mobil veriye geçin. Diğer adreste bir kez daha giriş yapmanız gerekebilir.</p></details>
+<details><summary>İnternet yokken kullanabilir miyim?</summary><p>Evet. Uygulama açılır ve son görülen listeyi gösterir. Bağlantı geri gelince liste kendiliğinden güncellenir.</p></details>
+<details><summary>“Kullanıcı adı ya da şifre hatalı” diyor.</summary><p>Kullanıcı adınızın ad.soyad biçiminde olduğunu kontrol edin. Şifrede büyük-küçük harf fark eder. İlk girişinizse şifreniz kullanıcı adınızın aynısıdır. Olmazsa yöneticinize başvurun.</p></details>
+<details><summary>Şifremi unuttum.</summary><p>Giriş ekranındaki “Şifremi unuttum”a dokunun ve yöneticinize başvurun; size yeni bir şifre verir. İlk girişte kendi şifrenizi yeniden belirlersiniz.</p></details>
+<details><summary>“Erişim yok” yazıyor.</summary><p>Hesabınız kullanıcı listesinde değil ya da erişiminiz kaldırılmış demektir. Yöneticinize başvurun.</p></details>
+<details data-r="saglik sofor diger yonetici"><summary>Listede bir yanlışlık gördüm.</summary><p>Çizelgeyi nöbet sorumlusu düzenler. Yanlışlığı ona bildirin.</p></details>
+<details data-r="sofor"><summary>Menümde “Çizelge” sekmesi yok.</summary><p>Yalnız kendi nöbetlerinizi görecek şekilde ayarlısınız; bu, ambulans şoförleri için olağan ayardır. Kendi günleriniz Nöbetlerim’de ve Ana sayfada.</p></details>
+<details data-r="saglik sofor"><summary>“Nöbet değişimi” kartı soluk, basılamıyor.</summary><p>Yarından sonraki yaklaşık üç ayda değiştirilebilir nöbetiniz yok demektir. Yeni ayın çizelgesi girilince yeniden açılır.</p></details>
+<details data-r="saglik sofor"><summary>Değişmek istediğim kişi listede çıkmıyor.</summary><p>Listede yalnız kurallara uyan seçenekler çıkar: aynı nöbet grubu, izin ya da rapor çakışması yok, en az 11 saat dinlenme, ayda en fazla 2 gün aşırı. Kişinin kullanıcı hesabı yoksa da listede görünmez.</p></details>
+<details data-r="saglik sofor"><summary>Talebimi geri alabilir miyim?</summary><p>Talep sonuçlanmadan Talepler’de ya da Ana sayfada <b>Talebi geri çek</b>’e basıp sorulan onaya bir kez daha dokunun.</p></details>
+<details data-r="saglik sofor sorumlu"><summary>Onaylanmış bir değişim geri alınabilir mi?</summary><p>Uygulamada bunun için bir düğme yoktur. Gerekirse nöbet sorumlusu ilgili günleri çizelgede düzenler.</p></details>
+<details data-r="saglik sofor"><summary>Ayın 25’ini kaçırdım, boş gün isteyebilir miyim?</summary><p>O ayın talepleri 25’inden sonra kapanır ve uygulamadan girilemez. Durumunuzu nöbet sorumlusuyla konuşun.</p></details>
+<details data-r="saglik sofor"><summary>İzin bakiyem görünmüyor ya da yanlış.</summary><p>Bakiyeyi nöbet sorumlusu girer. Henüz girilmediyse ya da yanlış görünüyorsa ona başvurun.</p></details>
+<details data-r="sorumlu"><summary>Kendi değişim talebimi onaylayabilir miyim?</summary><p>Hayır. Tarafı olduğunuz talebi başka bir nöbet sorumlusu ya da yönetici onaylar.</p></details>
+<details data-r="sorumlu yonetici"><summary>Onay düğmesi çalışmıyor, kartta kırmızı yazı var.</summary><p>Talep açıldıktan sonra çizelge değişmiş ve talep artık kurallara uymuyor demektir. Talebi reddedin; gerekirse taraflar yeni bir talep açar.</p></details>
+<details data-r="sorumlu yonetici"><summary>Yeni bir kişi giriş yaptı ama nöbetleri görünmüyor.</summary><p>Hesabı çizelgedeki adına bağlanmamış olabilir. Çizelge → Tablo → Ekip ve haftalık plan bölümünde kişinin satırındaki hesap listesinden kullanıcı adını seçin.</p></details>
+<details><summary>Yazılar çok küçük.</summary><p>Sağ üstteki yuvarlağa dokunun ve <b>Yazı boyutu</b>’na basın; her dokunuşta küçük, orta ve büyük arasında değişir.</p></details>
+<details><summary>Koyu görünümü nasıl açarım?</summary><p>Uygulama telefonunuzun açık ya da koyu görünüm ayarına kendiliğinden uyar.</p></details>
+<details><summary>Not alanlarına ne yazmalıyım?</summary><p>Kısa ve iş ile ilgili bilgiler yazın (ör. eğitim, şehir dışı). Tanı ya da başka sağlık ayrıntısı yazmayın; çizelge birçok kişi tarafından görülür.</p></details>
+<details><summary>Başkasının telefonundan girdim, ne yapmalıyım?</summary><p>İşiniz bitince hesap menüsünden <b>Çıkış yap</b>’a basın. Çıkışta cihazdaki kopya silinir.</p></details>
+</div>
+</section>
+</main>
+</div>
+</div>
+
+<footer class="kap son"><span>Nöbet Çizelgesi · Kullanım kılavuzu</span><a href="./">Uygulamaya dön</a></footer>
+<button type="button" class="basa js-y"><svg aria-hidden="true"><use href="#i-yukari"/></svg>Başa dön</button>
+<p id="canli" class="sr" aria-live="polite"></p>
+
+<script>
+(function(){
+var d=document,h=d.documentElement,K="nobet-kilavuz-rol",rol="",
+R={saglik:"Sağlık personeli",sofor:"Ambulans şoförü",sorumlu:"Nöbet sorumlusu",yonetici:"Yönetici",diger:"Diğer çalışanlar"},
+M={saglik:"ana nobetlerim cizelge talep izin",sofor:"ana nobetlerim talep izin",sorumlu:"ana nobetlerim cizelge talep izin",yonetici:"ana cizelge talep izin yonetim",diger:"ana cizelge talep"},
+A={ana:"Ana sayfa",nobetlerim:"Nöbetlerim",cizelge:"Çizelge",talep:"Talepler",izin:"İzin",yonetim:"Yönetim"};
+function $$(s){return Array.prototype.slice.call(d.querySelectorAll(s))}
+function oku(){try{return localStorage.getItem(K)||""}catch(e){return""}}
+function yaz(v){try{localStorage.setItem(K,v)}catch(e){}}
+function hash(v){try{history.replaceState(null,"","#"+v)}catch(e){}}
+function icinde(e,r){return(" "+e.getAttribute("data-r")+" ").indexOf(" "+r+" ")>=0}
+/* öğe seçili rolde görünüyor mu; görünmüyorsa onu gösteren ilk rol */
+function rolIcin(t){for(var p=t;p&&p!==h;p=p.parentElement)if(p.hasAttribute&&p.hasAttribute("data-r")&&!icinde(p,rol))return p.getAttribute("data-r").split(" ")[0];return""}
+function uygula(r){
+rol=R[r]?r:"";
+h.setAttribute("data-rol",rol||"yok");
+$$(".rol-kart").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-rol")===rol))});
+d.title=(rol?R[rol]+" · ":"")+"Kullanım kılavuzu · Nöbet Çizelgesi";
+var L=M[rol||"saglik"].split(" ");
+$$(".m-am").forEach(function(n){var a=n.getAttribute("data-aktif"),z=(n.getAttribute("data-rozet")||"").split(":");
+n.innerHTML=L.map(function(k){return"<i"+(k===a?' class="on"':"")+'><svg><use href="#i-'+k+'"/></svg>'+(k===z[0]?"<em>"+z[1]+"</em>":"")+A[k]+"</i>"}).join("")});
+}
+function git(t,odak){if(!t)return;t.scrollIntoView({block:"start"});if(odak){if(!t.hasAttribute("tabindex"))t.setAttribute("tabindex","-1");try{t.focus({preventScroll:true})}catch(e){}}}
+function sec(r){uygula(r);yaz(rol);hash(rol);h.classList.remove("secim");var s=d.getElementById("oz-"+rol);git(s,true);d.getElementById("canli").textContent="Kılavuz, "+R[rol].toLocaleLowerCase("tr")+" için gösteriliyor."}
+$$(".rol-kart").forEach(function(b){b.addEventListener("click",function(){sec(b.getAttribute("data-rol"))})});
+$$("[data-degis]").forEach(function(b){b.addEventListener("click",function(){h.classList.add("secim");git(d.getElementById("secim"),false);var p=d.querySelector('.rol-kart[aria-pressed="true"]')||d.querySelector(".rol-kart");try{p.focus({preventScroll:true})}catch(e){}})});
+$$("[data-kapat]").forEach(function(b){b.addEventListener("click",function(){h.classList.remove("secim");git(d.getElementById("oz-"+rol),true)})});
+$$("[data-yazdir]").forEach(function(b){b.addEventListener("click",function(){window.print()})});
+d.addEventListener("click",function(e){
+var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+var id=a.getAttribute("href").slice(1);
+if(R[id]){e.preventDefault();sec(id);return}
+var t=id&&d.getElementById(id);if(!t)return;
+e.preventDefault();
+var y=rolIcin(t);if(y){uygula(y);yaz(rol);hash(rol)}
+git(t,true);
+});
+addEventListener("hashchange",function(){var x=location.hash.slice(1);if(R[x]&&x!==rol){uygula(x);yaz(x)}});
+/* başlangıç: #rol, yoksa kayıtlı rol; #bölüm bağlantısı gizli bir role aitse o rol açılır */
+var x=location.hash.slice(1);
+if(R[x]){uygula(x);yaz(x)}
+else{uygula(oku());var t=x&&d.getElementById(x);
+if(t){var y=rolIcin(t);if(y){uygula(y);yaz(rol)}requestAnimationFrame(function(){git(t,false)})}
+else if(rol&&!x)hash(rol)}
+/* başa dön */
+var b=d.querySelector(".basa"),tik=0;
+function bak(){tik=0;b.classList.toggle("on",(window.scrollY||h.scrollTop)>700)}
+addEventListener("scroll",function(){if(!tik){tik=1;requestAnimationFrame(bak)}},{passive:true});
+b.addEventListener("click",function(){window.scrollTo({top:0});try{d.getElementById("ust-baslik").focus({preventScroll:true})}catch(e){}});
+bak();
+/* yazdırma: açık tema, sık sorulanlar açık */
+var kapali=[];
+addEventListener("beforeprint",function(){h.setAttribute("data-theme","light");kapali=$$("details:not([open])");kapali.forEach(function(e){e.open=true})});
+addEventListener("afterprint",function(){h.removeAttribute("data-theme");kapali.forEach(function(e){e.open=false});kapali=[]});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,315 @@
+/* Nöbet Çizelgesi · excel-aktar.css
+   Excel'den liste yükleme paneli (13-excel-aktar.js). uygulama.css'ten sonra yüklenir; onun renk değişkenlerini kullanır.
+   Telefonda (360px) sayfa yana taşmaz: kişi tablosu kendi kabında yatay kaydırılır. */
+.u-kart.ex {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.ex-bas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ex-ic {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ex-ic svg {
+  width: 22px;
+  height: 22px;
+}
+.ex-bt {
+  flex: 1;
+  min-width: 0;
+}
+.ex-bt h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+}
+.ex-bt small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.ex .ft-sp {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+.ex-not {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ex-not .ft-sp {
+  margin-right: 6px;
+}
+.ex-hata {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--psi) 10%, var(--surface));
+  color: var(--psi);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ex-dugme {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ex-sec {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* dosya seçici görünmez ama odaklanabilir (klavye, ekran okuyucu; eski iOS'ta display:none girişte seçici açılmayabilir) */
+.ex-sec {
+  position: relative;
+  overflow: hidden;
+}
+.ex-sec input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.ex-sec:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn.ex-onay {
+  background: var(--psi);
+  border-color: var(--psi);
+  color: #fff;
+}
+
+/* ay ve dosya bilgisi */
+.ex-ay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.ex-ay b {
+  font-size: 17px;
+  color: var(--accent);
+}
+.ex-ay span {
+  flex: 1 1 160px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+
+/* fark özeti */
+.ex-ozet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ex-oz {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.ex-oz b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.ex-oz.y b,
+.ex-oz.k b {
+  color: var(--ok);
+}
+.ex-oz.d b {
+  color: var(--warn);
+}
+.ex-oz.s b {
+  color: var(--psi);
+}
+
+/* kişi tablosu: kabında yatay kaydırılır */
+.ex-tw {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.ex-t {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.ex-t th,
+.ex-t td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.ex-t thead th {
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ex-t tbody tr:last-child td {
+  border-bottom: 0;
+}
+.ex-t .n {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ex-t small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.ex-ad b {
+  white-space: nowrap;
+}
+.ex-t tr.yeni .ex-df {
+  color: var(--accent);
+}
+.ex-t tr.atla td {
+  opacity: 0.55;
+}
+.ex-t tr.atla td:nth-child(2) {
+  opacity: 1;
+}
+.ex-sel {
+  width: 100%;
+  min-width: 170px;
+  max-width: 240px;
+  min-height: 36px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.ex-ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+.ex-fark {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+  color: var(--warn);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+/* uyarılar ve engeller */
+.ex-uy {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--warn) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warn) 25%, var(--line));
+  font-size: 12.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ex-uy b {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--warn);
+}
+.ex-uy ul {
+  margin: 0;
+  padding-left: 18px;
+}
+ul.ex-uy {
+  padding-left: 28px;
+}
+.ex-uy li + li {
+  margin-top: 2px;
+}
+.ex-uy.hata {
+  background: color-mix(in srgb, var(--psi) 9%, var(--surface));
+  border-color: color-mix(in srgb, var(--psi) 30%, var(--line));
+  color: var(--psi);
+}
+
+/* yazma ilerlemesi */
+.ex-ilerle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ex-ilerle p {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.ex-ilerle small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ex-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.ex-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex-bar i {
+    transition: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .u-kart.ex {
+    padding: 14px 12px;
+  }
+  .ex-dugme .btn {
+    flex: 1 1 auto;
+  }
+}
