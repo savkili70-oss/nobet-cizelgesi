@@ -30,8 +30,32 @@ const GR_IK = {
   gozK: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
   unv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5h6v2M3 13h18"/></svg>'
 };
+/* giriş: solda marka paneli (uygulamayı tanıtır), sağda form kartı; telefonda üst üste */
 function grSahneHTML() {
-  return `<div class="gr-sahne gr-yalin"><div class="gr-dz"><div class="gr-k"></div></div></div>`;
+  const ik = d =>
+      `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`,
+    renk = i => `oklch(64% 0.15 ${Math.round((i * 137.508 + 8) % 360)})`,
+    G = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"],
+    K = [[0, 1], [2, 3], [4, 5], [6, 0], [1, 2], [3, 4], [5]],
+    bg = (new Date().getDay() + 6) % 7,
+    hafta = G.map((g, i) => `<div${i === bg ? ' class="bug"' : ""}><span>${g}</span>${K[i].map(k => `<i style="--k:${renk(k)}"></i>`).join("")}</div>`).join(""),
+    kil = s => `<a class="gr-kil${s}" href="kilavuz.html" target="_blank" rel="noopener">${ik('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>')}Kullanım kılavuzu</a>`;
+  return `<div class="gr-sahne gr-yalin gr-yeni"><div class="gr-dz">
+    <div class="gr-marka">
+      <div class="gr-marka-ust"><div class="gr-logo">${ik('<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12h6M12 9v6"/>')}</div><span>Sağlık birimi</span></div>
+      <h2>Nöbet <em>Çizelgesi</em></h2>
+      <p>Nöbet listesi, değişim ve boş gün talepleri tek yerde. Herkes kendi rengiyle; kim nöbette bir bakışta.</p>
+      <div class="gr-hafta" aria-hidden="true">${hafta}</div>
+      <ul class="gr-ozl">
+        <li><span>${ik('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}</span><div><b>Bugünün nöbetçileri</b><small>Ana sayfada kim nöbette, kim gündüzde, kim izinde.</small></div></li>
+        <li><span>${ik('<path d="M7 7h11l-3-3M17 17H6l3 3"/>')}</span><div><b>Nöbet değişimi</b><small>Arkadaşınıza teklif edin; kabul edince sorumlu onaylar.</small></div></li>
+        <li><span>${ik('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}</span><div><b>Boş gün talebi</b><small>Gelecek ay için gerekçesiyle isteyin; liste kurallara göre oluşur.</small></div></li>
+      </ul>
+      ${kil("")}
+    </div>
+    <div class="gr-k"></div>
+    ${kil(" gr-kil-alt")}
+  </div></div>`;
 }
 /* lamba kartı hedefler: başın açısı, kartın ortasına bakacak şekilde hesaplanır; aynı açı kartın üzerindeki ışık/gölge maskesine de verilir */
 function grYak(el, on, o) {

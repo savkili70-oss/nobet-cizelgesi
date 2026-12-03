@@ -1825,3 +1825,467 @@ div.iz-ac {
 .nt-sonuc {
   margin: 0;
 }
+
+/* ---------- kişi renkleri: her kişinin sabit rengi (--k, 02-cizelge.js kisiRenk) ---------- */
+.u-av[style] {
+  color: var(--k);
+  background: color-mix(in srgb, var(--k) 15%, var(--surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--k) 35%, transparent);
+}
+.u-nbc-av[style],
+.u-nbc-gd .u-nbc-av[style] {
+  color: #fff;
+  background: var(--k);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.u-cip.nobet[style] {
+  color: #fff;
+  background: var(--k);
+}
+.u-takvim[style] .u-tk-g.nobet {
+  background: var(--k);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--k) 30%, transparent);
+}
+.u-takvim[style] .u-lej .u-cip.nobet {
+  color: #fff;
+  background: var(--k);
+}
+.u-tablo .ec-t tr[style] .ec-h.pl.nb {
+  background: var(--k);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--k) 35%, transparent);
+}
+.u-tablo .ec-t tr[style] .ec-h.yz {
+  color: var(--k);
+  border-color: color-mix(in srgb, var(--k) 55%, transparent);
+}
+.u-tablo .ec-t tr[style] th.ec-u b::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--k);
+  vertical-align: 1px;
+}
+.u-tablo .ec-t tr[style]:hover td,
+.u-tablo .ec-t tr[style]:hover th.ec-u {
+  background: color-mix(in srgb, var(--k) 6%, var(--surface));
+}
+@media (prefers-color-scheme: dark) {
+  .u-av[style] {
+    color: color-mix(in srgb, var(--k) 62%, #fff);
+    background: color-mix(in srgb, var(--k) 24%, var(--surface));
+  }
+}
+
+/* ---------- Hazırla: nöbet sorumlusunun adımları ---------- */
+.hz-adim {
+  position: relative;
+}
+.hz-adim.aktif {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: var(--shadow), 0 0 0 3px var(--accent-soft);
+}
+.hz-bas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.hz-bas h3 {
+  margin: 0;
+  font: 700 17px/1.25 var(--f-disp);
+  letter-spacing: -0.01em;
+}
+.hz-no {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 800 14px/1 var(--f-disp);
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1.5px solid var(--line-2);
+}
+.hz-adim.aktif .hz-no {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.hz-adim.tamam .hz-no {
+  color: var(--ok);
+  background: var(--ok-s);
+  border-color: transparent;
+}
+.hz-adim.bekliyor .hz-bas h3 {
+  color: var(--muted);
+}
+.hz-adim .btn[disabled] {
+  opacity: 0.5;
+}
+.hz-son {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-size: 14px;
+  color: var(--muted);
+}
+.hz-son .in {
+  width: 68px;
+  min-height: 38px;
+  padding: 4px 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+.hz-say {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.hz-say div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.hz-say b {
+  font: 800 24px/1 var(--f-disp);
+  letter-spacing: -0.02em;
+}
+.hz-say span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hz-tl {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hz-tl li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.hz-tl .u-li-m small {
+  white-space: normal;
+}
+.hz-arac {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.hz-a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.hz-a:hover {
+  border-color: var(--accent);
+}
+.hz-a:active {
+  transform: scale(0.99);
+}
+.hz-a > svg {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border-radius: 13px;
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.hz-a:nth-child(2) > svg {
+  color: var(--kim);
+  background: var(--kim-s);
+}
+.hz-a:nth-child(3) > svg {
+  color: var(--ok);
+  background: var(--ok-s);
+}
+.hz-a strong {
+  display: block;
+  font: 700 15px/1.25 var(--f-disp);
+}
+.hz-a small {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.hz-kisa {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: linear-gradient(120deg, var(--accent-soft), var(--surface) 70%);
+}
+
+/* ---------- giriş: marka paneli + form kartı ---------- */
+#giris {
+  background:
+    radial-gradient(900px 560px at 8% 0%, rgba(20, 184, 166, 0.3), transparent 62%),
+    radial-gradient(700px 520px at 100% 100%, rgba(13, 122, 114, 0.34), transparent 60%),
+    radial-gradient(520px 380px at 70% 20%, rgba(124, 58, 237, 0.14), transparent 70%),
+    #061014;
+}
+#giris .gr-yeni::before {
+  content: "";
+  display: block !important;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(70% 60% at 30% 30%, #000, transparent 75%);
+  mask-image: radial-gradient(70% 60% at 30% 30%, #000, transparent 75%);
+}
+#giris .gr-yeni .gr-dz {
+  max-width: 1060px;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+#giris .gr-yeni .gr-k {
+  flex: none;
+  width: 410px;
+  max-width: 100%;
+}
+#giris .gr-yeni .gr-ust {
+  display: none;
+}
+#giris .gr-marka {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.gr-marka {
+  flex: 1;
+  min-width: 0;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--ink);
+}
+.gr-marka-ust {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.gr-logo {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(140deg, #0d7a72, #14b8a6 70%, #5eead4);
+  box-shadow: 0 14px 34px rgba(20, 184, 166, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.gr-logo svg {
+  width: 28px;
+  height: 28px;
+}
+.gr-marka-ust span {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3c8;
+}
+.gr-marka h2 {
+  margin: 0;
+  font: 800 clamp(34px, 4.4vw, 50px)/1.04 var(--f-disp);
+  letter-spacing: -0.035em;
+}
+.gr-marka h2 em {
+  font-style: normal;
+  background: linear-gradient(95deg, #5eead4, #a7f3d0 60%, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gr-marka > p {
+  margin: -6px 0 0;
+  max-width: 42ch;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.gr-hafta {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  max-width: 420px;
+  padding: 12px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.gr-hafta > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 0 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--faint);
+  background: rgba(255, 255, 255, 0.03);
+}
+.gr-hafta > div.bug {
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(45, 212, 191, 0.35);
+}
+.gr-hafta i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--k);
+  box-shadow: 0 0 0 2.5px #0c191e;
+}
+.gr-ozl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gr-ozl li {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+.gr-ozl li > span {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.1);
+  border: 1px solid rgba(45, 212, 191, 0.22);
+}
+.gr-ozl li:nth-child(2) > span {
+  color: #c4b5fd;
+  background: rgba(167, 139, 250, 0.1);
+  border-color: rgba(167, 139, 250, 0.25);
+}
+.gr-ozl li:nth-child(3) > span {
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.09);
+  border-color: rgba(251, 191, 36, 0.22);
+}
+.gr-ozl svg {
+  width: 20px;
+  height: 20px;
+}
+.gr-ozl b {
+  display: block;
+  font: 700 15.5px/1.3 var(--f-disp);
+}
+.gr-ozl small {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.gr-kil {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  color: #5eead4;
+  background: rgba(45, 212, 191, 0.08);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+}
+.gr-kil:hover {
+  background: rgba(45, 212, 191, 0.16);
+}
+.gr-kil svg {
+  width: 18px;
+  height: 18px;
+}
+.gr-kil-alt {
+  display: none;
+}
+@media (max-width: 879px) {
+  #giris .gr-yeni .gr-dz {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: 440px;
+    gap: 18px;
+  }
+  #giris .gr-yeni .gr-k {
+    width: auto;
+  }
+  .gr-marka {
+    gap: 10px;
+    max-width: none;
+  }
+  .gr-marka h2 {
+    font-size: 30px;
+  }
+  .gr-marka > p {
+    margin: 0;
+    font-size: 14.5px;
+  }
+  .gr-logo {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+  }
+  .gr-hafta,
+  .gr-ozl,
+  .gr-marka > .gr-kil {
+    display: none;
+  }
+  .gr-kil-alt {
+    display: inline-flex;
+    align-self: center;
+  }
+}
+.u-kahraman.nobet[style] {
+  background:
+    radial-gradient(380px 220px at 110% -10%, rgba(255, 255, 255, 0.2), transparent 60%),
+    linear-gradient(150deg, color-mix(in oklab, var(--k) 78%, #000) 0%, var(--k) 55%, color-mix(in oklab, var(--k) 78%, #fff) 100%);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--k) 32%, transparent);
+}
+.u-sira .u-tg.nobet[style] {
+  color: #fff;
+  background: var(--k);
+}

@@ -259,7 +259,8 @@ Object.assign(GIRACT, {
     const bug = gzToday();
     S.loF = { ay: loT(bug.slice(0, 7), new Date(+bug.slice(0, 4), +bug.slice(5, 7), 0).getDate() + 1).slice(0, 7) };
     S.exF = null;
-    render();
+    if (S.tab !== "hazirla" && typeof uSekmeGit === "function") uSekmeGit("hazirla");
+    else render();
   },
   loKapat() {
     S.loF = null;

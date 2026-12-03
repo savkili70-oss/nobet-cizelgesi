@@ -86,6 +86,32 @@ const ecWd = t => {
   const d = new Date(t + "T12:00");
   return (d.getDay() + 6) % 7;
 };
+/* kişi rengi: her kişiye sabit, birbirinden ayrık bir renk (eklenme sırasına göre altın açıyla ton);
+   ekipUye.renk varsa o kullanılır. CSS'te --k (renk) olarak verilir. */
+function kisiRenk(key) {
+  const U = S.ekU || new Map(),
+    x = U.get(key);
+  if (x && x.renk) return x.renk;
+  if (!S._renkS || S._renkS.U !== U) {
+    const L = [...U.values()].filter(v => v.elle).sort((a, b) => (a.sira ?? 1e9) - (b.sira ?? 1e9) || String(a.id).localeCompare(String(b.id))),
+      n = Math.max(L.length, 1),
+      ebob = (a, b) => (b ? ebob(b, a % b) : a);
+    /* tonlar çembere eşit aralıkla dağılır; sıradaki iki kişi arasında büyük atlama olsun diye adım n ile aralarında asal */
+    let s = Math.max(1, Math.round(n * 0.38));
+    while (n > 1 && ebob(s, n) !== 1) s++;
+    S._renkS = { U, n, s, sira: new Map(L.map((v, i) => [v.id, i])) };
+  }
+  const R = S._renkS;
+  let i = R.sira.get(key),
+    h;
+  if (i == null) {
+    i = [...String(key)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 97;
+    h = (i * 137.508 + 8) % 360;
+  } else h = (((i * R.s) % R.n) * 360) / R.n + 18;
+  /* oklch: her tonda eşit açıklık, üzerindeki beyaz yazı okunur; tek/çift sırada hafif açıklık farkı */
+  return `oklch(${i % 2 ? 60 : 53}% 0.15 ${Math.round(h % 360)})`;
+}
+const kisiStil = key => `--k:${kisiRenk(key)}`;
 /* hesabın görünen adı: ad soyad; yoksa kullanıcı adından (ad.soyad → Ad Soyad) */
 const kulGorAd = u =>
   (u && u.adSoyad) ||
@@ -294,7 +320,7 @@ function ecHTML(Y, eo) {
     return `<td class="ec-c${d.hs ? " hs" : ""}${d.tat ? " tat" : ""}${d.bug ? " bug" : ""}${d.ge ? " ge" : ""}"><button type="button" class="ec-h ${x.c}${sel ? " sel" : ""}" data-act="ecSec" data-k="${esc(u.key)}" data-t="${d.t}" title="${esc(u.ad)} · ${esc(ndTR(d.t))} ${EC_GUN[d.w]} — ${esc(x.ti)}"${rw ? "" : " disabled"}>${x.x}</button></td>`;
   };
   h += `<div class="ec-tw"><table class="ec-t"><thead><tr><th class="ec-u">Ekip</th>${D.map(d => `<th class="${d.hs ? "hs" : ""}${d.tat ? " tat" : ""}${d.bug ? " bug" : ""}"${d.tat ? ` title="${esc(d.tat)}"` : ""}><span>${d.n}</span><small>${EC_GUN[d.w].slice(0, 2)}</small></th>`).join("")}<th class="ec-tp">Nöbet</th><th class="ec-tp">Saat</th>${gV ? '<th class="ec-tp">Gerçek</th>' : ""}</tr></thead>
-   <tbody>${O.map(({ u, o }, i) => `${grV && (i === 0 || (O[i - 1].u.unvan || "") !== (u.unvan || "")) ? `<tr class="ec-gr"><th class="ec-u">${esc(u.unvan || "Unvanı girilmemiş")} <small>${O.filter(x => (x.u.unvan || "") === (u.unvan || "")).length}</small></th><td colspan="${D.length + (gV ? 3 : 2)}"></td></tr>` : ""}<tr${u.key === benK ? ' class="ec-ben"' : ""}><th class="ec-u"><b>${esc(u.ad)}</b>${u.key === benK ? '<small class="ec-siz">● siz</small>' : ""}${u.unvan && !grV ? `<small>${esc(u.unvan)}</small>` : ""}</th>${D.map(d => cell(u, d)).join("")}<td class="ec-tp mono"><b>${o.nb || "—"}</b>${o.nbh ? `<small class="mut">${o.nbh} h.sonu</small>` : ""}</td><td class="ec-tp mono">${ecSa(o.pl)}</td>${gV ? `<td class="ec-tp mono">${!u.kul && !o.ge ? '<span class="muted">—</span>' : `<b>${ecSa(o.ge)}</b>${o.pl ? `<small class="${o.ge < o.pl ? "neg" : ""}">${o.ge - o.pl >= 0 ? "+" : "−"}${ecSa(Math.abs(o.ge - o.pl))}</small>` : ""}`}${o.eks ? `<small class="ec-ek">${o.eks} eksik</small>` : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>
+   <tbody>${O.map(({ u, o }, i) => `${grV && (i === 0 || (O[i - 1].u.unvan || "") !== (u.unvan || "")) ? `<tr class="ec-gr"><th class="ec-u">${esc(u.unvan || "Unvanı girilmemiş")} <small>${O.filter(x => (x.u.unvan || "") === (u.unvan || "")).length}</small></th><td colspan="${D.length + (gV ? 3 : 2)}"></td></tr>` : ""}<tr style="${kisiStil(u.key)}"${u.key === benK ? ' class="ec-ben"' : ""}><th class="ec-u"><b>${esc(u.ad)}</b>${u.key === benK ? '<small class="ec-siz">● siz</small>' : ""}${u.unvan && !grV ? `<small>${esc(u.unvan)}</small>` : ""}</th>${D.map(d => cell(u, d)).join("")}<td class="ec-tp mono"><b>${o.nb || "—"}</b>${o.nbh ? `<small class="mut">${o.nbh} h.sonu</small>` : ""}</td><td class="ec-tp mono">${ecSa(o.pl)}</td>${gV ? `<td class="ec-tp mono">${!u.kul && !o.ge ? '<span class="muted">—</span>' : `<b>${ecSa(o.ge)}</b>${o.pl ? `<small class="${o.ge < o.pl ? "neg" : ""}">${o.ge - o.pl >= 0 ? "+" : "−"}${ecSa(Math.abs(o.ge - o.pl))}</small>` : ""}`}${o.eks ? `<small class="ec-ek">${o.eks} eksik</small>` : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>
    <p class="ec-lg"><span><i class="ec-h pl"></i>çalışma (saat)</span><span><i class="ec-h pl nb"></i>N nöbet (24 saat)</span><span><i class="ec-h yz"></i>yazılı, gelmez</span><span><i class="ec-h tur-y"></i>Yİ yıllık izin · İ diğer izin · R rapor · G gelmedi</span><span><i class="ec-lt"></i>hafta sonu / resmî tatil</span></p>`;
   /* telefonda: gün gün liste (planı ya da kaydı olan günler) */
   {

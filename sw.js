@@ -3,7 +3,7 @@
    (Firestore'un kendi çevrimdışı önbelleğinden) gösterilir.
    Strateji: önce ağ, ağ yoksa önbellek. Böylece yeni sürüm yayınlandığında bir sonraki açılışta hemen gelir.
    Önbelleği tamamen yenilemek için SURUM'ü değiştirin. */
-const SURUM = "nobet-v6";
+const SURUM = "nobet-v7";
 const FB_SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
 const KABUK = [
   "./",

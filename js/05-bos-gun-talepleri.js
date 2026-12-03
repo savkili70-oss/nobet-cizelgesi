@@ -4,6 +4,8 @@
 /* ---- Gelecek ay boş gün talepleri: nöbet tutan kişi ayın 25'ine kadar SONRAKİ ay için boş kalmak istediği günleri ve özel durumunu yazar;
    nöbeti planlayan "Nöbet planla"da tek tuşla plana katar. Çakışmada önceki aylarda talebi karşılanmamış kişi önceliklidir ---- */
 const NT_SON = 25;
+/* talep son günü: nöbet sorumlusu Hazırla ekranından değiştirir (ekipAyar/genel.ntSon) */
+const ntSonGun = () => Math.max(1, Math.min(28, +(S.ekA && S.ekA.ntSon) || NT_SON));
 function ntAyBilgi(b) {
   b = b || gzToday();
   const y = +b.slice(0, 4),
@@ -14,8 +16,8 @@ function ntAyBilgi(b) {
   return {
     ay: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
     ad: `${AYLAR[d.getMonth()]} ${d.getFullYear()}`,
-    acik: g <= NT_SON,
-    son: `${NT_SON} ${AYLAR[m - 1]}`,
+    acik: g <= ntSonGun(),
+    son: `${ntSonGun()} ${AYLAR[m - 1]}`,
     sonraki: `${AYLAR[d2.getMonth()]} ${d2.getFullYear()}`,
     sonrakiAc: `1 ${AYLAR[d.getMonth()]}`
   };
