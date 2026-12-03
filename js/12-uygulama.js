@@ -622,6 +622,19 @@ function ecKuralUyari(key, t) {
       }
     }
   }
+  /* 6 günlük boşluk ve günlük kişi sayısı (otomatik liste kurallarıyla aynı) */
+  try {
+    if (p && p.nb) {
+      const s = ndYzBosluk(u, t, null);
+      if (s) M.push(`${u.ad}: ${ndTR(s).slice(0, 5)} pazarı yazılı-gelmez; ${ndTR(t).slice(0, 5)} 6 günlük boşluğunda.`);
+    }
+    const g = typeof LO_GRUP !== "undefined" && LO_GRUP.find(x => norm(x.unvan) === norm(u.unvan));
+    if (g) {
+      const gerek = g.pazar && ecWd(t) === 6 ? 1 : g.gun,
+        var_ = ndGrupU(u).filter(x => ecAktif(x, t.slice(0, 7)) && (ndNobet(x, t) || {}).nb).length;
+      if (var_ !== gerek) M.push(`${ndTR(t).slice(0, 5)}: ${g.unvan} için ${var_} kişi nöbette (olması gereken ${gerek}).`);
+    }
+  } catch (_) {}
   for (const ay of new Set([t.slice(0, 7), ndEk(t, 2).slice(0, 7)])) {
     const n = ndGa(u, ay, null);
     if (n > 2) M.push(`${u.ad}: ${AYLAR[+ay.slice(5) - 1]} ayında ${n} kez gün aşırı (en fazla 2).`);
@@ -687,7 +700,7 @@ function uHazirlaHTML() {
     1,
     gecti ? "tamam" : "aktif",
     "Boş gün talepleri",
-    `<p class="u-not">${gecti ? `Talepler <b>${sonGun} ${AYLAR[(m + 10) % 12]}</b> günü kapandı.` : `Personel <b>${sonGun} ${AYLAR[(m + 10) % 12]}</b> gününe kadar ${AYLAR[m - 1]} için boş gün isteyebilir (gerekçe zorunlu).`}</p>
+    `<p class="u-not">${A.liste ? "Liste oluşturulduğu için bu ayın boş gün talepleri kapandı; değişiklikler artık nöbet değişimiyle yapılır." : gecti ? `Talepler <b>${sonGun} ${AYLAR[(m + 10) % 12]}</b> günü kapandı.` : `Personel <b>${sonGun} ${AYLAR[(m + 10) % 12]}</b> gününe kadar ${AYLAR[m - 1]} için boş gün isteyebilir (gerekçe zorunlu).`}</p>
      <label class="hz-son"><span>Talepler her ayın</span><input class="in" type="number" min="1" max="28" value="${sonGun}" data-ntson aria-label="Talep son günü"><span>gününe kadar açık</span></label>
      <div class="hz-say"><div><b>${girdi.size}</b><span>talep girdi</span></div><div><b>${girmedi.length}</b><span>girmedi</span></div><div><b>${T.reduce((a, r) => a + r.gunler.length, 0)}</b><span>istenen gün</span></div></div>
      ${T.length ? `<ul class="hz-tl">${T.map(r => {
@@ -749,7 +762,7 @@ function uRolKartHTML() {
   if (ecYazar()) {
     const A = ntAyBilgi(),
       T = ntAyL(A.ay).filter(r => r.gunler && r.gunler.length).length;
-    h += `<button type="button" class="u-kart u-sira hz-kisa" data-act="uSekme" data-s="hazirla"><span class="u-hz-i">${uSvg(U_IC.hazirla)}</span><span class="u-li-m"><strong>${esc(A.ad)} listesi</strong><small>${A.acik ? `Boş gün talepleri açık · ${T} talep · son gün ${esc(A.son)}` : `Talepler kapandı · ${T} talep · liste oluşturulabilir`}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
+    h += `<button type="button" class="u-kart u-sira hz-kisa" data-act="uSekme" data-s="hazirla"><span class="u-hz-i">${uSvg(U_IC.hazirla)}</span><span class="u-li-m"><strong>${esc(A.ad)} listesi</strong><small>${A.liste ? `Liste oluşturuldu · ${T} talep değerlendirildi` : A.acik ? `Boş gün talepleri açık · ${T} talep · son gün ${esc(A.son)}` : `Talepler kapandı · ${T} talep · liste oluşturulabilir`}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
   }
   if (kulYon(c)) {
     const L = kulL(),

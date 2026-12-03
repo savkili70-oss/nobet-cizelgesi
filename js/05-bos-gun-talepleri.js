@@ -6,6 +6,24 @@
 const NT_SON = 25;
 /* talep son günü: nöbet sorumlusu Hazırla ekranından değiştirir (ekipAyar/genel.ntSon) */
 const ntSonGun = () => Math.max(1, Math.min(28, +(S.ekA && S.ekA.ntSon) || NT_SON));
+/* ay için nöbet listesi oluşturuldu mu (otomatik ya da Excel'den): nöbet gruplarından birinin o ayda nöbet kaydı var mı */
+function ntListeVar(ay) {
+  const G = S.ekG || new Map();
+  if (S._ntLV && S._ntLV.G === G && S._ntLV.ay === ay) return S._ntLV.v;
+  const gr = typeof LO_GRUP !== "undefined" ? LO_GRUP.map(g => norm(g.unvan)) : [],
+    U = new Map(ecUyeler().map(u => [u.key, u]));
+  let v = false;
+  for (const g of G.values())
+    if (g && g.nb && String(g.tarih || "").slice(0, 7) === ay) {
+      const u = U.get(g.uye);
+      if (u && gr.includes(norm(u.unvan))) {
+        v = true;
+        break;
+      }
+    }
+  S._ntLV = { G, ay, v };
+  return v;
+}
 function ntAyBilgi(b) {
   b = b || gzToday();
   const y = +b.slice(0, 4),
@@ -16,7 +34,8 @@ function ntAyBilgi(b) {
   return {
     ay: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
     ad: `${AYLAR[d.getMonth()]} ${d.getFullYear()}`,
-    acik: g <= ntSonGun(),
+    liste: ntListeVar(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`),
+    acik: g <= ntSonGun() && !ntListeVar(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`),
     son: `${ntSonGun()} ${AYLAR[m - 1]}`,
     sonraki: `${AYLAR[d2.getMonth()]} ${d2.getFullYear()}`,
     sonrakiAc: `1 ${AYLAR[d.getMonth()]}`

@@ -73,7 +73,8 @@ function loPlanla(ay) {
     /* 1) pazar sırası */
     if (gr.pazar) {
       const sonTek = loSonTekPazar(U, loT(ay, 0));
-      const sira = [...U].sort((a, b) => String(sonTek[a.key] || "").localeCompare(String(sonTek[b.key] || "")) || (a.sira ?? 1e9) - (b.sira ?? 1e9));
+      /* sıra: en uzun süredir pazar tek çalışmamış önce; hiç tek çalışmamış (yeni gelen) sıranın sonuna eklenir */
+      const sira = [...U].sort((a, b) => String(sonTek[a.key] || "9999").localeCompare(String(sonTek[b.key] || "9999")) || (a.sira ?? 1e9) - (b.sira ?? 1e9));
       /* ayın ilk pazarından önceki pazarın tek çalışanı: ilk pazarın yazılı-gelmez kişisi */
       let onceki = (() => {
         let t = loT(ay, 0);
@@ -296,7 +297,13 @@ function loPanelHTML() {
   const F = S.loF;
   if (!F) return "";
   if (!ecYazar()) return `<section class="u-kart"><p class="u-not">Listeyi yalnız nöbet sorumlusu oluşturabilir.</p></section>`;
-  if (!F.plan || F.plan.ay !== F.ay) F.plan = loPlanla(F.ay);
+  /* veri değişince (yeni talep, izin, elle düzeltme) plan yeniden hesaplanır; eski plan çizelgeye yazılmaz */
+  if (!F.plan || F.plan.ay !== F.ay || F.vG !== S.ekG || F.vT !== S.ntL || F.vU !== S.ekU) {
+    F.plan = loPlanla(F.ay);
+    F.vG = S.ekG;
+    F.vT = S.ntL;
+    F.vU = S.ekU;
+  }
   const P = F.plan,
     [y, m] = F.ay.split("-").map(Number),
     U = Object.fromEntries(ecUyeler().map(u => [u.key, u])),

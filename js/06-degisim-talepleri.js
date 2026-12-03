@@ -182,6 +182,39 @@ function ndGa(K, ay, chg) {
    ay geçişindeki gün aşırı 2 hakka sayılmaz ama ardından gelen nöbet gün aşırı olamaz (ecGaGecis) */
 /* gün aşırı sınırı yalnız acil ve gerekçeli durumda (yöneticinin önceden bilgisi ve onayıyla) aşılabilir */
 const ndAcilOk = r => !!(r && r.acil && String(r.acil.gerekce || "").trim().length >= 10);
+/* pazar tek çalışma kuralı (14-liste-olustur.js ile aynı): pazar günü grupta tek nöbetçi olur; bir sonraki pazar o kişi
+   yazılı-gelmez (yz) olur ve o pazarın Cuma–Çarşamba aralığında (−2…+3 gün) nöbet almaz. */
+const ndPazarGrup = K => typeof LO_GRUP !== "undefined" && !!K && LO_GRUP.some(g => g.pazar && norm(g.unvan) === norm(K.unvan));
+const ndGrupU = K => ecUyeler().filter(u => !u.gizli && norm(u.unvan) === norm(K.unvan));
+/* s pazarında K grubunun tek nöbetçisi mi */
+function ndPazarTek(K, s) {
+  if (ecWd(s) !== 6 || !ndPazarGrup(K)) return false;
+  const p = ndNobet(K, s);
+  if (!p || !p.nb) return false;
+  return !ndGrupU(K).some(u => u.key !== K.key && (ndNobet(u, s) || {}).nb);
+}
+/* s pazarının yazılı-gelmez kişisi: kayıttan; o pazar için liste henüz yoksa kuraldan (bir önceki pazarın tek çalışanı) */
+function ndPazarYz(K, s) {
+  const G = ndGrupU(K),
+    k = G.find(u => {
+      const g = ecGun(u.key, s);
+      return !!(g && g.yz);
+    });
+  if (k) return k.key;
+  if (G.some(u => (ndNobet(u, s) || {}).nb)) return null;
+  const s1 = ndEk(s, -7),
+    t = G.find(u => ndPazarTek(u, s1));
+  return t ? t.key : null;
+}
+/* t günü K'nin 6 günlük boşluğunda mı: boşluğun pazarını döndürür (yoksa null). haric: bu değişimle K'den çıkan yz pazarı */
+function ndYzBosluk(K, t, haric) {
+  if (!ndPazarGrup(K)) return null;
+  for (let k = -3; k <= 2; k++) {
+    const s = ndEk(t, k);
+    if (ecWd(s) === 6 && s !== haric && ndPazarYz(K, s) === K.key) return s;
+  }
+  return null;
+}
 function ndKontrol(r) {
   const U = ecUyeler(),
     A = U.find(x => x.key === r.a),
@@ -222,6 +255,24 @@ function ndKontrol(r) {
     }
     const plan = t => (t === ver ? null : ndNobet(K, t)),
       [s, e] = ndArl(al, p);
+    /* 6 günlük boşluk: K o günü kapsayan bir pazarın yazılı-gelmez kişisiyse o gün nöbet alamaz.
+       K kendi pazar tek nöbetini veriyorsa o nöbetin getirdiği yazılı-gelmez (bir sonraki pazar) karşı tarafa geçer. */
+    const verTek = ndPazarTek(K, ver),
+      bos = ndYzBosluk(K, al, verTek ? ndEk(ver, 7) : null);
+    if (bos) {
+      E.push(`${K.ad} ${ndTR(bos).slice(0, 5)} pazarı yazılı-gelmez; ${ndTR(ndEk(bos, -2)).slice(0, 5)}–${ndTR(ndEk(bos, 3)).slice(0, 5)} arası 6 günlük boşluğunda, ${ndTR(al).slice(0, 5)} nöbetini alamaz.`);
+      continue;
+    }
+    /* K karşı tarafın pazar tek nöbetini alıyorsa bir sonraki pazar yazılı-gelmez olur: o boşlukta nöbeti olmamalı */
+    const digeri = K === A ? B : A;
+    if (ndPazarTek(digeri, al)) {
+      const s2 = ndEk(al, 7),
+        cak = [-2, -1, 0, 1, 2, 3].map(k => ndEk(s2, k)).filter(t2 => t2 !== ver && (plan(t2) || {}).nb);
+      if (cak.length) {
+        E.push(`${K.ad} ${ndTR(al).slice(0, 5)} pazar tek nöbetini alırsa ${ndTR(s2).slice(0, 5)} pazarı yazılı-gelmez olur; ${cak.map(t2 => ndTR(t2).slice(0, 5)).join(", ")} nöbeti bu 6 günlük boşluğa düşüyor.`);
+        continue;
+      }
+    }
     for (const k of [-2, -1, 1, 2]) {
       const t2 = ndEk(al, k),
         p2 = plan(t2);
@@ -301,10 +352,45 @@ function ndUygula(r) {
       enqueue("ekipGun/" + id, () => S.db.doc("ekipGun/" + id).set(d));
     }
   };
+  /* pazar tek nöbeti el değiştiriyorsa bir sonraki pazarın yazılı-gelmez kaydı da çalışan kişiye geçer
+     (yazmadan ÖNCE belirlenir: değişim yazımı aynı pazarın kaydını değiştirebilir) */
+  const devir = [
+    [A, B, r.ta],
+    [B, A, r.tb]
+  ]
+    .filter(([K, , t]) => ndPazarTek(K, t))
+    .map(([K, Y, t]) => [K, Y, ndEk(t, 7)])
+    .filter(([K, , s2]) => {
+      const g = S.ekG.get(ecId(K.key, s2));
+      return !!(g && g.yz);
+    });
   yaz(A, r.ta, null, "");
   yaz(B, r.ta, r.pa, `Değişim · ${A.ad} yerine`);
   yaz(B, r.tb, null, "");
   yaz(A, r.tb, r.pb, `Değişim · ${B.ad} yerine`);
+  for (const [K, Y, s2] of devir) {
+    const idK = ecId(K.key, s2),
+      gK = S.ekG.get(idK);
+    if (gK && gK.yz) {
+      const { id: _i, yz: _y, ...kal } = gK;
+      if (!Object.keys(kal).some(k => !["uye", "tarih"].includes(k))) {
+        S.ekG.delete(idK);
+        enqueue("ekipGun/" + idK, () => S.db.doc("ekipGun/" + idK).delete());
+      } else {
+        S.ekG.set(idK, { id: idK, ...kal });
+        enqueue("ekipGun/" + idK, () => S.db.doc("ekipGun/" + idK).set(kal));
+      }
+    }
+    const idY = ecId(Y.key, s2),
+      gY = S.ekG.get(idY);
+    if (gY && (gY.nb || EC_YOK.includes(gY.tur))) continue;
+    const oY = { ...(gY || { uye: Y.key, tarih: s2 }), yz: true };
+    delete oY.id;
+    delete oY.pb;
+    delete oY.pt;
+    S.ekG.set(idY, { id: idY, ...oY });
+    enqueue("ekipGun/" + idY, () => S.db.doc("ekipGun/" + idY).set(oY));
+  }
   return true;
 }
 function ndYazDurum(r, ek) {
@@ -860,7 +946,7 @@ Object.assign(GIRACT, {
       ben = ndBen();
     if (!f || !ben || ND_ON || !S._cw) return;
     if (!A.acik) {
-      toast(`${A.ad} talepleri ${A.son} günü kapandı.`);
+      toast(A.liste ? `${A.ad} listesi oluşturuldu; boş gün talepleri kapandı. Değişiklik için nöbet değişimi isteyin.` : `${A.ad} talepleri ${A.son} günü kapandı.`);
       f.kirli = false;
       render();
       return;
