@@ -312,13 +312,8 @@ function uCizelgeHTML() {
     return `<section class="u-kart u-bos">${uSvg(U_IC.cizelge)}<p>Tüm nöbet listesini görme yetkiniz yok; kendi nöbetleriniz “Nöbetlerim” bölümündedir.</p></section>`;
   S.ecAy = S.ecAy || gzToday().slice(0, 7);
   let v = S.cGor;
-  if (!G.some(x => x[0] === v)) {
-    let genis = false;
-    try {
-      genis = matchMedia("(min-width: 1000px)").matches;
-    } catch (_) {}
-    v = genis ? "tablo" : "gun";
-  }
+  /* varsayılan görünüm her ekranda Gün; Tablo yalnız seçilince (ya da Tablo'ya götüren bir kısayolla) açılır */
+  if (!G.some(x => x[0] === v)) v = "gun";
   S.cGor = v;
   const seg =
     G.length > 1
@@ -526,6 +521,8 @@ function uKabuk() {
 }
 Object.assign(GIRACT, {
   uSekme(b) {
+    /* alt menüden / kısayoldan Çizelge'ye gelince hep Gün görünümüyle açılır */
+    if (b.dataset.s === "cizelge" && S.tab !== "cizelge") S.cGor = "gun";
     uSekmeGit(b.dataset.s);
   },
   uGor(b) {
