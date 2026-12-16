@@ -151,7 +151,7 @@ function kulPanelHTML() {
      !open
        ? ""
        : `<div class="kul-p">
-    <p class="note ku-not">${ICO_I}<span>Herkes Gmail (Google) hesabıyla ya da telefon numarasıyla girer ve ilk girişte bu listeden adını seçer. Bir adı yalnız bir hesap alabilir. Listede tanımadığınız bir Gmail ya da numara görürseniz bağını kaldırın.</span></p>
+    <p class="note ku-not">${ICO_I}<span>Herkes Gmail (Google) hesabıyla girer ve ilk girişte bu listeden adını seçer. Bir adı yalnız bir hesap alabilir. Listede tanımadığınız bir Gmail görürseniz bağını kaldırın.</span></p>
     <div class="ku-lej" aria-label="Kodlar"><span><b class="ks-c ks-gor">T</b>tüm nöbet listesini görür</span><span><b class="ks-c ks-yok">K</b>yalnız kendi nöbetlerini görür</span><span><b>Yönetici</b> kullanıcıları yönetir, listeyi düzenler, talepleri onaylar</span><span><b>Sorumlu</b> listeyi hazırlar, son onayı verir (değişim talepleri bölümünden seçilir)</span></div>
     ${grT}
     ${L.length ? `<div class="ku-bh"><b>Kullanıcılar</b><span class="muted">${L.length} kişi · bir koda tıklamak yetkiyi hemen değiştirir</span></div><div class="ku-tw"><table class="ku-t ku-tu"><colgroup><col><col class="c-gr"><col class="c-nb"><col class="c-yn"><col class="c-is"></colgroup><thead><tr><th>Kullanıcı</th><th>Görev grubu</th><th title="Nöbet listesinin tamamını mı, yalnız kendi nöbetlerini mi görür">Nöbet listesi</th><th title="Kullanıcı yönetimi">Yönetici</th><th aria-label="İşlem"></th></tr></thead><tbody>${L.map(rowU).join("")}</tbody></table></div>` : ""}

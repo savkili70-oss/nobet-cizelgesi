@@ -11,7 +11,8 @@ window.NOBET_AYAR = {
      firebaseapp.com adresine uğramaz (kurum ağı o adresi engelleyebilir). Boşsa Firebase'in açılır penceresi kullanılır. */
   googleIstemci: "874427189497-olkah14mag5ghf4m5rvdkain772a4sng.apps.googleusercontent.com",
   /* Telefon numarasıyla (SMS kodu) giriş. Firebase SMS'i yalnız Blaze planında gönderir ve Authentication → Settings →
-     SMS region policy listesinde Türkiye seçili olmalıdır. İkisi hazır olunca true yapın; false iken düğme görünmez. */
+     SMS region policy listesinde Türkiye seçili olmalıdır. İkisi hazır olunca true yapın; false iken düğme görünmez.
+     16.12.2026 kararı: yalnız Gmail, kapalı kalacak. */
   telefon: false
 };
 /* Firebase bağlantı bilgisi (web için herkese açık bilgidir; erişimi Firestore kuralları ve giriş korur).
