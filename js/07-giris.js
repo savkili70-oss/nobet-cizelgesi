@@ -154,7 +154,7 @@ function girisGate() {
     const T = FB.AYAR.telefon,
       and = /Android/i.test(navigator.userAgent),
       iceri = FB.gomulu()
-        ? `<div class="gr-ic" role="alert"><b>Sayfa bir uygulamanın içinde açıldı.</b> Google burada girişe izin vermez (403 hatası). ${and ? "Chrome" : "Safari"}’de açın:
+        ? `<div class="gr-ic" role="alert"><b>Sayfa bir uygulamanın içinde açıldı.</b> Google burada girişe izin vermez (403 hatası). ${and ? "Chrome’da" : "Safari’de"} açın:
         <div class="gr-icb"><a class="btn pri" href="${esc(FB.disariBaglanti())}">${and ? "Chrome’da aç" : "Safari’de aç"}</a><button class="btn" type="button" data-gr="kopya">Bağlantıyı kopyala</button></div>
         <small>Olmazsa ${and ? "sağ üstteki ⋮ menüsünden “Tarayıcıda aç”" : "menüden ya da pusula simgesinden “Safari’de aç”"} seçin.</small></div>`
         : "";
