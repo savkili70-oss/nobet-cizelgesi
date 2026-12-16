@@ -9,7 +9,7 @@ window.NOBET_AYAR = {
   /* Google ile giriş: Firebase Console → Authentication → Google → Web SDK yapılandırması → Web istemci kimliği
      (…apps.googleusercontent.com; gizli değildir). Doluysa Google'ın kendi düğmesi kullanılır ve giriş penceresi
      firebaseapp.com adresine uğramaz (kurum ağı o adresi engelleyebilir). Boşsa Firebase'in açılır penceresi kullanılır. */
-  googleIstemci: ""
+  googleIstemci: "874427189497-olkah14mag5ghf4m5rvdkain772a4sng.apps.googleusercontent.com"
 };
 /* Firebase bağlantı bilgisi (web için herkese açık bilgidir; erişimi Firestore kuralları ve giriş korur).
    Site hangi adresten yayınlanırsa yayınlansın (Firebase Hosting, GitHub Pages…) bu kullanılır. */
