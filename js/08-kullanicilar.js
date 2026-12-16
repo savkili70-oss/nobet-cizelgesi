@@ -157,7 +157,7 @@ function kulPanelHTML() {
     return `<tr class="${pw || arm ? "kag-ac" : ""}"><td class="ku-ad" data-l=""><div class="ku-n"><b title="${esc(u.ad)}">${esc(u.ad)}</b>${me && me.id === u.id ? '<span class="st st-ok">siz</span>' : ""}${u.sifreDegis ? '<span class="ku-ilk" title="İlk girişte şifresini değiştirecek">ilk giriş</span>' : ""}${sor ? '<span class="st st-warn" title="Nöbet sorumlusu: listeyi hazırlar, değişim taleplerine son onayı verir">sorumlu</span>' : ""}</div><input class="in ku-un" data-kulad="${esc(u.id)}" value="${esc(u.adSoyad || "")}" placeholder="+ ad soyad" aria-label="${esc(u.ad)} adı soyadı"><input class="in ku-un" list="kul-unv" data-kulu="${esc(u.id)}" value="${esc(u.unvan || "")}" placeholder="+ unvan" aria-label="${esc(u.ad)} unvanı">${uy ? `<small class="muted">çizelgede: ${esc(uy.ad)}</small>` : ""}</td>
      <td class="ku-gr" data-l="Grup"><select class="in ku-gs" data-kulgr="${esc(u.id)}" aria-label="${esc(u.ad)} görev grubu"><option value="">— grup yok —</option>${GR.map(x => `<option value="${esc(x.id)}"${u.grup === x.id ? " selected" : ""}>${esc(x.ad)}</option>`).join("")}</select></td>
      <td class="ku-k" data-l="Nöbet listesi">${nb}</td>
-     <td class="ku-c" data-l="Yönetici"><input type="checkbox" data-kulky="${esc(u.id)}"${H.ky ? " checked" : ""} aria-label="${esc(u.ad)} · yönetici" title="Yönetici: kullanıcıları yönetir, nöbet sorumlusunu seçer; sorumlu yoksa listeyi de düzenler"></td>
+     <td class="ku-c" data-l="Yönetici"><input type="checkbox" data-kulky="${esc(u.id)}"${H.ky ? " checked" : ""} aria-label="${esc(u.ad)} · yönetici" title="Yönetici: kullanıcıları yönetir, nöbet sorumlusunu seçer, listeyi düzenler, talepleri onaylar"></td>
      <td class="ku-is">${FB.AYAR.fonksiyonlar || (me && me.id === u.id) ? "" : `<span class="ku-ib ku-ib0" title="Başkasının şifresini değiştirmek için sunucu işlevleri gerekir (KURULUM.md)"></span>`}<button type="button" class="ku-ib" data-act="kulPw" data-id="${esc(u.id)}"${FB.AYAR.fonksiyonlar || (me && me.id === u.id) ? "" : " hidden"} aria-label="${esc(u.ad)} · şifre değiştir" title="Şifre değiştir" aria-pressed="${pw}">${KUL_IC_PW}</button>${H.ky ? `<span class="ku-ib ku-ib0" title="Yönetici silinemez"></span>` : `<button type="button" class="ku-ib ku-sil" data-act="kulDel" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · sil" title="Sil">${KUL_IC_SIL}</button>`}</td></tr>
      ${pw ? `<tr class="ku-xr"><td colspan="5"><div class="ku-x"><span><b>${esc(u.ad)}</b> için yeni şifre</span><input class="in" type="password" id="kul-npw" placeholder="en az 6 karakter" autocomplete="new-password" aria-label="${esc(u.ad)} için yeni şifre"><button type="button" class="btn sm pri" data-act="kulPwOk" data-id="${esc(u.id)}">Kaydet</button><button type="button" class="btn sm" data-act="kulVaz">Vazgeç</button></div></td></tr>` : ""}${arm ? `<tr class="ku-xr"><td colspan="5">${vaz(`<b>${esc(u.ad)}</b> silinsin mi? Geri alınamaz.`, "kulDel", u.id)}</td></tr>` : ""}`;
   };
@@ -170,7 +170,7 @@ function kulPanelHTML() {
        ? ""
        : `<div class="kul-p">
     <p class="note ku-not">${ICO_I}<span>Girişte kullanıcı adı ve şifre sorulur; şifreleri Firebase Authentication saklar (veritabanında şifre tutulmaz). Kullanıcı silmek ve başkasının şifresini değiştirmek için sunucu işlevleri (Cloud Functions) kurulu olmalıdır. Hesabın sayfada değişiklik yapabilecek biçimde paylaşılması da gerekir.</span></p>
-    <div class="ku-lej" aria-label="Kodlar"><span><b class="ks-c ks-gor">T</b>tüm nöbet listesini görür</span><span><b class="ks-c ks-yok">K</b>yalnız kendi nöbetlerini görür</span><span><b>Yönetici</b> kullanıcıları yönetir (sorumlu yoksa listeyi düzenler)</span><span><b>Sorumlu</b> listeyi hazırlar, son onayı verir (değişim talepleri bölümünden seçilir)</span></div>
+    <div class="ku-lej" aria-label="Kodlar"><span><b class="ks-c ks-gor">T</b>tüm nöbet listesini görür</span><span><b class="ks-c ks-yok">K</b>yalnız kendi nöbetlerini görür</span><span><b>Yönetici</b> kullanıcıları yönetir, listeyi düzenler, talepleri onaylar</span><span><b>Sorumlu</b> listeyi hazırlar, son onayı verir (değişim talepleri bölümünden seçilir)</span></div>
     ${grT}
     ${L.length ? `<div class="ku-bh"><b>Kullanıcılar</b><span class="muted">${L.length} kişi · bir koda tıklamak yetkiyi hemen değiştirir</span></div><div class="ku-tw"><table class="ku-t ku-tu"><colgroup><col><col class="c-gr"><col class="c-nb"><col class="c-yn"><col class="c-is"></colgroup><thead><tr><th>Kullanıcı</th><th>Görev grubu</th><th title="Nöbet listesinin tamamını mı, yalnız kendi nöbetlerini mi görür">Nöbet listesi</th><th title="Kullanıcı yönetimi">Yönetici</th><th aria-label="İşlem"></th></tr></thead><tbody>${L.map(rowU).join("")}</tbody></table></div>` : ""}
     ${L.length ? sfHTML() : ""}
@@ -299,8 +299,8 @@ Object.assign(GIRACT, {
     S.kulErr = "";
     if (sd) kulDurumYaz(uid, true);
     kulSave("", L);
-    /* nöbet tutmayan kişi: çizelgede gizli hesap kaydı (k_<uid>) */
-    if (!cz) ecUyeKaydet("k_" + uid, { kul: uid, gizli: true });
+    /* hesap kaydı (k_<uid>): nöbet tutmayan kişi çizelgede gizlidir; tutanın payı bu aydan başlar */
+    ecUyeKaydet("k_" + uid, { kul: uid, gizli: !cz, ...(cz ? { ilk: gzToday().slice(0, 7) } : {}) });
     render();
     toast(`${ad} eklendi.`);
   },

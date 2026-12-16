@@ -49,7 +49,7 @@ function grSahneHTML() {
       <ul class="gr-ozl">
         <li><span>${ik('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>')}</span><div><b>Bugünün nöbetçileri</b><small>Ana sayfada kim nöbette, kim gündüzde, kim izinde.</small></div></li>
         <li><span>${ik('<path d="M7 7h11l-3-3M17 17H6l3 3"/>')}</span><div><b>Nöbet değişimi</b><small>Arkadaşınıza teklif edin; kabul edince sorumlu onaylar.</small></div></li>
-        <li><span>${ik('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}</span><div><b>Boş gün talebi</b><small>Gelecek ay için gerekçesiyle isteyin; liste kurallara göre oluşur.</small></div></li>
+        <li><span>${ik('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>')}</span><div><b>Boş gün talebi</b><small>Gerekçesiyle isteyin; onaylanınca liste kendiliğinden güncellenir.</small></div></li>
       </ul>
       ${kil("")}
     </div>

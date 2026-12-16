@@ -573,6 +573,8 @@ function exPlan(F) {
     es = F.es || {},
     P = { satirlar: [], islem: [], hata: [], uyari: [], disari: [], yeni: 0, degisen: 0, silinen: 0, ayni: 0, yeniKisi: 0, genis: 0 };
   /* bu ayın mevcut kayıtları: kişi → (belge no → kayıt) */
+  /* kayıtları henüz okunmamış bir aysa okunmadan işlenmez (silinecek eski kayıtlar görünmezdi); gelince önizleme yeniden çizilir */
+  if (typeof ekAralikYukle === "function" && !ekAralikYukle(ndEk(ay + "-01", -2), ndEk(`${ay}-${n}`, 4), true)) P.hata.push("Bu ayın kayıtları yükleniyor; birkaç saniye sonra yeniden deneyin.");
   const ayK = new Map();
   EG.forEach((g, id) => {
     if (!g || typeof g.tarih !== "string" || g.tarih.slice(0, 7) !== ay) return;
@@ -669,12 +671,29 @@ function exPlan(F) {
     P.silinen += Sx.f.s;
     P.ayni += Sx.f.a;
     if (typeof ecGunAsiri === "function") {
-      const ga = ecGunAsiri(
-        kayit.filter(x => x.nb).map(x => +x.tarih.slice(8, 10)),
-        1,
-        n
-      );
-      if (ga > 2) P.uyari.push(`${k.ad}: ${AYLAR[m - 1]} ayında ${ga} kez gün aşırı nöbet var (en fazla 2).`);
+      /* ayın işlem sonrası hâli: listedeki günler + listenin kapsamadığı mevcut nöbetler + komşu ayların yakın günleri */
+      const nbMi = g => !!(g && g.nb && !EC_YOK.includes(g.tur)),
+        gunler = [...kayit.filter(nbMi).map(x => +x.tarih.slice(8, 10)), ...[...M.values()].filter(g => nbMi(g) && !kapsam.has(g.tarih)).map(g => +g.tarih.slice(8, 10))],
+        disarda = t => nbMi(EG.get(ecId(hedef, t))),
+        /* aşım yükleme öncesinde de varsa bu liste onu doğurmamıştır: yalnız uyarılır */
+        eskiG = [...M.values()].filter(nbMi).map(g => +g.tarih.slice(8, 10)),
+        once = [-1, 0].filter(i => disarda(ndEk(ay + "-01", i - 1))),
+        sonraAy = ndEk(`${ay}-${n}`, 1).slice(0, 7),
+        sonra = [1, 2, 3, 4].filter(i => disarda(ndEk(`${ay}-${n}`, i))),
+        ga = ecGunAsiri(gunler, 1, n);
+      /* ay geçişindeki gün aşırının ardından gelen ikinci gün aşırı (bu ayda ya da sonraki ayın başında) */
+      const gecis = G => [[ay, [...once, ...G]], [sonraAy, [...G.filter(d => d >= n - 1).map(d => d - n), ...sonra]]];
+      for (const [i, [a, L]] of gecis(gunler).entries()) {
+        if (!ecGaGecis(L) || (u && gaSinir(hedef, a) > 2)) continue;
+        const kapali = !ylYonetici() && a >= gzToday().slice(0, 7) && !ecGaGecis(gecis(eskiG)[i][1]);
+        (kapali ? P.hata : P.uyari).push(`${k.ad}: ${AYLAR[+a.slice(5) - 1]} başında ay geçişindeki gün aşırının ardından gelen nöbet de gün aşırı.${kapali ? " Sınırı aşan listeyi yalnız yönetici işleyebilir." : ""}`);
+      }
+      /* sınırı aşan listeyi bu ay ve sonrası için yalnız yönetici işleyebilir (geçmiş aylar kayıttır, yalnız uyarılır) */
+      const sinir = typeof gaSinir === "function" && u ? gaSinir(hedef, ay) : 2;
+      if (ga > sinir) {
+        const kapali = typeof ylYonetici === "function" && !ylYonetici() && ay >= gzToday().slice(0, 7) && ga > ecGunAsiri(eskiG, 1, n);
+        (kapali ? P.hata : P.uyari).push(`${k.ad}: ${AYLAR[m - 1]} ayında ${ga} kez gün aşırı nöbet var (en fazla ${sinir}).${kapali ? " Sınırı aşan listeyi yalnız yönetici işleyebilir." : ""}`);
+      }
     }
   });
   /* çizelgede olup bu listede olmayanlar: kayıtlarına dokunulmaz */
@@ -687,7 +706,7 @@ function exPanelHTML() {
   const F = S.exF;
   if (!F) return "";
   let h = `<section class="u-kart ex" id="ex-panel" aria-label="Excel'den liste yükleme"><div class="ex-bas"><span class="ex-ic">${EX_IC}</span><div class="ex-bt"><h3>Excel'den liste yükle</h3><small>Ayın çalışma listesi (.xlsx) önizlenir, onaylanınca çizelgeye işlenir</small></div><button type="button" class="ec-x" data-act="exAc" aria-label="Kapat"${F.busy ? " disabled" : ""}>×</button></div>`;
-  if (!ecYazar()) return h + `<p class="ex-not">Listeyi yalnız nöbet sorumlusu yükleyebilir.</p></section>`;
+  if (!ecYazar()) return h + `<p class="ex-not">Listeyi yalnız nöbet sorumlusu ya da yönetici yükleyebilir.</p></section>`;
   if (F.busy)
     return (
       h +
@@ -820,7 +839,7 @@ if (typeof GIRACT !== "undefined")
       const F = S.exF;
       if (!F || !F.veri || F.busy) return;
       if (!ecYazar()) {
-        toast("Listeyi yalnız nöbet sorumlusu yükleyebilir.");
+        toast("Listeyi yalnız nöbet sorumlusu ya da yönetici yükleyebilir.");
         return;
       }
       if (!FB.db) {
@@ -896,6 +915,7 @@ if (typeof GIRACT !== "undefined")
       render();
       toast(
         `${AYLAR[m - 1]} ${y} listesi işlendi: ${P.yeni + P.degisen} kayıt yazıldı, ${P.silinen} silindi${P.yeniKisi ? `, ${P.yeniKisi} yeni kişi eklendi` : ""}.` +
+          (yayinTaslak(ay + "-01") ? " Bu ay taslak: personel, yönetici yayınlayınca görür." : "") +
           (bekleyen ? " Bağlantı zayıf: kayıtlar cihazda sıraya alındı, bağlantı gelince gönderilecek." : "")
       );
     }

@@ -47,11 +47,17 @@ const esc = s =>
     /[&<>"']/g,
     c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
-const norm = s =>
-  String(s || "")
-    .toLocaleLowerCase("tr")
-    .replace(/\s+/g, " ")
-    .trim();
+/* karşılaştırma için sadeleştirilmiş yazı; aynı birkaç unvan ve ad binlerce kez sorulduğu için sonuç saklanır */
+const NORM = new Map();
+const norm = s => {
+  s = String(s || "");
+  let n = NORM.get(s);
+  if (n === undefined) {
+    n = s.toLocaleLowerCase("tr").replace(/\s+/g, " ").trim();
+    if (NORM.size < 2000) NORM.set(s, n);
+  }
+  return n;
+};
 const kulNorm = s => norm(s).replace(/ı/g, "i").normalize("NFD").replace(/[̀-ͯ]/g, "");
 const ICO_I =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>';
@@ -81,9 +87,17 @@ function errMsg(e) {
     return "Çok hızlı işlem yapıldı; birkaç saniye sonra tekrar deneyin.";
   return "Kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin.";
 }
+/* yazma hemen verilir: Firestore aynı cihazdaki yazmaların sırasını korur. Önceki yazmanın sunucu onayı beklenseydi, çevrimdışıyken
+   sıradaki yazma sonradan yapılan toplu yazmanın (ylYaz) arkasına kalıp onu ezerdi */
 function enqueue(path, fn) {
   S.ndVer = (S.ndVer || 0) + 1;
-  S.q[path] = (S.q[path] || Promise.resolve()).then(fn).catch(e => toast(errMsg(e)));
+  let p;
+  try {
+    p = Promise.resolve(fn());
+  } catch (e) {
+    p = Promise.reject(e);
+  }
+  S.q[path] = Promise.all([S.q[path], p.catch(e => toast(errMsg(e)))]);
 }
 let rt = null;
 function schedule() {
@@ -325,7 +339,7 @@ const kulUnvDL = () =>
   `<datalist id="kul-unv">${Object.keys(KUL_UNV)
     .map(u => `<option value="${esc(u)}">`)
     .join("")}</datalist>`;
-/* düzenleme: nöbet listesini nöbet sorumlusu düzenler; sorumlu yoksa yönetici (ecYazar) */
+/* düzenleme: nöbet listesini nöbet sorumlusu ve yönetici düzenler (ecYazar) */
 Object.defineProperty(S, "canWrite", {
   configurable: true,
   enumerable: true,

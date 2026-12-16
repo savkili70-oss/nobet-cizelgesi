@@ -69,9 +69,9 @@ Object.assign(GIRACT, {
     if (!V || S.tk.busy || !kulYon(kulCur())) return;
     const T = (S.tk = { busy: true, adim: "Gruplar hazırlanıyor…" });
     render();
-    /* liste yazma yetkisi (kural: nöbet sorumlusu; sorumlu yoksa yönetici) kurulum başında belirlenir:
-       sorumlu bu kurulumla seçilecekse gün kayıtları sorumlu yazılmadan önce işlenir */
-    const listeYaz = ecYazar(),
+    /* ekip ve gün kayıtları yalnız ilk kurulumda yazılır: sorumlu seçildikten sonra dosya yeniden yüklenirse
+       o arada değişen nöbetler eski hâline dönmesin */
+    const listeYaz = ecYazar() && (!ndSorL().length || ndSorKul(kulCur())),
       notlar = [];
     /* 1. gruplar */
     const G = kulGrL().map(g => ({ ...g }));
@@ -131,14 +131,14 @@ Object.assign(GIRACT, {
           hesap: u.id,
           ...(k.sira != null ? { sira: k.sira } : {})
         });
-      /* yönetici, sorumlu varken yalnız var olan çizelge kaydına hesabı bağlayabilir */ else if (k.key && S.ekU && S.ekU.has(k.key))
+      /* ilk kurulumdan sonra yalnız var olan çizelge kaydına hesap bağlanır */ else if (k.key && S.ekU && S.ekU.has(k.key))
         ecUyeKaydet(k.key, { hesap: u.id });
-      else if (k.key) notlar.push(`${k.ad}: çizelgeye nöbet sorumlusu ekler`);
+      else if (k.key) notlar.push(`${k.ad}: çizelgeye Hazırla › Ekip ve haftalık plan'dan ekleyin`);
     }
     /* 3. gün kayıtları (400'lük gruplar hâlinde) — yalnız listeyi yazabilen */
     let gun = 0;
     const GL = listeYaz ? V.gunler.filter(g => g && g.uye && /^\d{4}-\d{2}-\d{2}$/.test(g.tarih || "")) : [];
-    if (!listeYaz && V.gunler.length) notlar.push("Gün kayıtlarını nöbet sorumlusu Çizelge › Excel'den liste yükle ile işler.");
+    if (!listeYaz && V.gunler.length) notlar.push("Gün kayıtları Hazırla › Diğer araçlar › Excel'den yükle ile işlenir.");
     if (GL.length) await Promise.all(Object.values(S.q || {}));
     for (let j = 0; j < GL.length; j += 400) {
       T.adim = `Çizelge yazılıyor (${Math.min(j + 400, GL.length)}/${GL.length})…`;

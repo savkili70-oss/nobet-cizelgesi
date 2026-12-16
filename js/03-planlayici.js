@@ -14,6 +14,7 @@ const EC_NP_ORN = [
 const EC_NP_IC =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
 const ecT = (ay, d) => {
+  if (d >= 1 && d <= 28) return `${ay}-${d < 10 ? "0" : ""}${d}`;
   const [y, m] = ay.split("-").map(Number),
     x = new Date(y, m - 1, d);
   return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
@@ -459,6 +460,8 @@ function ecNpHTML(G, ay, y, m) {
     gec = N.gec || 6,
     AYK = AYLAR[m - 1];
   let h = `<div class="ec-np" id="ec-np"><div class="ec-fh"><b>${EC_NP_IC} Nöbet planlayıcı</b><span class="muted">${AYK} ${y}</span><span style="flex:1"></span><button type="button" class="ec-x" data-act="ecNpAc" aria-label="Kapat">×</button></div>`;
+  /* geçmiş yük hesabı için bakılan ayların kayıtları */
+  if (!ylYuklu(ecAylar(ay, gec)[0] + "-01", ay + "-31", true)) return h + `<p class="ec-npn">Kayıtlar yükleniyor…</p></div>`;
   if (ay < cur)
     return h + `<p class="ec-npn">Geçmiş bir ay planlanamaz; ‹ › ile bu aya ya da ileri bir aya geçin.</p></div>`;
   const bas = ay === cur ? +bug.slice(8) : 1,

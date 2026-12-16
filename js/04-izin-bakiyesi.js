@@ -243,7 +243,7 @@ Object.assign(GIRACT, {
   ecNpUygula() {
     const N = S.ecNp,
       tz = N && N.tas;
-    if (!tz || !S.canWrite) return;
+    if (!tz || !S.canWrite || !ylDogru()) return;
     if (S.arm !== "ecnp") {
       S.arm = "ecnp";
       render();
