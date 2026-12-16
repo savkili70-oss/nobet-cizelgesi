@@ -178,7 +178,7 @@ function ekDegisTemiz(m) {
 }
 /* giriş yapan kullanıcı için verileri dinlemeye başla */
 function fbAboneOl() {
-  if (!S.fbUser || S.kuruluyor) return;
+  if (!S.fbUser || !S.fbUser.uid) return;
   fbAboneKapat();
   const db = S.db,
     uid = S.fbUser.uid;
@@ -190,7 +190,7 @@ function fbAboneOl() {
     schedule();
   };
   const dinle = (ref, cb, hata) => FB_ABONE.push(ref.onSnapshot(cb, hata || (() => {})));
-  let kdKol = false;
+  let yonDinle = false;
   dinle(
     db.collection("giris"),
     snap => {
@@ -198,15 +198,19 @@ function fbAboneOl() {
       S.giris = d ? structuredClone(d.data()) : {};
       S._kulLc = null;
       S.girisOk = true;
-      /* yönetici bütün "ilk giriş" bayraklarını görür; diğerleri yalnız kendininkini */
+      /* yönetici: kim hangi Gmail ile kaydoldu; ilk girişte gösterilen ad listesi */
       const me = kulCur();
-      if (me && kulYon(me) && !kdKol) {
-        kdKol = true;
-        dinle(db.collection("kulDurum"), s => {
-          S.kulDurum = new Map(s.docs.map(x => [x.id, x.data()]));
+      if (me && kulYon(me) && !yonDinle) {
+        yonDinle = true;
+        dinle(db.collection("baglanti"), s => {
+          S.bag = new Map(s.docs.map(x => [x.data().kul, { uid: x.id, eposta: x.data().eposta }]));
           S._kulLc = null;
-          girisGate();
           schedule();
+        });
+        dinle(db.doc("kayit/liste"), s => {
+          S.kayit = s.exists ? s.data() : null;
+          S.kayitOk = true;
+          kayitEsitle();
         });
       }
       girisGate();
@@ -222,13 +226,6 @@ function fbAboneOl() {
       render();
     }
   );
-  dinle(db.doc("kulDurum/" + uid), s => {
-    if (kdKol) return;
-    S.kulDurum = new Map(s.exists ? [[uid, s.data()]] : []);
-    S._kulLc = null;
-    girisGate();
-    schedule();
-  });
   dinle(db.doc("yetki/liste"), s => {
     S.yetki = s.exists ? s.data() : null;
     S.yetkiOk = true;
@@ -298,26 +295,76 @@ render();
   S.canWrite = true; // yazma yetkisini Firestore kuralları ve sayfanın kendi yetki kodu belirler
   S.isOwner = false;
   S.sample = FB.sample;
-  FB.auth.onAuthStateChanged(async user => {
-    const onceki = S.fbUser && S.fbUser.uid;
-    S.fbUser = user || null;
+  let bagAbone = null;
+  FB.auth.onAuthStateChanged(user => {
+    const onceki = S.fbUser;
+    if (bagAbone) bagAbone();
+    bagAbone = null;
     if (!user) {
+      S.fbUser = null;
       fbAboneKapat();
       if (onceki) {
         location.reload();
         return;
       }
       S.authHazir = true;
-      S.kurulu = null;
-      girisGate();
-      S.kurulu = await FB.kurulu();
       girisGate();
       return;
     }
+    /* Gmail'e geçmeden önce kullanıcı adı ve şifreyle açılmış oturum: kapatılır, cihazdaki kopya silinir */
+    if (!(user.providerData || []).some(p => p && p.providerId === "google.com")) return void FB.cikis();
+    /* uid: kişinin kimliği (kayıtlar buna bağlıdır), authUid: Google hesabınınki */
+    S.fbUser = { uid: null, authUid: user.uid, eposta: user.email || "", adi: user.displayName || "" };
+    S.baglanti = undefined;
     S.authHazir = true;
     S.girisOk = false;
     girisGate();
-    if (!S.kuruluyor) fbAboneOl();
-    render();
+    bagAbone = FB.db.doc("baglanti/" + user.uid).onSnapshot(
+      { includeMetadataChanges: true },
+      s => {
+        const M = s.metadata || {};
+        /* sunucu onaylamadan veri istenirse kurallar reddeder; önbellekte olmaması da kayıtsız demek değildir */
+        if (M.hasPendingWrites || (!s.exists && M.fromCache)) return;
+        const kul = s.exists ? s.data().kul : null;
+        if (kul === S.baglanti) return;
+        /* yönetici bağı kaldırdı: cihazdaki kopya da silinir */
+        if (S.baglanti) return void FB.cikis();
+        S.baglanti = kul;
+        S.fbUser.uid = kul;
+        S.girisErr = "";
+        if (kul) fbAboneOl();
+        else secDinle();
+        girisGate();
+        render();
+      },
+      e => {
+        S.girisErr = "Kaydınız okunamadı" + (e && e.code ? ` (${e.code})` : "") + ". Sayfayı yenileyip yeniden deneyin.";
+        girisGate();
+      }
+    );
   });
 })();
+/* kaydolmamış hesap: ad listesi ve alınmış adlar (fbAboneOl bu dinleyicileri kapatır) */
+async function secDinle() {
+  fbAboneKapat();
+  S.secL = null;
+  S.secDolu = new Set();
+  S.secK = "";
+  S.kurulu = await FB.kurulu();
+  if (S.baglanti !== null) return;
+  const hata = e => {
+    S.girisErr = "Ad listesi okunamadı" + (e && e.code ? ` (${e.code})` : "") + ". Sayfayı yenileyin.";
+    girisGate();
+  };
+  FB_ABONE.push(
+    S.db.collection("sahiplik").onSnapshot(s => {
+      S.secDolu = new Set(s.docs.map(x => x.id));
+      if (S.secDolu.has(S.secK) && !S.girisBusy) S.secK = "";
+      girisGate();
+    }, hata),
+    S.db.doc("kayit/liste").onSnapshot(s => {
+      S.secL = ((s.exists && s.data().kisiler) || []).slice().sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
+      girisGate();
+    }, hata)
+  );
+}

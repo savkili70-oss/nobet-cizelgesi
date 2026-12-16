@@ -4,13 +4,12 @@
 window.NOBET_AYAR = {
   /* Cloud Functions bölgesi (functions/index.js içindeki BOLGE ile aynı olmalı) */
   bolge: "europe-west1",
-  /* Sunucu işlevleri (Cloud Functions, Blaze planı) kurulduysa true yapın: yöneticinin başkasının şifresini
-     değiştirmesi ve "Geçici şifre ver" yalnız o zaman görünür */
-  fonksiyonlar: false,
   /* Yapay zekâ planlayıcı: functions kurulup ANTHROPIC_API_KEY tanımlandıktan sonra true yapın */
   yapayZeka: false,
-  /* Kullanıcı adları Firebase'de bu alan adıyla e-postaya çevrilir (gerçek e-posta gönderilmez). Kurulumdan sonra değiştirmeyin. */
-  epostaAlani: "nobet.local"
+  /* Google ile giriş: Firebase Console → Authentication → Google → Web SDK yapılandırması → Web istemci kimliği
+     (…apps.googleusercontent.com; gizli değildir). Doluysa Google'ın kendi düğmesi kullanılır ve giriş penceresi
+     firebaseapp.com adresine uğramaz (kurum ağı o adresi engelleyebilir). Boşsa Firebase'in açılır penceresi kullanılır. */
+  googleIstemci: ""
 };
 /* Firebase bağlantı bilgisi (web için herkese açık bilgidir; erişimi Firestore kuralları ve giriş korur).
    Site hangi adresten yayınlanırsa yayınlansın (Firebase Hosting, GitHub Pages…) bu kullanılır. */

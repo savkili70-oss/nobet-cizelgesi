@@ -30,13 +30,15 @@ const S = {
   ntL: new Map(),
   ekA: {},
   kulO: false,
-  kulPw: "",
   kulErr: "",
   /* Firebase */
   fbUser: null,
   authHazir: false,
   kurulu: null,
-  kulDurum: new Map(),
+  /* baglanti: undefined yükleniyor · null Google hesabı bir ada bağlı değil · dizge: kişinin kimliği.
+     bag: (yalnız yönetici) kişi kimliği → { uid, eposta } */
+  baglanti: undefined,
+  bag: null,
   yetki: null,
   yetkiOk: false,
   ekAOk: false
@@ -265,18 +267,22 @@ function kulH(u) {
   return { is: M[0], kisi: M[1], pn: M[0] !== "yok" ? "gor" : "yok", yon: M[2], ky: !!M[3], alt: {} };
 }
 const kulYon = u => !!u && kulH(u).ky;
-/* kullanıcı listesi (giris/ayar.kul); "ilk girişte şifre değiştir" bayrağı kulDurum koleksiyonundan eklenir */
+/* kullanıcı listesi (giris/ayar.kul); yöneticide bağlı Gmail (eposta) ve "henüz kaydolmadı" (bekliyor) baglanti koleksiyonundan eklenir */
 function kulL() {
   const K = Array.isArray(S.giris && S.giris.kul) ? S.giris.kul : [];
-  if (S._kulLc && S._kulLc.k === K && S._kulLc.d === S.kulDurum) return S._kulLc.L;
+  if (S._kulLc && S._kulLc.k === K && S._kulLc.d === S.bag) return S._kulLc.L;
   const L = K.map(u => {
     const o = { ...u };
-    delete o.sifreDegis;
-    const d = S.kulDurum && S.kulDurum.get(u.id);
-    if (d && d.sifreDegis) o.sifreDegis = true;
+    delete o.bekliyor;
+    delete o.eposta;
+    if (S.bag) {
+      const b = S.bag.get(u.id);
+      if (b) o.eposta = b.eposta;
+      else o.bekliyor = true;
+    }
     return o;
   });
-  S._kulLc = { k: K, d: S.kulDurum, L };
+  S._kulLc = { k: K, d: S.bag, L };
   return L;
 }
 /* oturum Firebase Authentication'dadır: kulSes yalnız eski kodla uyum için durur */
@@ -302,12 +308,13 @@ function kulHak(h) {
   return false;
 }
 function kulSave(k, L) {
-  /* şifre bilgisi veritabanına yazılmaz (Firebase Auth tutar); ilk giriş bayrağı kulDurum'dadır */
+  /* bağlı Gmail herkesin okuduğu listeye yazılmaz; yalnız baglanti'dadır */
   L = L.map(u => {
     const o = { ...u };
     delete o.salt;
     delete o.hash;
-    delete o.sifreDegis;
+    delete o.bekliyor;
+    delete o.eposta;
     return o;
   });
   S.giris = { ...(S.giris || {}), kul: L };

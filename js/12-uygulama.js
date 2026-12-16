@@ -531,7 +531,6 @@ function uKabuk() {
     if (S.uMenu)
       mn.innerHTML = `<div class="um-arka" data-act="uMenu"></div><div class="um-p" role="dialog" aria-label="Hesap">
         <div class="um-k"><span class="u-av b">${esc(uBas(uAd()))}</span><div><strong>${esc(uAd())}</strong><small>${esc(uRol())} · <span class="mono">${esc(c.ad)}</span></small></div></div>
-        <button type="button" class="um-b" data-act="uSifre">${uSvg(U_IC.anahtar)}Şifremi değiştir</button>
         <button type="button" class="um-b" data-act="zmTg">${uSvg(U_IC.yazi)}Yazı boyutu</button>
         <a class="um-b" href="kilavuz.html">${uSvg(U_IC.kitap)}Kullanım kılavuzu</a>
         <button type="button" class="um-b dng" data-act="cikTg">${uSvg(U_IC.cikis)}Çıkış yap</button></div>`;
@@ -605,12 +604,6 @@ Object.assign(GIRACT, {
   uMenu() {
     S.uMenu = !S.uMenu;
     uKabuk();
-  },
-  uSifre() {
-    S.uMenu = false;
-    S.sifreModu = true;
-    S.girisErr = "";
-    render();
   },
   /* eski "Kullanıcılar ve şifreler" düğmesi: Yönetim ekranına götürür */
   kulGit() {
@@ -750,8 +743,8 @@ function uRolKartHTML() {
   }
   if (kulYon(c)) {
     const L = kulL(),
-      bek = L.filter(u => u.sifreDegis);
-    h += `<button type="button" class="u-kart u-sira" data-act="uSekme" data-s="yonetim"><span class="u-hz-i">${uSvg(U_IC.yonetim)}</span><span class="u-li-m"><strong>${L.length} kullanıcı</strong><small>${bek.length ? `${bek.length} kişi ilk şifresini henüz değiştirmedi` : "Herkes kendi şifresini belirledi"}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
+      bek = L.filter(u => u.bekliyor);
+    h += `<button type="button" class="u-kart u-sira" data-act="uSekme" data-s="yonetim"><span class="u-hz-i">${uSvg(U_IC.yonetim)}</span><span class="u-li-m"><strong>${L.length} kullanıcı</strong><small>${bek.length ? `${bek.length} kişi henüz Gmail ile kaydolmadı` : "Herkes Gmail ile kaydoldu"}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
   }
   return h;
 }

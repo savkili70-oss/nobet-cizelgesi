@@ -910,8 +910,8 @@ function ndAdmHTML(o) {
       on = S.ndOn === u.key;
     const hs = !a
       ? `<span class="st st-na">hesap yok</span>`
-      : a.sifreDegis
-        ? `<span class="st st-warn">ilk giriş bekleniyor</span>`
+      : a.bekliyor
+        ? `<span class="st st-warn">henüz kaydolmadı</span>`
         : `<span class="st st-ok">aktif</span>`;
     return `<tr${on ? ' class="on"' : ""}><th>${esc(u.ad)}<small>${esc(gr || u.unvan || "")}</small></th><td>${hs}</td><td>${Y.length ? `${Y.length} · ilki ${esc(ndGun(Y[0].t))}` : "—"}</td><td>${!a ? "hayır · hesap yok" : !Y.length ? "hayır · yaklaşan nöbet yok" : "evet"}</td><td>${H ? (kulYon(a) || ndSorKul(a) ? "hazırlar" : kulDuz(H, "nobet") !== "yok" ? "tüm liste" : "yalnız kendi") : "—"}</td><td>${na || "—"}</td><td><button type="button" class="btn sm" data-act="ndOniz" data-k="${esc(u.key)}" aria-pressed="${on}">${on ? "Kapat" : "Gözüyle bak"}</button></td></tr>`;
   }).join("");

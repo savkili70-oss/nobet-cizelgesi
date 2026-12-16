@@ -1192,3 +1192,67 @@ html.yan-acik #yan-arka {
 .yy-k {
   border-color: var(--t400);
 }
+
+/* ---------- Giriş: Google düğmesi ve ad seçme ---------- */
+#giris .gr-gb[hidden] {
+  display: none;
+}
+#giris .gr-gb,
+#giris.isik .gr-gb {
+  background: #fff;
+  color: #1f1f1f;
+  gap: 12px;
+}
+.gr-gb svg {
+  width: 20px;
+  height: 20px;
+}
+#gr-google {
+  display: flex;
+  justify-content: center;
+  color-scheme: light;
+}
+#gr-google:empty {
+  height: 0;
+  margin-top: -14px;
+}
+.gr-adl {
+  display: grid;
+  gap: 8px;
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  padding: 2px;
+}
+.gr-ad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: 600 15px var(--f-body);
+  text-align: left;
+  cursor: pointer;
+}
+.gr-ad:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+.gr-ad:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.gr-ad:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#giris .gr-n .gr-unut {
+  margin-left: 6px;
+}
+.ku-ep {
+  display: block;
+  overflow-wrap: anywhere;
+}

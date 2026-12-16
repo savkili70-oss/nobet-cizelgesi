@@ -1,11 +1,15 @@
 /* Nöbet Çizelgesi · 11-toplu-kurulum.js
    Toplu kurulum (yalnız yönetici): araclar/excel-kurulum.py ile Excel listesinden üretilen JSON dosyası seçilir;
-   gruplar, kullanıcı hesapları (geçici şifreyle), çizelgedeki kişiler, nöbet sorumlusu ve ayın gün kayıtları tek seferde yazılır.
+   gruplar, kullanıcılar (kişi Google ile girip adını seçer), çizelgedeki kişiler, nöbet sorumlusu ve ayın gün kayıtları tek seferde yazılır.
    Zaten var olan kullanıcı adları yeniden açılmaz; dosya ikinci kez yüklenirse yalnız eksikler tamamlanır.
    Kişisel veri içeren dosya yayına (public/) konmaz; yönetici kendi bilgisayarından seçer.
    Dosyalar index.html'deki sırayla yüklenir; hepsi aynı genel kapsamı paylaşır (modül değil, klasik betik). */
-function tkVarMi(kul) {
-  return kulL().find(x => kulNorm(x.ad) === kulNorm(kul)) || null;
+/* kişi adıyla eşlenir; eski kayıtlarda ad alanı kullanıcı adı olabilir */
+function tkBul(L, kul, ad) {
+  return L.find(x => [x.ad, x.adSoyad].some(a => a && [kul, ad].some(b => b && kulNorm(a) === kulNorm(b)))) || null;
+}
+function tkVarMi(k) {
+  return tkBul(kulL(), k.kul, k.ad);
 }
 function tkHTML() {
   if (!kulYon(kulCur())) return "";
@@ -17,23 +21,23 @@ function tkHTML() {
       `<p class="muted" role="status" style="margin:0"><i class="ft-sp"></i> ${esc(T.adim || "Hazırlanıyor…")} Sayfayı kapatmayın.</p></div>`
     );
   if (T.bitti) {
-    h += `<p class="note nb-not" role="status">${ICO_I}<span>Kurulum tamamlandı: <b>${T.acilan}</b> yeni hesap, <b>${T.gun}</b> gün kaydı. Geçici şifreler hemen yukarıdaki listede; sayfa yenilenince bir daha görünmez, şimdi kopyalayın.</span></p>`;
+    h += `<p class="note nb-not" role="status">${ICO_I}<span>Kurulum tamamlandı: <b>${T.acilan}</b> yeni kişi, <b>${T.gun}</b> gün kaydı. Kişiler Google ile girip listeden adını seçer.</span></p>`;
     if (T.hata && T.hata.length)
       h += `<ul style="margin:6px 0 0;color:var(--crit);font-size:12.5px">${T.hata.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     return h + `<div class="adder" style="margin:8px 0 0"><button type="button" class="btn sm" data-act="tkKapat">Kapat</button></div></div>`;
   }
   if (T.veri) {
     const V = T.veri,
-      yeni = V.kisiler.filter(k => !tkVarMi(k.kul)).length,
+      yeni = V.kisiler.filter(k => !tkVarMi(k)).length,
       GA = Object.fromEntries((V.gruplar || []).map(g => [g.id, g.ad]));
     h += `<p style="margin:0 0 6px;font-size:13px"><b>${esc(V.kaynak || "Kurulum dosyası")}</b> · ${esc(V.ay || "")} · ${V.kisiler.length} kişi (${yeni} yeni hesap) · ${V.gunler.length} gün kaydı${V.sorumlu && V.sorumlu.length ? ` · nöbet sorumlusu: ${esc(V.sorumlu.join(", "))}` : ""}</p>
-    <div class="ku-tw"><table class="pk-lt"><thead><tr><th>Ad soyad</th><th>Kullanıcı adı</th><th>Grup</th><th>Durum</th></tr></thead><tbody>${V.kisiler
+    <div class="ku-tw"><table class="pk-lt"><thead><tr><th>Ad soyad</th><th>Grup</th><th>Durum</th></tr></thead><tbody>${V.kisiler
       .map(k => {
-        const var_ = tkVarMi(k.kul);
-        return `<tr><td>${esc(k.ad)}</td><td class="mono">${esc(k.kul)}</td><td>${esc(k.ky ? "Yönetici" : GA[k.grup] || k.unvan || "—")}${k.gizli ? ' <span class="muted">· çizelgede görünmez</span>' : ""}</td><td>${var_ ? '<span class="st st-ok">zaten var</span>' : "yeni hesap"}</td></tr>`;
+        const var_ = tkVarMi(k);
+        return `<tr><td>${esc(k.ad)}</td><td>${esc(k.ky ? "Yönetici" : GA[k.grup] || k.unvan || "—")}${k.gizli ? ' <span class="muted">· çizelgede görünmez</span>' : ""}</td><td>${var_ ? '<span class="st st-ok">zaten var</span>' : "yeni hesap"}</td></tr>`;
       })
       .join("")}</tbody></table></div>
-    <p class="muted" style="margin:6px 0 0;font-size:12.5px">Yeni hesaplara geçici şifre verilir; kişiler ilk girişte kendi şifrelerini belirler. Aynı günlere girilmiş kayıtların üzerine yazılır.</p>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">Yeni kişiler Google ile girip listeden adını seçer. Aynı günlere girilmiş kayıtların üzerine yazılır.</p>
     <div class="adder" style="margin:8px 0 0"><button type="button" class="btn pri" data-act="tkBasla">Kurulumu başlat</button><button type="button" class="btn" data-act="tkKapat">Vazgeç</button></div>`;
     return h + `</div>`;
   }
@@ -93,33 +97,22 @@ Object.assign(GIRACT, {
       i++;
       T.adim = `${i}/${V.kisiler.length} · ${k.ad}`;
       render();
-      let u = L.find(x => kulNorm(x.ad) === kulNorm(k.kul));
+      let u = tkBul(L, k.kul, k.ad);
       if (!u) {
-        /* ilk şifre kullanıcı adının kendisi (Firebase en az 6 karakter ister); ilk girişte değiştirilir */
-        const sifre = k.kul.length >= 6 ? k.kul : k.kul + sfUret(6 - k.kul.length);
-        let uid;
-        try {
-          uid = await FB.hesapOlustur(k.kul, sifre);
-        } catch (e) {
-          hata.push(`${k.ad} (${k.kul}): ${FB.authHata(e)}`);
-          continue;
-        }
         const grupNb = ((V.gruplar || []).find(g => g.id === k.grup) || {}).nb;
         u = {
-          id: uid,
-          ad: k.kul,
+          id: FB.yeniKimlik(),
+          ad: k.ad,
           adSoyad: k.ad,
-          h: k.ky
-            ? { is: "duz", kisi: "duz", pn: "gor", yon: "duz" }
-            : nbSevYaz({ is: "yok", kisi: "yok", pn: "yok", yon: "yok" }, (k.nb || grupNb) === "kendi" ? "kendi" : "tum"),
-          ky: !!k.ky,
+          h: nbSevYaz({ is: "yok", kisi: "yok", pn: "yok", yon: "yok" }, (k.nb || grupNb) === "kendi" ? "kendi" : "tum"),
+          ky: false,
           ...(k.unvan ? { unvan: String(k.unvan).slice(0, 60) } : {}),
           ...(k.grup && G.some(g => g.id === k.grup) ? { grup: k.grup } : {})
         };
         L.push(u);
-        kulDurumYaz(uid, true);
         kaydet();
-        R.push({ ad: k.ad, kul: k.kul, sifre });
+        R.push(k.ad);
+        if (k.ky) notlar.push(`${k.ad}: Gmail ile kaydolunca yönetici yapabilirsiniz`);
       }
       if (k.gizli) ecUyeKaydet("k_" + u.id, { kul: u.id, gizli: true });
       else if (k.key && listeYaz)
@@ -153,7 +146,7 @@ Object.assign(GIRACT, {
       }
     }
     /* 4. nöbet sorumlusu */
-    const sor = (V.sorumlu || []).map(n => (L.find(x => kulNorm(x.ad) === kulNorm(n)) || {}).id).filter(Boolean);
+    const sor = (V.sorumlu || []).map(n => (tkBul(L, n, (V.kisiler.find(k => k.kul === n) || {}).ad) || {}).id).filter(Boolean);
     if (sor.length) {
       S.ekA = { ...(S.ekA || {}), sorumlu: [...new Set([...((S.ekA && S.ekA.sorumlu) || []), ...sor])] };
       const data = { ...S.ekA };
@@ -161,8 +154,7 @@ Object.assign(GIRACT, {
       yetkiEsitle();
     }
     S.tk = { bitti: true, acilan: R.length, gun, hata: [...hata, ...notlar] };
-    if (R.length) S.sfListe = R;
     render();
-    toast(`Toplu kurulum bitti: ${R.length} hesap, ${gun} gün kaydı.`);
+    toast(`Toplu kurulum bitti: ${R.length} kişi, ${gun} gün kaydı.`);
   }
 });

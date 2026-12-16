@@ -1,11 +1,12 @@
 /* Nöbet Çizelgesi · 00-firebase.js
    Firebase bağlantısı (claude.ai'deki window.claude katmanının yerine geçer):
      - Firestore : veritabanı. Sayfanın kullandığı arayüz (collection().onSnapshot, doc().set/update/delete) Firestore'un kendisidir.
-     - Auth      : kullanıcı adı + şifre. Kullanıcı adı "ad@<epostaAlani>" biçiminde e-postaya çevrilir; şifreyi Firebase tutar.
-     - Functions : (isteğe bağlı) yöneticinin şifre sıfırlaması / hesap silmesi ve yapay zekâ planlayıcı.
+     - Auth      : Google hesabı (Gmail). Şifre yoktur. Google hesabı ilk girişte listedeki bir ada bağlanır:
+                   baglanti/<google uid> = { kul, eposta, zaman } ve sahiplik/<kul> = { uid } (bir ad yalnız bir hesabındır).
+     - Functions : (isteğe bağlı) yapay zekâ planlayıcı.
    Dosyalar index.html'deki sırayla yüklenir; hepsi aynı genel kapsamı paylaşır (modül değil, klasik betik). */
 const FB = (() => {
-  const AYAR = Object.assign({ bolge: "europe-west1", yapayZeka: false, fonksiyonlar: false, epostaAlani: "nobet.local" }, window.NOBET_AYAR || {});
+  const AYAR = Object.assign({ bolge: "europe-west1", yapayZeka: false, googleIstemci: "" }, window.NOBET_AYAR || {});
   let app = null,
     auth = null,
     db = null,
@@ -33,32 +34,67 @@ const FB = (() => {
     } catch (_) {}
   }
 
-  /* kullanıcı adı → Firebase e-postası (yalnız a-z, 0-9 ve - kalır; diğerleri _xx olarak kodlanır) */
-  function eposta(ad) {
-    const n = String(ad || "")
-      .toLocaleLowerCase("tr")
-      .replace(/ı/g, "i")
-      .normalize("NFD")
-      .replace(/[̀-ͯ]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .replace(/[^a-z0-9-]/g, c => "_" + c.charCodeAt(0).toString(16));
-    return n + "@" + AYAR.epostaAlani;
-  }
-
   function authHata(e) {
     const c = String((e && e.code) || "");
-    if (/wrong-password|user-not-found|invalid-credential|invalid-login|invalid-email/.test(c))
-      return "Kullanıcı adı ya da şifre hatalı.";
+    if (/popup-closed|cancelled-popup|user-cancelled/.test(c)) return "Google penceresi kapandı. Yeniden deneyin.";
+    if (/popup-blocked/.test(c)) return "Tarayıcı Google penceresini engelledi. Açılır pencerelere izin verip yeniden deneyin.";
     if (/too-many-requests/.test(c)) return "Çok fazla deneme yapıldı; birkaç dakika sonra yeniden deneyin.";
-    if (/network/.test(c)) return "İnternet bağlantısı yok. Bağlanınca yeniden deneyin.";
-    if (/weak-password/.test(c)) return "Şifre en az 6 karakter olmalı.";
-    if (/email-already-in-use/.test(c))
-      return "Bu kullanıcı adı Firebase'de zaten kayıtlı. Silinmiş bir kullanıcıysa Firebase Console → Authentication'dan silip yeniden deneyin.";
-    if (/requires-recent-login/.test(c)) return "Güvenlik için çıkış yapıp yeniden girin, sonra tekrar deneyin.";
-    if (/operation-not-allowed/.test(c))
-      return "Firebase Console → Authentication → Sign-in method bölümünde E-posta/Şifre girişini açın.";
-    return "İşlem yapılamadı" + (c ? ` (${c})` : "") + ".";
+    if (/network/.test(c)) return "Google'a ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.";
+    if (/unauthorized-domain/.test(c))
+      return "Bu site adresi Firebase'de izinli değil (Authentication → Settings → Authorized domains).";
+    if (/operation-not-allowed/.test(c)) return "Google ile giriş henüz açılmamış (Firebase Console → Authentication → Sign-in method).";
+    if (/user-disabled/.test(c)) return "Bu hesap kapatılmış. Yöneticinize başvurun.";
+    return "Giriş yapılamadı" + (c ? ` (${c})` : "") + ".";
+  }
+
+  /* Firebase'in açılır penceresiyle giriş */
+  function googleGiris() {
+    const g = new firebase.auth.GoogleAuthProvider();
+    g.setCustomParameters({ prompt: "select_account" });
+    return auth.signInWithPopup(g);
+  }
+  /* Google'ın kendi düğmesi (AYAR.googleIstemci doluysa). Yüklenemezse false döner, açılır pencere düğmesi kalır */
+  let gis = null,
+    gisHata = () => {};
+  function googleDugme(kutu, hata) {
+    if (!AYAR.googleIstemci) return Promise.resolve(false);
+    gisHata = hata;
+    gis =
+      gis ||
+      new Promise((ok, red) => {
+        const s = document.createElement("script");
+        s.src = "https://accounts.google.com/gsi/client";
+        s.async = true;
+        s.onload = () => {
+          google.accounts.id.initialize({
+            client_id: AYAR.googleIstemci,
+            auto_select: false,
+            callback: y => auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(y.credential)).catch(e => gisHata(e))
+          });
+          ok();
+        };
+        s.onerror = () => red(new Error("gsi"));
+        document.head.appendChild(s);
+      });
+    return gis.then(
+      () => {
+        if (!kutu.isConnected) return false;
+        google.accounts.id.renderButton(kutu, {
+          type: "standard",
+          theme: "outline",
+          size: "large",
+          text: "signin_with",
+          shape: "rectangular",
+          locale: "tr",
+          width: Math.min(400, Math.max(200, kutu.clientWidth || 300))
+        });
+        return true;
+      },
+      () => {
+        gis = null;
+        return false;
+      }
+    );
   }
 
   /* ilk kurulum yapılmış mı (herkese açık tek bayrak) */
@@ -71,37 +107,9 @@ const FB = (() => {
     }
   }
 
-  /* yönetici yeni hesap açar: ikinci bir Firebase örneğiyle, böylece yöneticinin kendi oturumu kapanmaz */
-  async function hesapOlustur(ad, sifre) {
-    const ikinci = firebase.apps.find(a => a.name === "ikincil") || firebase.initializeApp(app.options, "ikincil");
-    const a2 = ikinci.auth();
-    try {
-      await a2.setPersistence(firebase.auth.Auth.Persistence.NONE);
-    } catch (_) {}
-    const c = await a2.createUserWithEmailAndPassword(eposta(ad), sifre);
-    const uid = c.user.uid;
-    try {
-      await a2.signOut();
-    } catch (_) {}
-    return uid;
-  }
-
-  /* sunucu işlevi: kullanıcı yönetimi (Blaze + functions gerekir) */
-  async function yonet(veri) {
-    if (!fn) throw { code: "functions-yok" };
-    try {
-      const r = await fn.httpsCallable("kullaniciYonet")(veri);
-      return r.data;
-    } catch (e) {
-      const c = String((e && e.code) || "");
-      if (/not-found|internal|unavailable/.test(c) && !(e && e.details)) throw { code: "functions-yok", asil: e };
-      throw e;
-    }
-  }
-  function yonetHata(e) {
-    if (e && e.code === "functions-yok")
-      return "Bu işlem için sunucu işlevleri (Cloud Functions) kurulu değil. KURULUM.md → 'Şifre sıfırlama' bölümüne bakın.";
-    return (e && e.message) || "İşlem yapılamadı.";
+  /* yeni kişinin kimliği: Google hesabından bağımsızdır; kişi ilk girişte adını seçince hesabı buna bağlanır */
+  function yeniKimlik() {
+    return "p_" + [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, "0")).join("");
   }
 
   /* yapay zekâ (Nöbet planlayıcı): sayfanın beklediği arayüz → json(istem) */
@@ -137,7 +145,7 @@ const FB = (() => {
     location.reload();
   }
 
-  return { AYAR, app, auth, db, fn, eposta, authHata, kurulu, hesapOlustur, yonet, yonetHata, sample, cikis };
+  return { AYAR, app, auth, db, fn, authHata, kurulu, googleGiris, googleDugme, yeniKimlik, sample, cikis };
 })();
 
 /* ---------- yetki/liste: Firestore kurallarının baktığı liste (tüm kullanıcılar, yöneticiler, nöbet sorumluları).
@@ -152,6 +160,10 @@ function yetkiHesap() {
   };
 }
 function yetkiEsitle() {
+  yetkiYaz();
+  kayitEsitle();
+}
+function yetkiYaz() {
   try {
     if (!FB.db || !S.fbUser || !S.girisOk || !S.ekAOk || !S.yetkiOk) return;
     const me = kulCur();
@@ -166,11 +178,24 @@ function yetkiEsitle() {
     console.warn("yetki eşitlenemedi", e);
   }
 }
-/* kulDurum/{uid}.sifreDegis: ilk girişte şifre değiştirme bayrağı */
-function kulDurumYaz(uid, deger) {
-  S.kulDurum = S.kulDurum || new Map();
-  S.kulDurum.set(uid, { sifreDegis: !!deger });
-  S._kulLc = null;
-  const d = { sifreDegis: !!deger, zaman: new Date().toISOString() };
-  enqueue("kulDurum/" + uid, () => FB.db.doc("kulDurum/" + uid).set(d));
+/* kayit/liste: ilk girişte "adınızı seçin" ekranındaki adlar. Yalnız ad ve kimlik içerir; yöneticinin tarayıcısı eşitler */
+function kayitEsitle() {
+  try {
+    if (!FB.db || !S.fbUser || !S.girisOk || !S.kayitOk || !kulYon(kulCur())) return;
+    const kisiler = kulL().map(u => ({ id: u.id, ad: u.adSoyad || u.ad }));
+    if (JSON.stringify(kisiler) === JSON.stringify(((S.kayit || {}).kisiler || []).map(k => ({ id: k.id, ad: k.ad })))) return;
+    S.kayit = { kisiler };
+    enqueue("kayit/liste", () => FB.db.doc("kayit/liste").set({ kisiler }));
+  } catch (e) {
+    console.warn("kayıt listesi eşitlenemedi", e);
+  }
+}
+/* yönetici: kişinin Google hesabı bağını kaldırır; ad yeniden seçilebilir olur, eski hesap hiçbir şey okuyamaz */
+async function bagKaldir(kul) {
+  const b = S.bag && S.bag.get(kul);
+  if (!b) return;
+  const y = FB.db.batch();
+  y.delete(FB.db.doc("baglanti/" + b.uid));
+  y.delete(FB.db.doc("sahiplik/" + kul));
+  await y.commit();
 }

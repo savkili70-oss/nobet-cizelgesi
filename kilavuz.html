@@ -446,7 +446,7 @@ a{color:inherit;text-decoration:none}
 <li>Kimin tüm listeyi, kimin yalnız kendi nöbetlerini göreceğini belirlemek</li>
 <li>Görev grupları oluşturmak</li>
 <li>Nöbet sorumlusunu seçmek</li>
-<li>Şifresini unutana yeni ya da geçici şifre vermek; ekibi dosyadan toplu kurmak</li>
+<li>Kimin hangi Gmail ile kaydolduğunu görmek, yanlış bağı kaldırmak; ekibi dosyadan toplu kurmak</li>
 <li>Değişim taleplerini izlemek, herkesin izin bakiyesini görmek ve düzeltmek</li></ul>
 <div class="oz-a js-y"><button type="button" class="dug" data-degis>Rolü değiştir</button><button type="button" class="dug" data-yazdir><svg aria-hidden="true"><use href="#i-yazdir"/></svg>Yazdır</button></div></div>
 </section>
@@ -472,7 +472,7 @@ a{color:inherit;text-decoration:none}
 <li data-r="yonetici"><a href="#g-kullanici">Yeni kullanıcı eklemek</a></li>
 <li data-r="yonetici"><a href="#g-yetki">Yetkiler ve görev grupları</a></li>
 <li data-r="yonetici"><a href="#g-sorumlu">Nöbet sorumlusunu seçmek</a></li>
-<li data-r="yonetici"><a href="#g-sifre-ver">Şifre ve toplu kurulum</a></li>
+<li data-r="yonetici"><a href="#g-sifre-ver">Gmail bağı ve toplu kurulum</a></li>
 <li data-r="saglik sofor sorumlu"><a href="#g-nobetlerim">Nöbetlerim ve takvimim</a></li>
 <li data-r="saglik sorumlu yonetici diger"><a href="#g-cizelge">Çizelgeye bakmak</a></li>
 <li data-r="sorumlu yonetici"><a href="#g-gun">Bir günü düzenlemek</a></li>
@@ -495,7 +495,7 @@ a{color:inherit;text-decoration:none}
 <p class="toc-b">Herkes için</p><ul>
 <li><a href="#kurulum">Telefona kurulum</a></li>
 <li><a href="#wifi">Kurum Wi-Fi’ında açılmıyorsa</a></li>
-<li><a href="#giris">İlk giriş ve şifre</a></li>
+<li><a href="#giris">İlk giriş (Gmail)</a></li>
 <li><a href="#hesap">Hesap menüsü</a></li>
 <li><a href="#kurallar">Kurallar özeti</a></li>
 <li><a href="#sss">Sık sorulanlar</a></li>
@@ -562,24 +562,20 @@ a{color:inherit;text-decoration:none}
 <div><h3>Yeni kullanıcı nasıl eklerim?</h3>
 <ol class="adim">
 <li>Menüden <b>Yönetim</b>’e dokunun; <b>Kullanıcılar ve yetkiler</b> bölümünün altındaki <b>Yeni kullanıcı</b> alanına gelin.</li>
-<li><b>Kullanıcı adı</b>nı ad.soyad biçiminde, Türkçe harf kullanmadan ve küçük harfle yazın (ör. <span class="kbd">ayse.yilmaz</span>).</li>
-<li><b>Şifre</b> alanına ilk şifreyi yazın. Kural herkes için aynı: <b>ilk şifre, kullanıcı adının kendisidir</b>. Şifre en az 6 karakter olmalıdır; kullanıcı adı daha kısaysa sonuna birkaç karakter ekleyip kişiye öyle iletin.</li>
+<li><b>Ad soyad</b> yazın. Kişi ilk girişte listeden bu adı seçer.</li>
 <li><b>Unvan</b> ve <b>Görev grubu</b>nu seçin. Unvan kişinin nöbet grubudur; değişimler yalnız aynı unvandakiler arasında yapılır.</li>
-<li><b>Nöbet listesi</b> için <b>T</b> (tüm liste) ya da <b>K</b> (yalnız kendi nöbetleri) seçin; gruba atanan kişide bu ayar gruptan gelir. Gerekiyorsa <b>Yönetici</b> kutusunu işaretleyin.</li>
-<li><b>İlk girişte şifresini değiştirsin</b> işaretli kalsın ve <b>Kullanıcı ekle</b>’ye basın.</li>
-<li>Hesabın çizelgedeki adına bağlanması gerekir; bunu siz ya da nöbet sorumlusu <b>Ekip ve haftalık plan</b> bölümünden yapar. Sonra kişiye kullanıcı adını ve ilk şifresini birebir iletin.</li>
+<li><b>Nöbet listesi</b> için <b>T</b> (tüm liste) ya da <b>K</b> (yalnız kendi nöbetleri) seçin; gruba atanan kişide bu ayar gruptan gelir.</li>
+<li><b>Kullanıcı ekle</b>’ye basın. Yönetici yapılacaksa kişi önce Gmail ile kaydolmalıdır; sonra listedeki <b>Yönetici</b> kutusunu işaretleyin.</li>
+<li>Hesabın çizelgedeki adına bağlanması gerekir; bunu siz ya da nöbet sorumlusu <b>Ekip ve haftalık plan</b> bölümünden yapar. Sonra kişiye uygulamanın adresini gönderin; Google ile girip adını seçer.</li>
 </ol>
 <p class="ip">Kişinin adı soyadı ve unvanı, kullanıcılar listesinde adının altındaki “+ ad soyad” ve “+ unvan” alanlarından sonradan da düzeltilebilir.</p></div>
 <div class="tel" role="img" aria-label="Yönetim ekranı: Yeni kullanıcı formu ve Kullanıcı ekle düğmesi"><div class="ek">
 <div class="m-ab"><b>Yönetim</b><i class="m-av">YH</i></div><div class="m-ic">
 <div class="mk"><div class="mh"><span>Kullanıcılar ve yetkiler<small>kullanıcılar · görev grupları</small></span><small>Kapat ▴</small></div></div>
 <div class="mk"><div class="mh"><span>Yeni kullanıcı</span></div>
-<p class="mf">Kullanıcı adı<span class="mi"><b>ayse.yilmaz</b></span></p>
-<p class="mf">Şifre<span class="mi"><b>•••••••••••</b></span></p>
+<p class="mf">Ad soyad<span class="mi"><b>Ayşe Yılmaz</b></span></p>
 <p class="m2"><span class="mf">Unvan<i class="mi"><b>Sağlık Personeli</b></i></span><span class="mf">Görev grubu<i class="mi"><b>Sağlık Personeli</b> ▾</i></span></p>
 <p class="mrow"><b>Nöbet listesi</b><span class="mks"><i>K</i><i class="on">T</i></span></p>
-<p class="mcb">Yönetici</p>
-<p class="mcb on">İlk girişte şifresini değiştirsin</p>
 <p class="mr"><i class="mb p v">Kullanıcı ekle</i></p></div>
 <p class="mbil">Yeni hesabı “Ekip ve haftalık plan” bölümünde çizelgedeki adına bağlayın.</p>
 </div><div class="m-am" data-aktif="yonetim"></div></div></div>
@@ -593,10 +589,10 @@ a{color:inherit;text-decoration:none}
 <li><b>Görev grupları</b> tablosunda her grubun görme düzeyini (T ya da K) seçin. Yeni grup için alttaki alana ad yazıp (ör. Ambulans Şoförü) <b>Grup ekle</b>’ye basın. Üyesi olan grup silinemez.</li>
 <li><b>Kullanıcılar</b> tablosunda kişinin <b>Görev grubu</b>nu seçin; gruba atanan kişinin görme düzeyi gruptan gelir. Grupsuz kişide T ya da K’yı doğrudan seçebilirsiniz. Bir koda dokunmak yetkiyi hemen değiştirir.</li>
 <li><b>Yönetici</b> kutusu kişiye kullanıcı yönetimi yetkisi verir. En az bir yönetici kalmalıdır; yönetici silinemez.</li>
-<li>Satırın sonundaki anahtar simgesi <b>Şifre değiştir</b>, çöp kutusu <b>Sil</b>’dir. Silmek için çıkan <b>Evet, sil</b>’e basın; bu geri alınamaz.</li>
+<li>Satırın sonundaki üstü çizili zincir <b>Gmail bağını kaldır</b>, çöp kutusu <b>Sil</b>’dir. Silmek için çıkan <b>Evet, sil</b>’e basın; bu geri alınamaz.</li>
 </ol>
-<p class="ip">Kullanıcının yanındaki <b>ilk giriş</b> etiketi henüz kendi şifresini belirlemediğini, <b>sorumlu</b> etiketi nöbet sorumlusu olduğunu gösterir.</p></div>
-<div class="tel" role="img" aria-label="Görev grupları ve kullanıcılar tablosu: T ve K seçimi, grup seçimi, yönetici kutusu, şifre ve silme simgeleri"><div class="ek">
+<p class="ip">Kullanıcının yanındaki <b>kaydolmadı</b> etiketi henüz Google ile girip adını seçmediğini, <b>sorumlu</b> etiketi nöbet sorumlusu olduğunu gösterir.</p></div>
+<div class="tel" role="img" aria-label="Görev grupları ve kullanıcılar tablosu: T ve K seçimi, grup seçimi, yönetici kutusu, Gmail bağını kaldırma ve silme simgeleri"><div class="ek">
 <div class="m-ab"><b>Yönetim</b><i class="m-av">YH</i></div><div class="m-ic">
 <div class="mk"><p class="mlej"><span class="mks"><i class="on">T</i></span> tüm nöbet listesi <span class="mks"><i class="on">K</i></span> yalnız kendi nöbetleri</p></div>
 <div class="mk"><div class="mh"><span>Görev grupları</span></div>
@@ -634,22 +630,21 @@ a{color:inherit;text-decoration:none}
 </div><div class="m-am" data-aktif="talep"></div></div></div>
 </article>
 
-<!-- YÖNETİCİ: şifre ve toplu kurulum -->
+<!-- YÖNETİCİ: Gmail bağı ve toplu kurulum -->
 <article class="gorev" id="g-sifre-ver" data-r="yonetici">
-<div><h3>Şifre unutulursa ya da ekip toplu açılacaksa</h3>
+<div><h3>Biri yanlış ad seçtiyse ya da Gmail’i değiştiyse</h3>
 <ol class="adim">
-<li>Şifresini unutan biri size başvurur. <b>Yönetim</b>’de kişinin satırındaki anahtar simgesine basın, yeni şifreyi yazıp <b>Kaydet</b>’e basın.</li>
-<li>Birden çok kişiye şifre vermek için <b>Çizelgedeki kişilere geçici şifre ver…</b>’e basın, kişileri işaretleyin ve <b>Şifreleri oluştur</b>’a basın.</li>
-<li>Oluşan liste yalnız o an görünür; sayfa yenilenince bir daha gösterilmez. <b>Listeyi kopyala</b> ile alıp kişilere birebir iletin. Kişiler ilk girişte kendi şifrelerini belirler.</li>
-<li>Ekibi bir dosyadan toplu kurmak için <b>Toplu kurulum (dosyadan)</b> bölümünde <b>Kurulum dosyası seç</b>’e basın, önizlemeyi kontrol edip <b>Kurulumu başlat</b>’a basın. Var olan hesaplar yeniden açılmaz; yeni hesapların şifreleri aynı şekilde bir kez listelenir.</li>
+<li><b>Yönetim</b>’de her kişinin adının altında bağlı olduğu Gmail yazar. Tanımadığınız bir adres var mı diye bakın.</li>
+<li>Bağı kaldırmak için satırın sonundaki üstü çizili zincire, sonra <b>Evet, kaldır</b>’a basın. O hesabın erişimi hemen kapanır.</li>
+<li>Ad listede yeniden boşalır; doğru kişi Google ile girip adını seçer. Nöbetleri ve talepleri yerinde durur.</li>
+<li>Ekibi bir dosyadan toplu kurmak için <b>Toplu kurulum (dosyadan)</b> bölümünde <b>Kurulum dosyası seç</b>’e basın, önizlemeyi kontrol edip <b>Kurulumu başlat</b>’a basın. Var olan kişiler yeniden açılmaz.</li>
 </ol>
-<p class="ip u">Kendi şifresini belirlemiş birine geçici şifre verirseniz eski şifresi geçersiz olur. Başkasının şifresini değiştirmek ve geçici şifre vermek, kurulumda sunucu işlevlerinin açık olmasını gerektirir; hata alırsanız uygulamayı kuran kişiye başvurun.</p></div>
-<div class="tel" role="img" aria-label="Geçici şifre listesi, Listeyi kopyala düğmesi ve Toplu kurulum bölümü"><div class="ek">
+<p class="ip u">Bir adı, adı boşken ilk seçen hesap alır. Adresi yalnız ekiple paylaşın ve herkes kaydolunca listeyi bir kez gözden geçirin. Yöneticinin adı yalnız kendi Gmail’iyle alınabilir.</p></div>
+<div class="tel" role="img" aria-label="Kullanıcı satırında bağlı Gmail, bağı kaldırma onayı ve Toplu kurulum bölümü"><div class="ek">
 <div class="m-ab"><b>Yönetim</b><i class="m-av">YH</i></div><div class="m-ic">
-<div class="mk"><div class="mh"><span>Geçici şifre ver<small>kişi ilk girişte kendi şifresini belirler</small></span></div>
-<table class="mt l"><thead><tr><th>Çizelgedeki adı</th><th>Kullanıcı adı</th><th>Geçici şifre</th></tr></thead><tbody><tr><th>Personel C</th><td>personel.c</td><td>••••••••</td></tr><tr><th>Şoför B</th><td>sofor.b</td><td>••••••••</td></tr></tbody></table>
-<p class="mbil">Şifreler yalnız şimdi görünür; listeyi kopyalayıp kişilere iletin.</p>
-<p class="mr"><i class="mb p v">Listeyi kopyala</i><i class="mb">Listeyi kapat</i></p></div>
+<div class="mk"><div class="mh"><span>Personel C<small>personel.c@gmail.com</small></span></div>
+<p class="mbil">Gmail bağı kaldırılsın mı? Erişimi hemen kapanır, ad yeniden seçilebilir olur.</p>
+<p class="mr"><i class="mb p v">Evet, kaldır</i><i class="mb">Vazgeç</i></p></div>
 <div class="mk"><div class="mh"><span>Toplu kurulum (dosyadan)</span></div><p class="mbil">Hesapları, grupları ve ayın çizelgesini birlikte açar.</p><p class="mr"><i class="mb">Kurulum dosyası seç (.json)…</i></p></div>
 </div><div class="m-am" data-aktif="yonetim"></div></div></div>
 </article>
@@ -843,7 +838,7 @@ a{color:inherit;text-decoration:none}
 <li>Her kişinin olağan haftası için gün gün başlangıç ve bitiş saatini girin (ör. gündüz personeli için hafta içi 08:00–17:00). Ayın planı bu şablondan kendiliğinden dolar; resmî tatillerde şablon uygulanmaz.</li>
 <li><b>Çizelgede</b> kutusunun işaretini kaldırırsanız kişi listede görünmez.</li>
 <li>Sistemi kullanmayan birini eklemek için en alttaki <b>Ekip üyesi ekle</b> alanına ad soyad ve unvan yazıp <b>Ekle</b>’ye basın. Unvan kişinin nöbet grubudur; değişimler yalnız aynı unvan içinde yapılır.</li>
-<li>Yeni açılan bir hesabı çizelgedeki adına bağlamak için kişinin satırındaki hesap listesinden kullanıcı adını seçin. Bağlanan kişi giriş yapınca kendi nöbetlerini ve taleplerini görür.</li>
+<li>Yeni açılan bir hesabı çizelgedeki adına bağlamak için kişinin satırındaki hesap listesinden adını seçin. Bağlanan kişi giriş yapınca kendi nöbetlerini ve taleplerini görür.</li>
 <li>Tek bir günü değiştirmek için bu tabloyu değil, çizelgedeki o günü düzenleyin.</li>
 </ol>
 <p class="ip">Elle eklenen bir kişiyi <b>Sil</b> ile çizelgeden çıkarabilirsiniz; girilmiş günleri kayıtta kalır.</p></div>
@@ -1052,7 +1047,7 @@ a{color:inherit;text-decoration:none}
 </ul></div>
 <div class="tel" role="img" aria-label="Tarayıcıda açılan uygulama ve altta Yükle düğmeli kurulum önerisi"><div class="ek">
 <div class="mtar"><svg><use href="#i-kilit"/></svg><span>uygulamanın adresi</span><b>⋮</b></div>
-<div class="m-ic" style="padding-top:12px"><div class="mk"><div class="mh"><span>Hoş geldiniz<small>Nöbetlerinizi görmek için hesabınızla giriş yapın.</small></span></div><p class="mf">Kullanıcı adı<span class="mi">Kullanıcı adınız</span></p><p class="mf">Şifre<span class="mi">Şifreniz</span></p><p class="mr"><i class="mb p">Giriş →</i></p></div></div>
+<div class="m-ic" style="padding-top:12px"><div class="mk"><div class="mh"><span>Hoş geldiniz<small>Nöbetlerinizi görmek için Gmail (Google) hesabınızla girin.</small></span></div><p class="mr"><i class="mb p">Google ile giriş yap</i></p></div></div>
 <div class="mpwa"><i class="mpwa-i"></i><p><b>Nöbet Çizelgesi</b>’ni telefonunuza uygulama olarak yükleyin.</p><i class="mb p v">Yükle</i><b>✕</b></div>
 </div></div></div>
 
@@ -1062,52 +1057,47 @@ a{color:inherit;text-decoration:none}
 </section>
 
 <section class="blok" id="giris" aria-labelledby="giris-b">
-<h2 id="giris-b">İlk giriş ve şifre</h2>
+<h2 id="giris-b">İlk giriş (Gmail)</h2>
 <div class="iki dik"><div>
 <ol class="adim">
 <li>Uygulamayı açın; <b>Hoş geldiniz</b> ekranı gelir.</li>
-<li><b>Kullanıcı adı</b>nızı yazın: adınız.soyadınız, Türkçe harf olmadan ve küçük harfle (ör. <span class="kbd">ayse.yilmaz</span>).</li>
-<li><b>Şifre</b>: ilk şifreniz <b>kullanıcı adınızın aynısıdır</b>. Yöneticiniz size ayrıca geçici bir şifre verdiyse onu yazın. Göz simgesiyle yazdığınızı görebilirsiniz. <b>Giriş</b>’e basın.</li>
-<li>İlk girişte <b>Şifrenizi belirleyin</b> ekranı gelir. Yeni şifrenizi iki kez yazın: en az 6 karakter olmalı ve kullanıcı adınızla aynı olamaz.</li>
-<li><b>Şifreyi kaydet ve devam et</b>’e basın. Bundan sonra bu şifreyle girersiniz; oturumunuz siz çıkış yapana kadar açık kalır.</li>
+<li><b>Google ile giriş yap</b>’a basın ve Gmail hesabınızı seçin. Ayrı bir kullanıcı adı ya da şifre yoktur; eskileri artık geçmez.</li>
+<li>Yalnız ilk girişte <b>Adınızı seçin</b> ekranı gelir. Listeden kendi adınıza dokunun.</li>
+<li><b>Evet, bu benim</b>’e basın. Bundan sonra Google ile girince doğrudan kendi nöbetleriniz açılır; oturumunuz siz çıkış yapana kadar açık kalır.</li>
 </ol>
-<p class="ip">Şifrenizi unutursanız giriş ekranındaki <b>Şifremi unuttum</b>’a dokunun ve yöneticinize başvurun; size yeni bir şifre verir. Şifrenizi kimseyle paylaşmayın.</p></div>
+<p class="ip">Adınızın yanında <b>kayıtlı</b> yazıyorsa o ad bir hesaba bağlanmıştır. Siz bağlamadıysanız ya da yanlış ad seçtiyseniz yöneticinize haber verin. Her zaman aynı Gmail ile girin.</p></div>
 <div class="teller">
-<div class="tel" role="img" aria-label="Giriş ekranı: kullanıcı adı, şifre, Şifremi unuttum bağlantısı ve Giriş düğmesi"><div class="ek mgir"><div class="mgc">
+<div class="tel" role="img" aria-label="Giriş ekranı: Google ile giriş yap düğmesi"><div class="ek mgir"><div class="mgc">
 <p class="mgu"><i class="mgl"><svg><use href="#i-saglik"/></svg></i>Nöbet Çizelgesi · Sağlık birimi</p>
-<p class="mgt">Hoş geldiniz</p><small>Nöbetlerinizi görmek için hesabınızla giriş yapın.</small>
-<p class="mf">Kullanıcı adı<span class="mi"><b>ayse.yilmaz</b></span></p>
-<p class="mf"><span class="mfl">Şifre<em>Şifremi unuttum</em></span><span class="mi"><b>•••••••••••</b><svg><use href="#i-goz"/></svg></span></p>
-<p class="mgbt v">Giriş →</p>
-<small>İlk girişte şifreniz kullanıcı adınızdır; giriş yapınca yenisini belirlemeniz istenir.</small></div></div></div>
-<div class="tel" role="img" aria-label="Şifrenizi belirleyin ekranı: yeni şifre, yeni şifre tekrar ve Şifreyi kaydet ve devam et düğmesi"><div class="ek mgir"><div class="mgc">
+<p class="mgt">Hoş geldiniz</p><small>Nöbetlerinizi görmek için Gmail (Google) hesabınızla girin.</small>
+<p class="mgbt v">Google ile giriş yap</p>
+<small>İlk girişte listeden adınızı seçersiniz.</small></div></div></div>
+<div class="tel" role="img" aria-label="Adınızı seçin ekranı: ad listesi"><div class="ek mgir"><div class="mgc">
 <p class="mgu"><i class="mgl"><svg><use href="#i-saglik"/></svg></i>Nöbet Çizelgesi · Sağlık birimi</p>
-<p class="mgt">Şifrenizi belirleyin</p><small>Hoş geldiniz, ayse.yilmaz. İlk şifreniz kullanıcı adınızdı; kendinize yeni bir şifre belirleyin.</small>
-<p class="mf">Yeni şifre (en az 6 karakter)<span class="mi"><b>••••••••</b></span></p>
-<p class="mf">Yeni şifre tekrar<span class="mi"><b>••••••••</b></span></p>
-<p class="mgbt v">Şifreyi kaydet ve devam et</p>
-<p class="mgbt l">Çıkış</p></div></div></div>
+<p class="mgt">Adınızı seçin</p><small>Yalnız ilk girişte sorulur.</small>
+<p class="mf"><span class="mi v"><b>Ayşe Yılmaz</b></span></p>
+<p class="mf"><span class="mi"><b>Personel B</b> · kayıtlı</span></p>
+<p class="mf"><span class="mi"><b>Personel C</b></span></p></div></div></div>
 </div></div>
 </section>
 
 <section class="blok" id="hesap" aria-labelledby="hesap-b">
 <h2 id="hesap-b">Hesap menüsü</h2>
 <div class="iki"><div>
-<p class="lead">Sağ üstteki, adınızın baş harflerinin yazdığı yuvarlağa dokunun. Açılan menüde adınız, rolünüz ve kullanıcı adınız yazar.</p>
+<p class="lead">Sağ üstteki, adınızın baş harflerinin yazdığı yuvarlağa dokunun. Açılan menüde adınız ve rolünüz yazar.</p>
 <ul class="liste">
-<li><b>Şifremi değiştir</b>: yeni şifrenizi iki kez yazıp kaydedin; vazgeçmek için <b>Vazgeç</b>.</li>
 <li><b>Yazı boyutu</b>: her dokunuşta küçük, orta ve büyük arasında sırayla değişir; seçiminiz cihazınızda hatırlanır.</li>
 <li><b>Çıkış yap</b>: oturumu kapatır ve cihazdaki kopyayı siler. Ortak kullanılan bir cihazda işiniz bitince mutlaka çıkış yapın.</li>
 </ul>
 <p class="ip">Menüyü kapatmak için boş bir yere dokunun.</p></div>
-<div class="tel" role="img" aria-label="Hesap menüsü açık: Şifremi değiştir, Yazı boyutu ve Çıkış yap"><div class="ek">
+<div class="tel" role="img" aria-label="Hesap menüsü açık: Yazı boyutu ve Çıkış yap"><div class="ek">
 <div class="m-ab"><b>Ana sayfa</b><i class="m-av v">AY</i></div><div class="m-ic">
 <div><small class="mu">2 Aralık Çarşamba</small><p class="m-sel">Günaydın, Ayşe</p></div>
 <div class="mk m-nbc"><div class="mh"><span>Bugünün nöbetçileri</span></div><p class="ml"><i class="ma">PA</i><span><b>Personel A</b><small>24 saat nöbet</small></span></p><p class="ml"><i class="ma">PB</i><span><b>Personel B</b><small>24 saat nöbet</small></span></p></div></div>
 <div class="m-am" data-aktif="ana"></div>
 <div class="mperde"></div>
 <div class="mmenu"><p class="mmk"><i class="ma b">AY</i><span><b>Ayşe Yılmaz</b><small>Sağlık Personeli · ayse.yilmaz</small></span></p>
-<p class="mmb"><svg><use href="#i-anahtar"/></svg>Şifremi değiştir</p><p class="mmb"><svg><use href="#i-yazi"/></svg>Yazı boyutu</p><p class="mmb d"><svg><use href="#i-cikis"/></svg>Çıkış yap</p></div>
+<p class="mmb"><svg><use href="#i-yazi"/></svg>Yazı boyutu</p><p class="mmb d"><svg><use href="#i-cikis"/></svg>Çıkış yap</p></div>
 </div></div></div>
 </section>
 
@@ -1169,8 +1159,8 @@ a{color:inherit;text-decoration:none}
 <div class="sss">
 <details><summary>Uygulama kurum Wi-Fi’ında açılmıyor.</summary><p>Kurum ağında açılmıyorsa yöneticinizin verdiği diğer adresi kullanın ya da mobil veriye geçin. Diğer adreste bir kez daha giriş yapmanız gerekebilir.</p></details>
 <details><summary>İnternet yokken kullanabilir miyim?</summary><p>Evet. Uygulama açılır ve son görülen listeyi gösterir. Bağlantı geri gelince liste kendiliğinden güncellenir.</p></details>
-<details><summary>“Kullanıcı adı ya da şifre hatalı” diyor.</summary><p>Kullanıcı adınızın ad.soyad biçiminde olduğunu kontrol edin. Şifrede büyük-küçük harf fark eder. İlk girişinizse şifreniz kullanıcı adınızın aynısıdır. Olmazsa yöneticinize başvurun.</p></details>
-<details><summary>Şifremi unuttum.</summary><p>Giriş ekranındaki “Şifremi unuttum”a dokunun ve yöneticinize başvurun; size yeni bir şifre verir. İlk girişte kendi şifrenizi yeniden belirlersiniz.</p></details>
+<details><summary>Adım listede “kayıtlı” görünüyor ama ben kaydolmadım.</summary><p>Başka bir hesap adınızı seçmiş ya da siz daha önce başka bir Gmail ile kaydolmuşsunuz. Yöneticiniz bağı kaldırınca adınızı yeniden seçebilirsiniz.</p></details>
+<details><summary>Google penceresi açılmıyor.</summary><p>Tarayıcının açılır pencere iznini verin. Bağlantıyı WhatsApp gibi bir uygulamanın içinden açtıysanız Chrome ya da Safari’de açın. Kurum ağında olmuyorsa ilk girişi mobil veriyle yapın.</p></details>
 <details><summary>“Erişim yok” yazıyor.</summary><p>Hesabınız kullanıcı listesinde değil ya da erişiminiz kaldırılmış demektir. Yöneticinize başvurun.</p></details>
 <details data-r="saglik sofor diger"><summary>Listede bir yanlışlık gördüm.</summary><p>Çizelgeyi nöbet sorumlusu ve yönetici düzenler. Yanlışlığı onlara bildirin.</p></details>
 <details data-r="sofor"><summary>Menümde “Çizelge” sekmesi yok.</summary><p>Yalnız kendi nöbetlerinizi görecek şekilde ayarlısınız; bu, ambulans şoförleri için olağan ayardır. Kendi günleriniz Nöbetlerim’de ve Ana sayfada.</p></details>
@@ -1182,7 +1172,7 @@ a{color:inherit;text-decoration:none}
 <details data-r="saglik sofor"><summary>İzin bakiyem görünmüyor ya da yanlış.</summary><p>Bakiyeyi nöbet sorumlusu girer. Henüz girilmediyse ya da yanlış görünüyorsa ona başvurun.</p></details>
 <details data-r="sorumlu"><summary>Kendi değişim talebimi onaylayabilir miyim?</summary><p>Hayır. Tarafı olduğunuz talebi başka bir nöbet sorumlusu ya da yönetici onaylar.</p></details>
 <details data-r="sorumlu yonetici"><summary>Onay düğmesi çalışmıyor, kartta kırmızı yazı var.</summary><p>Talep açıldıktan sonra çizelge değişmiş ve talep artık kurallara uymuyor demektir. Talebi reddedin; gerekirse taraflar yeni bir talep açar.</p></details>
-<details data-r="sorumlu yonetici"><summary>Yeni bir kişi giriş yaptı ama nöbetleri görünmüyor.</summary><p>Hesabı çizelgedeki adına bağlanmamış olabilir. Çizelge → Ay → Ekip ve haftalık plan bölümünde kişinin satırındaki hesap listesinden kullanıcı adını seçin.</p></details>
+<details data-r="sorumlu yonetici"><summary>Yeni bir kişi giriş yaptı ama nöbetleri görünmüyor.</summary><p>Hesabı çizelgedeki adına bağlanmamış olabilir. Çizelge → Ay → Ekip ve haftalık plan bölümünde kişinin satırındaki hesap listesinden adını seçin.</p></details>
 <details><summary>Yazılar çok küçük.</summary><p>Sağ üstteki yuvarlağa dokunun ve <b>Yazı boyutu</b>’na basın; her dokunuşta küçük, orta ve büyük arasında değişir.</p></details>
 <details><summary>Not alanlarına ne yazmalıyım?</summary><p>Kısa ve iş ile ilgili bilgiler yazın (ör. eğitim, şehir dışı). Tanı ya da başka sağlık ayrıntısı yazmayın; çizelge birçok kişi tarafından görülür.</p></details>
 <details><summary>Başkasının telefonundan girdim, ne yapmalıyım?</summary><p>İşiniz bitince hesap menüsünden <b>Çıkış yap</b>’a basın. Çıkışta cihazdaki kopya silinir.</p></details>

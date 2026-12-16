@@ -132,7 +132,7 @@ const kulGorAd = u =>
   "Kullanıcı";
 /* ekip listesi; bir çizimde yüzlerce kez istendiği için veri değişmedikçe saklanır (dönen kişiler salt okunurdur) */
 function ecUyeler() {
-  const B = [S.ekU, S.ekU ? S.ekU.size : 0, S.giris, S.kulDurum, S.ndVer];
+  const B = [S.ekU, S.ekU ? S.ekU.size : 0, S.giris, S.bag, S.ndVer];
   if (!S._uyeC || S._uyeC.B.some((x, i) => x !== B[i])) S._uyeC = { B, L: ecUyeKur() };
   return S._uyeC.L.slice();
 }
