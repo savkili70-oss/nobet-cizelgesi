@@ -1207,6 +1207,37 @@ html.yan-acik #yan-arka {
   width: 20px;
   height: 20px;
 }
+#giris .gr-l {
+  background: transparent;
+  border: 0;
+  color: #9fdbe5;
+}
+#giris .gr-icb .btn:not(.pri) {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+}
+.gr-ic {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(255, 196, 87, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 196, 87, 0.12);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gr-icb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#giris .gr-tb,
+#giris.isik .gr-tb {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: inherit;
+}
 #gr-google {
   display: flex;
   justify-content: center;

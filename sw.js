@@ -3,7 +3,7 @@
    (Firestore'un kendi çevrimdışı önbelleğinden) gösterilir.
    Strateji: önce ağ, ağ yoksa önbellek. Böylece yeni sürüm yayınlandığında bir sonraki açılışta hemen gelir.
    Önbelleği tamamen yenilemek için SURUM'ü değiştirin. */
-const SURUM = "nobet-v12";
+const SURUM = "nobet-v13";
 const FB_SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
 const KABUK = [
   "./",
@@ -96,9 +96,10 @@ self.addEventListener("fetch", e => {
     );
     return;
   }
+  /* kendi dosyalarımız sunucuya sorularak alınır: GitHub 10 dakika eski dosya kullandırıyor */
   e.respondWith(
-    fetch(r)
-      .then(y => onbellekle(r, y))
+    fetch(r, ayniKaynak ? { cache: "no-cache" } : undefined)
+      .then(y => (y.ok || y.type === "opaque" ? onbellekle(r, y) : caches.match(r, { ignoreSearch: true }).then(c => c || y)))
       .catch(() => caches.match(r, { ignoreSearch: true }))
   );
 });

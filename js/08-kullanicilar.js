@@ -1,5 +1,5 @@
 /* Nöbet Çizelgesi · 08-kullanicilar.js
-   Çıkış, kullanıcılar ve yetkiler paneli (bağlı Gmail hesapları).
+   Çıkış, kullanıcılar ve yetkiler paneli (bağlı Gmail ve telefon hesapları).
    Dosyalar index.html'deki sırayla yüklenir; hepsi aynı genel kapsamı paylaşır (modül değil, klasik betik). */
 /* ---------- Çıkış ---------- */
 Object.assign(GIRACT, {
@@ -136,11 +136,11 @@ function kulPanelHTML() {
           `${u.ad} · nöbet listesi`,
           g ? `Gruptan gelir: ${g.ad}` : ""
         );
-    return `<tr class="${kop || arm ? "kag-ac" : ""}"><td class="ku-ad" data-l=""><div class="ku-n"><b>${esc(u.adSoyad || u.ad)}</b>${me && me.id === u.id ? '<span class="st st-ok">siz</span>' : ""}${u.bekliyor ? '<span class="ku-ilk" title="Henüz Google ile girip adını seçmedi">kaydolmadı</span>' : ""}${sor ? '<span class="st st-warn" title="Nöbet sorumlusu: listeyi hazırlar, değişim taleplerine son onayı verir">sorumlu</span>' : ""}</div><input class="in ku-un" data-kulad="${esc(u.id)}" value="${esc(u.adSoyad || "")}" placeholder="+ ad soyad" aria-label="${esc(u.ad)} adı soyadı"><input class="in ku-un" list="kul-unv" data-kulu="${esc(u.id)}" value="${esc(u.unvan || "")}" placeholder="+ unvan" aria-label="${esc(u.ad)} unvanı">${u.eposta ? `<small class="muted ku-ep">${esc(u.eposta)}</small>` : ""}${uy ? `<small class="muted">çizelgede: ${esc(uy.ad)}</small>` : ""}</td>
+    return `<tr class="${kop || arm ? "kag-ac" : ""}"><td class="ku-ad" data-l=""><div class="ku-n"><b>${esc(u.adSoyad || u.ad)}</b>${me && me.id === u.id ? '<span class="st st-ok">siz</span>' : ""}${u.bekliyor ? '<span class="ku-ilk" title="Henüz girip adını seçmedi">kaydolmadı</span>' : ""}${sor ? '<span class="st st-warn" title="Nöbet sorumlusu: listeyi hazırlar, değişim taleplerine son onayı verir">sorumlu</span>' : ""}</div><input class="in ku-un" data-kulad="${esc(u.id)}" value="${esc(u.adSoyad || "")}" placeholder="+ ad soyad" aria-label="${esc(u.ad)} adı soyadı"><input class="in ku-un" list="kul-unv" data-kulu="${esc(u.id)}" value="${esc(u.unvan || "")}" placeholder="+ unvan" aria-label="${esc(u.ad)} unvanı">${u.eposta ? `<small class="muted ku-ep">${esc(u.eposta)}</small>` : ""}${uy ? `<small class="muted">çizelgede: ${esc(uy.ad)}</small>` : ""}</td>
      <td class="ku-gr" data-l="Grup"><select class="in ku-gs" data-kulgr="${esc(u.id)}" aria-label="${esc(u.ad)} görev grubu"><option value="">— grup yok —</option>${GR.map(x => `<option value="${esc(x.id)}"${u.grup === x.id ? " selected" : ""}>${esc(x.ad)}</option>`).join("")}</select></td>
      <td class="ku-k" data-l="Nöbet listesi">${nb}</td>
      <td class="ku-c" data-l="Yönetici"><input type="checkbox" data-kulky="${esc(u.id)}"${H.ky ? " checked" : ""} aria-label="${esc(u.ad)} · yönetici" title="Yönetici: kullanıcıları yönetir, nöbet sorumlusunu seçer, listeyi düzenler, talepleri onaylar"></td>
-     <td class="ku-is">${u.eposta && !H.ky ? `<button type="button" class="ku-ib" data-act="kulBag" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · Gmail bağını kaldır" title="Gmail bağını kaldır (yanlış kişi seçtiyse ya da hesap değişecekse)">${KUL_IC_BAG}</button>` : `<span class="ku-ib ku-ib0"></span>`}${H.ky ? `<span class="ku-ib ku-ib0" title="Yönetici silinemez"></span>` : `<button type="button" class="ku-ib ku-sil" data-act="kulDel" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · sil" title="Sil">${KUL_IC_SIL}</button>`}</td></tr>
+     <td class="ku-is">${u.eposta && !H.ky ? `<button type="button" class="ku-ib" data-act="kulBag" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · hesap bağını kaldır" title="Hesap bağını kaldır (yanlış kişi seçtiyse ya da hesap değişecekse)">${KUL_IC_BAG}</button>` : `<span class="ku-ib ku-ib0"></span>`}${H.ky ? `<span class="ku-ib ku-ib0" title="Yönetici silinemez"></span>` : `<button type="button" class="ku-ib ku-sil" data-act="kulDel" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · sil" title="Sil">${KUL_IC_SIL}</button>`}</td></tr>
      ${kop ? `<tr class="ku-xr"><td colspan="5">${vaz(`<b>${esc(u.ad)}</b> ile <b>${esc(u.eposta || "")}</b> bağı kaldırılsın mı? Erişimi hemen kapanır, ad yeniden seçilebilir olur.`, "kulBag", u.id, "Evet, kaldır")}</td></tr>` : ""}${arm ? `<tr class="ku-xr"><td colspan="5">${vaz(`<b>${esc(u.ad)}</b> silinsin mi? Geri alınamaz.`, "kulDel", u.id)}</td></tr>` : ""}`;
   };
   const grT = `<div class="kul-gr"><div class="ku-bh"><b>Görev grupları</b><span class="muted">Gruba atanan kullanıcının nöbet listesi düzeyi gruptan gelir; yöneticilik kişiye özeldir.</span></div>
@@ -151,7 +151,7 @@ function kulPanelHTML() {
      !open
        ? ""
        : `<div class="kul-p">
-    <p class="note ku-not">${ICO_I}<span>Herkes Gmail (Google) hesabıyla girer ve ilk girişte bu listeden adını seçer. Bir adı yalnız bir hesap alabilir. Listede tanımadığınız bir Gmail görürseniz bağını kaldırın.</span></p>
+    <p class="note ku-not">${ICO_I}<span>Herkes Gmail (Google) hesabıyla ya da telefon numarasıyla girer ve ilk girişte bu listeden adını seçer. Bir adı yalnız bir hesap alabilir. Listede tanımadığınız bir Gmail ya da numara görürseniz bağını kaldırın.</span></p>
     <div class="ku-lej" aria-label="Kodlar"><span><b class="ks-c ks-gor">T</b>tüm nöbet listesini görür</span><span><b class="ks-c ks-yok">K</b>yalnız kendi nöbetlerini görür</span><span><b>Yönetici</b> kullanıcıları yönetir, listeyi düzenler, talepleri onaylar</span><span><b>Sorumlu</b> listeyi hazırlar, son onayı verir (değişim talepleri bölümünden seçilir)</span></div>
     ${grT}
     ${L.length ? `<div class="ku-bh"><b>Kullanıcılar</b><span class="muted">${L.length} kişi · bir koda tıklamak yetkiyi hemen değiştirir</span></div><div class="ku-tw"><table class="ku-t ku-tu"><colgroup><col><col class="c-gr"><col class="c-nb"><col class="c-yn"><col class="c-is"></colgroup><thead><tr><th>Kullanıcı</th><th>Görev grubu</th><th title="Nöbet listesinin tamamını mı, yalnız kendi nöbetlerini mi görür">Nöbet listesi</th><th title="Kullanıcı yönetimi">Yönetici</th><th aria-label="İşlem"></th></tr></thead><tbody>${L.map(rowU).join("")}</tbody></table></div>` : ""}
@@ -256,7 +256,7 @@ Object.assign(GIRACT, {
     /* hesap kaydı (k_<uid>): nöbet tutmayan kişi çizelgede gizlidir; tutanın payı bu aydan başlar */
     ecUyeKaydet("k_" + uid, { kul: uid, gizli: !cz, ...(cz ? { ilk: gzToday().slice(0, 7) } : {}) });
     render();
-    toast(`${ad} eklendi; Google ile girip adını seçebilir.`);
+    toast(`${ad} eklendi; giriş yapıp adını seçebilir.`);
   },
   async kulBag(b) {
     if (!kulYon(kulCur())) return;
@@ -271,7 +271,7 @@ Object.assign(GIRACT, {
     render();
     try {
       await bagKaldir(u.id);
-      toast(`${u.ad}: Gmail bağı kaldırıldı.`);
+      toast(`${u.ad}: hesap bağı kaldırıldı.`);
     } catch (e) {
       toast("Bağ kaldırılamadı: " + errMsg(e));
     }
@@ -301,8 +301,8 @@ Object.assign(GIRACT, {
     );
     render();
     toast(`${u.ad} silindi.`);
-    /* listeden çıkan kişi hiçbir veriye erişemez; Google hesabının bağı da kaldırılır */
-    bagKaldir(id).catch(e => toast("Gmail bağı kaldırılamadı: " + errMsg(e)));
+    /* listeden çıkan kişi hiçbir veriye erişemez; hesabının bağı da kaldırılır */
+    bagKaldir(id).catch(e => toast("Hesap bağı kaldırılamadı: " + errMsg(e)));
   }
 });
 document.addEventListener("change", e => {
@@ -385,7 +385,7 @@ document.addEventListener("change", e => {
     }
     /* kaydolmamış kişi yönetici yapılırsa adını ilk seçen yönetici olurdu */
     if (ky && u.bekliyor) {
-      S.kulErr = `${u.ad} önce Gmail ile kaydolmalı; sonra yönetici yapabilirsiniz.`;
+      S.kulErr = `${u.ad} önce kaydolmalı; sonra yönetici yapabilirsiniz.`;
       render();
       return;
     }

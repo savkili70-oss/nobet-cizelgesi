@@ -35,8 +35,8 @@ const S = {
   fbUser: null,
   authHazir: false,
   kurulu: null,
-  /* baglanti: undefined yükleniyor · null Google hesabı bir ada bağlı değil · dizge: kişinin kimliği.
-     bag: (yalnız yönetici) kişi kimliği → { uid, eposta } */
+  /* baglanti: undefined yükleniyor · null hesap bir ada bağlı değil · dizge: kişinin kimliği.
+     bag: (yalnız yönetici) kişi kimliği → { uid, eposta }; telefonla kaydolanda eposta yerinde numara */
   baglanti: undefined,
   bag: null,
   yetki: null,
@@ -267,7 +267,7 @@ function kulH(u) {
   return { is: M[0], kisi: M[1], pn: M[0] !== "yok" ? "gor" : "yok", yon: M[2], ky: !!M[3], alt: {} };
 }
 const kulYon = u => !!u && kulH(u).ky;
-/* kullanıcı listesi (giris/ayar.kul); yöneticide bağlı Gmail (eposta) ve "henüz kaydolmadı" (bekliyor) baglanti koleksiyonundan eklenir */
+/* kullanıcı listesi (giris/ayar.kul); yöneticide bağlı Gmail ya da telefon (eposta) ve "henüz kaydolmadı" (bekliyor) baglanti koleksiyonundan eklenir */
 function kulL() {
   const K = Array.isArray(S.giris && S.giris.kul) ? S.giris.kul : [];
   if (S._kulLc && S._kulLc.k === K && S._kulLc.d === S.bag) return S._kulLc.L;
@@ -308,7 +308,7 @@ function kulHak(h) {
   return false;
 }
 function kulSave(k, L) {
-  /* bağlı Gmail herkesin okuduğu listeye yazılmaz; yalnız baglanti'dadır */
+  /* bağlı Gmail ya da telefon herkesin okuduğu listeye yazılmaz; yalnız baglanti'dadır */
   L = L.map(u => {
     const o = { ...u };
     delete o.salt;

@@ -744,7 +744,7 @@ function uRolKartHTML() {
   if (kulYon(c)) {
     const L = kulL(),
       bek = L.filter(u => u.bekliyor);
-    h += `<button type="button" class="u-kart u-sira" data-act="uSekme" data-s="yonetim"><span class="u-hz-i">${uSvg(U_IC.yonetim)}</span><span class="u-li-m"><strong>${L.length} kullanıcı</strong><small>${bek.length ? `${bek.length} kişi henüz Gmail ile kaydolmadı` : "Herkes Gmail ile kaydoldu"}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
+    h += `<button type="button" class="u-kart u-sira" data-act="uSekme" data-s="yonetim"><span class="u-hz-i">${uSvg(U_IC.yonetim)}</span><span class="u-li-m"><strong>${L.length} kullanıcı</strong><small>${bek.length ? `${bek.length} kişi henüz kaydolmadı` : "Herkes kaydoldu"}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
   }
   return h;
 }

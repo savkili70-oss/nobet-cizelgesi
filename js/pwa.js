@@ -7,6 +7,11 @@
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("sw.js").catch(e => console.warn("Service worker kaydedilemedi:", e));
     });
+    /* yeni sürüm gelince giriş ekranındaki eski sayfa yenilenir (çalışan kişinin sayfasına dokunulmaz) */
+    const eski = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (eski && typeof girisGerek === "function" && girisGerek() === "gir" && !S.telAdim) location.reload();
+    });
   }
 
   const KAPALI = "nobet-kur-kapali";

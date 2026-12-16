@@ -1,8 +1,8 @@
 /* Nöbet Çizelgesi · 07-giris.js
-   Giriş ekranı: Google ile giriş, ilk girişte listeden adını seçme, ilk kurulum.
+   Giriş ekranı: Google ya da telefonla (SMS) giriş, ilk girişte listeden adını seçme, ilk kurulum.
    Dosyalar index.html'deki sırayla yüklenir; hepsi aynı genel kapsamı paylaşır (modül değil, klasik betik). */
 /* ===================== Giriş ekranı · gözetim sayfasından birebir (yalnız işyeri listesini bekleme koşulu çıkarıldı) ===================== */
-/* Oturum Google hesabıyladır (Firebase Authentication).
+/* Oturum Google hesabı ya da telefon numarasıyladır (Firebase Authentication).
    bekle: yükleniyor · gir: Google düğmesi · sec: hesap henüz bir ada bağlı değil, listeden adını seçer
    kur: hiç kullanıcı yok, ilk yönetici oluşturulur · yok: bağlı olduğu kişi listeden çıkarılmış */
 function girisGerek() {
@@ -117,7 +117,7 @@ function girisGate() {
   document.documentElement.classList.add("giris-on");
   const K = el.querySelector(".gr-k"),
     sec = g === "sec" ? S.secL.find(k => k.id === S.secK) : null;
-  const key = [g, S.girisErr || "", sec ? sec.id : "", g === "sec" ? S.secL.map(k => k.id + k.ad + (S.secDolu.has(k.id) ? 1 : 0)).join() : ""].join("|");
+  const key = [g, S.telAdim || "", S.girisErr || "", sec ? sec.id : "", g === "sec" ? S.secL.map(k => k.id + k.ad + (S.secDolu.has(k.id) ? 1 : 0)).join() : ""].join("|");
   if (el.dataset.k === key) {
     K.querySelectorAll(".gr-b,.gr-ad").forEach(b => (b.disabled = !!S.girisBusy || b.dataset.dolu === "1"));
     return;
@@ -127,8 +127,8 @@ function girisGate() {
   const ust = `<div class="gr-ust"><div class="gr-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12h6M12 9v6"/></svg></div><span class="gr-ey">Nöbet Çizelgesi · Sağlık birimi</span></div>`,
     err = S.girisErr ? `<p class="gr-e" role="alert">${esc(S.girisErr)}</p>` : "",
     dis = S.girisBusy ? " disabled" : "",
-    /* yanlış Google hesabıyla girildiyse değiştirme yolu */
-    hesap = S.fbUser ? `<p class="gr-n">Google hesabınız: <b>${esc(S.fbUser.eposta)}</b> <button class="gr-unut" type="button" data-gr="cik">Başka hesapla gir</button></p>` : "";
+    /* yanlış hesapla girildiyse değiştirme yolu */
+    hesap = S.fbUser ? `<p class="gr-n">${S.fbUser.eposta ? "Google hesabınız" : "Telefonunuz"}: <b>${esc(S.fbUser.eposta || S.fbUser.telefon)}</b> <button class="gr-unut" type="button" data-gr="cik">Başka hesapla gir</button></p>` : "";
   if (g === "bekle") K.innerHTML = `<div class="gr-c">${ust}<h1>Nöbet Çizelgesi</h1>${err ? err + hesap : `<p class="muted">Yükleniyor…</p>`}</div>`;
   else if (g === "yok")
     K.innerHTML = `<div class="gr-c">${ust}<h1>Erişim yok</h1><p>Adınız kullanıcı listesinden çıkarılmış. Bir yöneticiye başvurun.</p>${err}${hesap}</div>`;
@@ -138,20 +138,64 @@ function girisGate() {
     <label class="fld"><span>Unvan</span><input class="in" id="gr-unv" list="kul-unv" value="İşyeri hekimi"></label>${kulUnvDL()}
     ${err}<button class="btn pri gr-b" type="submit"${dis}>Yönetici olarak başla</button>${hesap}</form>`;
   else if (g === "sec" && sec)
-    K.innerHTML = `<div class="gr-c">${ust}<h1>${esc(sec.ad)}</h1><p>Bu ad Google hesabınıza bağlanacak. Bundan sonra Google ile girince doğrudan kendi nöbetlerinizi görürsünüz.</p>
+    K.innerHTML = `<div class="gr-c">${ust}<h1>${esc(sec.ad)}</h1><p>Bu ad ${S.fbUser.eposta ? "Google hesabınıza" : "telefon numaranıza"} bağlanacak. Bundan sonra hep aynı yolla girin; doğrudan kendi nöbetleriniz açılır.</p>
     ${err}<button class="btn pri gr-b" type="button" data-gr="kaydol"${dis}>Evet, bu benim</button><button class="btn gr-l" type="button" data-gr="geri">← Başka ad seç</button>${hesap}</div>`;
   else if (g === "sec")
     K.innerHTML = `<div class="gr-c">${ust}<h1>Adınızı seçin</h1><p class="muted">Yalnız ilk girişte sorulur.</p>${err}
     ${S.secL.length ? `<div class="gr-adl" role="group" aria-label="Ad listesi">${S.secL.map(k => { const d = S.secDolu.has(k.id); return `<button type="button" class="gr-ad" data-gr="sec" data-id="${esc(k.id)}"${d ? ' data-dolu="1" disabled' : dis}>${esc(k.ad)}${d ? "<small>kayıtlı</small>" : ""}</button>`; }).join("")}</div>` : `<p>Ad listesi boş. Yöneticinize başvurun.</p>`}
     <p class="muted">Adınız yoksa ya da başkası seçtiyse yöneticinize haber verin.</p>${hesap}</div>`;
-  else {
-    K.innerHTML = `<div class="gr-c">${ust}<h1>Hoş geldiniz</h1><p class="muted">Nöbetlerinizi görmek için Gmail (Google) hesabınızla girin.</p>${err}
+  else if (S.telAdim) {
+    const kod = S.telAdim === "kod";
+    K.innerHTML = `<form class="gr-c" id="gr-t">${ust}<h1>${kod ? "Kodu yazın" : "Telefonla giriş"}</h1><p class="muted">${kod ? `<b>${esc(S.telNo)}</b> numarasına SMS ile 6 haneli kod gönderdik.` : "Cep telefonunuza SMS ile bir kod göndereceğiz."}</p>
+    ${kod ? `<label class="fld"><span>SMS kodu</span><input class="in" id="gr-kod" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></label>` : `<label class="fld"><span>Cep telefonu</span><input class="in" id="gr-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="05XX XXX XX XX" value="${esc(S.telNo || "")}" required></label>`}
+    ${err}<button class="btn pri gr-b" type="submit"${dis}>${kod ? "Giriş yap" : "Kod gönder"}</button><button class="btn gr-l" type="button" data-gr="${kod ? "tel" : "geri"}">${kod ? "Numarayı değiştir ya da yeni kod iste" : "← Geri"}</button></form>`;
+    K.querySelector("input").focus();
+  } else {
+    const T = FB.AYAR.telefon,
+      and = /Android/i.test(navigator.userAgent),
+      iceri = FB.gomulu()
+        ? `<div class="gr-ic" role="alert"><b>Sayfa bir uygulamanın içinde açıldı.</b> Google burada girişe izin vermez (403 hatası). ${and ? "Chrome" : "Safari"}’de açın:
+        <div class="gr-icb"><a class="btn pri" href="${esc(FB.disariBaglanti())}">${and ? "Chrome’da aç" : "Safari’de aç"}</a><button class="btn" type="button" data-gr="kopya">Bağlantıyı kopyala</button></div>
+        <small>Olmazsa ${and ? "sağ üstteki ⋮ menüsünden “Tarayıcıda aç”" : "menüden ya da pusula simgesinden “Safari’de aç”"} seçin.</small></div>`
+        : "";
+    K.innerHTML = `<div class="gr-c">${ust}<h1>Hoş geldiniz</h1><p class="muted">Nöbetlerinizi görmek için Gmail (Google) hesabınızla${T ? " ya da telefon numaranızla" : ""} girin.</p>${iceri}${err}
     <div id="gr-google"></div><button class="btn gr-b gr-gb" type="button" data-gr="google"${dis}${FB.AYAR.googleIstemci ? " hidden" : ""}>${GR_G}Google ile giriş yap</button>
+    ${T ? `<button class="btn gr-b gr-tb" type="button" data-gr="tel"${dis}>Telefon numarasıyla gir</button>` : ""}
     <p class="gr-n">İlk girişte listeden adınızı seçersiniz. Ayrı bir kullanıcı adı ya da şifre yoktur.</p></div>`;
     const b = K.querySelector(".gr-gb");
     FB.googleDugme(K.querySelector("#gr-google"), grHata).then(ok => (b.hidden = ok));
   }
 }
+/* baglanti belgesi: hangi Gmail ya da telefonun hangi kişiye ait olduğu (kurallar alanları oturumla karşılaştırır) */
+const grBag = (kul, zaman) => ({ kul, zaman, ...(S.fbUser.eposta ? { eposta: S.fbUser.eposta } : { telefon: S.fbUser.telefon }) });
+/* telefonla giriş: numara → SMS kodu → oturum (onAuthStateChanged gerisini yapar) */
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "gr-t") return;
+  e.preventDefault();
+  if (S.girisBusy) return;
+  const kod = S.telAdim === "kod";
+  if (!kod) {
+    const ham = String(document.getElementById("gr-tel")?.value || "").trim(),
+      no = FB.telefonNo(ham);
+    S.telNo = no || ham;
+    if (!no) return grHata({ code: "auth/invalid-phone-number" });
+  }
+  const deger = kod ? String(document.getElementById("gr-kod")?.value || "").replace(/\D/g, "") : "";
+  S.girisBusy = 1;
+  S.girisErr = "";
+  girisGate();
+  try {
+    if (kod) await S.telOnay.confirm(deger);
+    else {
+      S.telOnay = await FB.telefonKod(S.telNo);
+      S.telAdim = "kod";
+    }
+    S.girisBusy = 0;
+    girisGate();
+  } catch (e2) {
+    grHata(e2);
+  }
+});
 function grHata(e) {
   S.girisBusy = 0;
   S.girisErr = FB.authHata(e);
@@ -177,7 +221,7 @@ document.addEventListener("submit", async e => {
   b.set(FB.db.doc("giris/ayar"), { kul: [u], grup: [] });
   b.set(FB.db.doc("yetki/liste"), { uids: [uid], yon: [uid], duz: [] });
   b.set(FB.db.doc("durum/kurulum"), { kurulu: true, zaman });
-  b.set(FB.db.doc("baglanti/" + uid), { kul: uid, eposta: S.fbUser.eposta, zaman });
+  b.set(FB.db.doc("baglanti/" + uid), grBag(uid, zaman));
   b.set(FB.db.doc("sahiplik/" + uid), { uid });
   S.girisBusy = 1;
   girisGate();
@@ -191,12 +235,12 @@ document.addEventListener("submit", async e => {
   S.girisBusy = 0;
   girisGate();
 });
-/* seçilen adı bu Google hesabına bağlar. İki kayıt birlikte yazılır; ad o arada alındıysa sunucu kuralı reddeder */
+/* seçilen adı bu hesaba bağlar. İki kayıt birlikte yazılır; ad o arada alındıysa sunucu kuralı reddeder */
 async function grKaydol() {
   const k = S.secL && S.secL.find(x => x.id === S.secK);
   if (!k || S.girisBusy) return;
   const b = FB.db.batch();
-  b.set(FB.db.doc("baglanti/" + S.fbUser.authUid), { kul: k.id, eposta: S.fbUser.eposta, zaman: new Date().toISOString() });
+  b.set(FB.db.doc("baglanti/" + S.fbUser.authUid), grBag(k.id, new Date().toISOString()));
   b.set(FB.db.doc("sahiplik/" + k.id), { uid: S.fbUser.authUid });
   S.girisBusy = 1;
   S.girisErr = "";
@@ -220,12 +264,26 @@ document.addEventListener("click", e => {
   e.preventDefault();
   const ne = b.dataset.gr;
   if (ne === "kaydol") return void grKaydol();
+  if (ne === "kopya") {
+    const adres = location.origin + location.pathname;
+    (navigator.clipboard ? navigator.clipboard.writeText(adres) : Promise.reject()).then(
+      () => (b.textContent = "Kopyalandı"),
+      () => prompt("Bağlantıyı kopyalayın:", adres)
+    );
+    return;
+  }
   S.girisErr = "";
   if (ne === "cik") return void FB.cikis();
   if (ne === "google") {
     S.girisBusy = 1;
     girisGate();
     FB.googleGiris().then(() => (S.girisBusy = 0), grHata);
+    return;
+  }
+  if (ne === "tel" || (ne === "geri" && S.telAdim)) {
+    S.telAdim = ne === "tel" ? "no" : "";
+    S.girisBusy = 0;
+    girisGate();
     return;
   }
   S.secK = ne === "sec" ? b.dataset.id : "";

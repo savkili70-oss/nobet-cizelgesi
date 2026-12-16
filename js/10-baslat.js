@@ -203,7 +203,7 @@ function fbAboneOl() {
       if (me && kulYon(me) && !yonDinle) {
         yonDinle = true;
         dinle(db.collection("baglanti"), s => {
-          S.bag = new Map(s.docs.map(x => [x.data().kul, { uid: x.id, eposta: x.data().eposta }]));
+          S.bag = new Map(s.docs.map(x => [x.data().kul, { uid: x.id, eposta: x.data().eposta || x.data().telefon || "" }]));
           S._kulLc = null;
           schedule();
         });
@@ -312,9 +312,10 @@ render();
       return;
     }
     /* Gmail'e geçmeden önce kullanıcı adı ve şifreyle açılmış oturum: kapatılır, cihazdaki kopya silinir */
-    if (!(user.providerData || []).some(p => p && p.providerId === "google.com")) return void FB.cikis();
-    /* uid: kişinin kimliği (kayıtlar buna bağlıdır), authUid: Google hesabınınki */
-    S.fbUser = { uid: null, authUid: user.uid, eposta: user.email || "", adi: user.displayName || "" };
+    if (!(user.providerData || []).some(p => p && (p.providerId === "google.com" || p.providerId === "phone"))) return void FB.cikis();
+    /* uid: kişinin kimliği (kayıtlar buna bağlıdır), authUid: giriş hesabınınki (Google ya da telefon) */
+    S.fbUser = { uid: null, authUid: user.uid, eposta: user.email || "", telefon: user.phoneNumber || "", adi: user.displayName || "" };
+    S.telAdim = S.telOnay = "";
     S.baglanti = undefined;
     S.authHazir = true;
     S.girisOk = false;

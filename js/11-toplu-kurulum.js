@@ -1,6 +1,6 @@
 /* Nöbet Çizelgesi · 11-toplu-kurulum.js
    Toplu kurulum (yalnız yönetici): araclar/excel-kurulum.py ile Excel listesinden üretilen JSON dosyası seçilir;
-   gruplar, kullanıcılar (kişi Google ile girip adını seçer), çizelgedeki kişiler, nöbet sorumlusu ve ayın gün kayıtları tek seferde yazılır.
+   gruplar, kullanıcılar (kişi girip adını seçer), çizelgedeki kişiler, nöbet sorumlusu ve ayın gün kayıtları tek seferde yazılır.
    Zaten var olan kullanıcı adları yeniden açılmaz; dosya ikinci kez yüklenirse yalnız eksikler tamamlanır.
    Kişisel veri içeren dosya yayına (public/) konmaz; yönetici kendi bilgisayarından seçer.
    Dosyalar index.html'deki sırayla yüklenir; hepsi aynı genel kapsamı paylaşır (modül değil, klasik betik). */
@@ -21,7 +21,7 @@ function tkHTML() {
       `<p class="muted" role="status" style="margin:0"><i class="ft-sp"></i> ${esc(T.adim || "Hazırlanıyor…")} Sayfayı kapatmayın.</p></div>`
     );
   if (T.bitti) {
-    h += `<p class="note nb-not" role="status">${ICO_I}<span>Kurulum tamamlandı: <b>${T.acilan}</b> yeni kişi, <b>${T.gun}</b> gün kaydı. Kişiler Google ile girip listeden adını seçer.</span></p>`;
+    h += `<p class="note nb-not" role="status">${ICO_I}<span>Kurulum tamamlandı: <b>${T.acilan}</b> yeni kişi, <b>${T.gun}</b> gün kaydı. Kişiler giriş yapıp listeden adını seçer.</span></p>`;
     if (T.hata && T.hata.length)
       h += `<ul style="margin:6px 0 0;color:var(--crit);font-size:12.5px">${T.hata.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
     return h + `<div class="adder" style="margin:8px 0 0"><button type="button" class="btn sm" data-act="tkKapat">Kapat</button></div></div>`;
@@ -37,7 +37,7 @@ function tkHTML() {
         return `<tr><td>${esc(k.ad)}</td><td>${esc(k.ky ? "Yönetici" : GA[k.grup] || k.unvan || "—")}${k.gizli ? ' <span class="muted">· çizelgede görünmez</span>' : ""}</td><td>${var_ ? '<span class="st st-ok">zaten var</span>' : "yeni hesap"}</td></tr>`;
       })
       .join("")}</tbody></table></div>
-    <p class="muted" style="margin:6px 0 0;font-size:12.5px">Yeni kişiler Google ile girip listeden adını seçer. Aynı günlere girilmiş kayıtların üzerine yazılır.</p>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">Yeni kişiler giriş yapıp listeden adını seçer. Aynı günlere girilmiş kayıtların üzerine yazılır.</p>
     <div class="adder" style="margin:8px 0 0"><button type="button" class="btn pri" data-act="tkBasla">Kurulumu başlat</button><button type="button" class="btn" data-act="tkKapat">Vazgeç</button></div>`;
     return h + `</div>`;
   }
@@ -112,7 +112,7 @@ Object.assign(GIRACT, {
         L.push(u);
         kaydet();
         R.push(k.ad);
-        if (k.ky) notlar.push(`${k.ad}: Gmail ile kaydolunca yönetici yapabilirsiniz`);
+        if (k.ky) notlar.push(`${k.ad}: kaydolunca yönetici yapabilirsiniz`);
       }
       if (k.gizli) ecUyeKaydet("k_" + u.id, { kul: u.id, gizli: true });
       else if (k.key && listeYaz)
