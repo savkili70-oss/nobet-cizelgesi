@@ -865,8 +865,14 @@ if (typeof GIRACT !== "undefined")
       }
       Object.assign(F, { busy: true, onay: false, err: "", adim: "Hazırlanıyor…", yuzde: 0 });
       render();
-      const L = P.islem,
+      const L = [...P.islem],
         db = FB.db;
+      /* ileri bir ayın sağlık listesi Excel'den geldiyse ay kurulmuş sayılır (talepler bu ay için artık tek tek değerlendirilir) */
+      if (ay > gzToday().slice(0, 7) && !ylAyBelge(ay) && F.veri._tarihler && new Set(F.veri._tarihler).size >= AY_DOLU && F.veri.kisiler.some(k => norm(k.unvan) === norm(LO_GRUP[0].unvan))) {
+        const k = ndKim(),
+          G = ecUyeler().filter(u => !u.gizli && ylGrupMu(u) && ecAktif(u, ay));
+        L.push({ yol: "nobetAy/" + ay, veri: { ay, kaynak: "excel", devir: {}, kisiler: G.map(u => u.key), pazarYok: G.filter(u => u.pazarYok).map(u => u.key), ad: k.ad, kul: k.id, zaman: k.zaman, durum: "tamam" } });
+      }
       let yapilan = 0,
         bekleyen = 0;
       try {

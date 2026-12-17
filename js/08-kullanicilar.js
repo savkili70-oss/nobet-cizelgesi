@@ -127,7 +127,7 @@ function kulPanelHTML() {
       sor = ndSorKul(u),
       uy = U.find(x => x.kulId === u.id && !x.kul);
     const nb = H.ky
-      ? '<span class="ku-m" title="Yönetici tüm listeyi görür ve düzenler">yönetici</span>'
+      ? `<span class="ku-m" title="Yönetici tüm listeyi görür ve düzenler">${kulBt(u) ? "BT yöneticisi" : "yönetici"}</span>`
       : kulKod(
           nbSevH(H),
           "un_" + u.id,
@@ -139,7 +139,7 @@ function kulPanelHTML() {
     return `<tr class="${kop || arm ? "kag-ac" : ""}"><td class="ku-ad" data-l=""><div class="ku-n"><b>${esc(u.adSoyad || u.ad)}</b>${me && me.id === u.id ? '<span class="st st-ok">siz</span>' : ""}${u.bekliyor ? '<span class="ku-ilk" title="Henüz girip adını seçmedi">kaydolmadı</span>' : ""}${sor ? '<span class="st st-warn" title="Nöbet sorumlusu: listeyi hazırlar, değişim taleplerine son onayı verir">sorumlu</span>' : ""}</div><input class="in ku-un" data-kulad="${esc(u.id)}" value="${esc(u.adSoyad || "")}" placeholder="+ ad soyad" aria-label="${esc(u.ad)} adı soyadı"><input class="in ku-un" list="kul-unv" data-kulu="${esc(u.id)}" value="${esc(u.unvan || "")}" placeholder="+ unvan" aria-label="${esc(u.ad)} unvanı">${u.eposta ? `<small class="muted ku-ep">${esc(u.eposta)}</small>` : ""}${uy ? `<small class="muted">çizelgede: ${esc(uy.ad)}</small>` : ""}</td>
      <td class="ku-gr" data-l="Grup"><select class="in ku-gs" data-kulgr="${esc(u.id)}" aria-label="${esc(u.ad)} görev grubu"><option value="">— grup yok —</option>${GR.map(x => `<option value="${esc(x.id)}"${u.grup === x.id ? " selected" : ""}>${esc(x.ad)}</option>`).join("")}</select></td>
      <td class="ku-k" data-l="Nöbet listesi">${nb}</td>
-     <td class="ku-c" data-l="Yönetici"><input type="checkbox" data-kulky="${esc(u.id)}"${H.ky ? " checked" : ""} aria-label="${esc(u.ad)} · yönetici" title="Yönetici: kullanıcıları yönetir, nöbet sorumlusunu seçer, listeyi düzenler, talepleri onaylar"></td>
+     <td class="ku-c" data-l="Yönetici"><input type="checkbox" data-kulky="${esc(u.id)}"${H.ky ? " checked" : ""}${kulBt(u) ? " disabled" : ""} aria-label="${esc(u.ad)} · yönetici" title="${kulBt(u) ? "BT yöneticisi: tam yetkili, buradan kaldırılamaz" : "Yönetici: kullanıcıları yönetir, nöbet sorumlusunu seçer, listeyi düzenler, talepleri onaylar"}"></td>
      <td class="ku-is">${u.eposta && !H.ky ? `<button type="button" class="ku-ib" data-act="kulBag" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · hesap bağını kaldır" title="Hesap bağını kaldır (yanlış kişi seçtiyse ya da hesap değişecekse)">${KUL_IC_BAG}</button>` : `<span class="ku-ib ku-ib0"></span>`}${H.ky ? `<span class="ku-ib ku-ib0" title="Yönetici silinemez"></span>` : `<button type="button" class="ku-ib ku-sil" data-act="kulDel" data-id="${esc(u.id)}" aria-label="${esc(u.ad)} · sil" title="Sil">${KUL_IC_SIL}</button>`}</td></tr>
      ${kop ? `<tr class="ku-xr"><td colspan="5">${vaz(`<b>${esc(u.ad)}</b> ile <b>${esc(u.eposta || "")}</b> bağı kaldırılsın mı? Erişimi hemen kapanır, ad yeniden seçilebilir olur.`, "kulBag", u.id, "Evet, kaldır")}</td></tr>` : ""}${arm ? `<tr class="ku-xr"><td colspan="5">${vaz(`<b>${esc(u.ad)}</b> silinsin mi? Geri alınamaz.`, "kulDel", u.id)}</td></tr>` : ""}`;
   };
@@ -374,6 +374,7 @@ document.addEventListener("change", e => {
     if (!u) return;
     const H = kulH(u),
       ky = e.target.checked;
+    if (kulBt(u)) return render();
     if (!ky && H.ky && L.filter(x => kulYon(x)).length < 2) {
       S.kulErr = "En az bir kullanıcı yönetici kalmalı.";
       render();

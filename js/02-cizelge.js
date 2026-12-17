@@ -156,6 +156,7 @@ function ecUyeKur() {
       gizli: !!a.gizli,
       hafta: a.hafta || {},
       iz: a.iz || null,
+      ...(a.pazarYok ? { pazarYok: true } : {}),
       ...(a.ilk ? { ilk: a.ilk } : {}),
       ...(a.son ? { son: a.son } : {})
     });
@@ -173,6 +174,7 @@ function ecUyeKur() {
         gizli: !!x.gizli,
         hafta: x.hafta || {},
         iz: x.iz || null,
+        ...(x.pazarYok ? { pazarYok: true } : {}),
         ...(x.ilk ? { ilk: x.ilk } : {}),
         ...(x.son ? { son: x.son } : {})
       })
@@ -305,7 +307,7 @@ function ecHTML(Y, eo) {
     if (!ro && (rw || n || !uye) && uSekmeler().some(x => x[0] === "talep"))
       x += `<button type="button" class="btn sm" data-act="ndGit">⇄ Değişim talepleri${n ? ` <b class="ec-ek">${n}</b>` : ""}</button>`;
     if (uye)
-      x += `<button type="button" class="btn sm${rw ? "" : " pri"}" data-act="ndYeni"${Y ? "" : ` disabled title="${yayinTaslak(ndEk(gzToday(), 92)) ? "Yayınlanmış listede" : "Önümüzdeki 3 ayda"} nöbetiniz yok"`}>⇄ Nöbet değişim talebi</button><button type="button" class="btn sm${S.ntAc ? " on" : ""}" data-act="ntAc" aria-expanded="${!!S.ntAc}" title="Boş kalmak istediğiniz günleri onaya gönderin">Boş gün talebi · ${ntAyBilgi().ad}</button>`;
+      x += `<button type="button" class="btn sm${rw ? "" : " pri"}" data-act="ndYeni"${Y ? "" : ` disabled title="${yayinTaslak(ndEk(gzToday(), 92)) ? "Yayınlanmış listede" : "Önümüzdeki 3 ayda"} nöbetiniz yok"`}>⇄ Nöbet değişim talebi</button><button type="button" class="btn sm${S.ntAc ? " on" : ""}" data-act="ntAc" aria-expanded="${!!S.ntAc}" title="Yıllık izin ve boş gün isteyin">İzin / boş gün talebi · ${ntAyBilgi().ad}</button>`;
     return x;
   })()}${rw && S.sample ? `<button type="button" class="btn sm ec-npb${S.ecNp ? " on" : ""}" data-act="ecNpAc" aria-expanded="${!!S.ecNp}">${EC_NP_IC}<span>Nöbet planla</span></button>` : ""}${rw ? `<button type="button" class="btn sm${S.ecUP ? " on" : ""}" data-act="ecUP" aria-expanded="${!!S.ecUP}">Ekip ve haftalık plan</button>` : ""}</div>`;
   if (
@@ -395,9 +397,9 @@ function ecUyePanelHTML(U) {
       }
     })(),
     sorL = (S.ekA && S.ekA.sorumlu) || [];
-  return `<div class="ec-up"><p class="muted" style="margin:0;font-size:12.5px">Haftalık planı bir kez girin; ayın planlanan saatleri buradan dolar. Tek bir günü değiştirmek için çizelgede o güne tıklayın. Ekibe yeni katılan ya da ayrılan kişinin ilk/son ayını girin: yıllık liste payını buna göre hesaplar.</p>
+  return `<div class="ec-up"><p class="muted" style="margin:0;font-size:12.5px">Haftalık planı bir kez girin; ayın planlanan saatleri buradan dolar. Tek bir günü değiştirmek için çizelgede o güne tıklayın. Ekibe yeni katılan ya da ayrılan kişinin ilk/son ayını girin: nöbet sayısı buna göre hesaplanır.</p>
    ${KL.length ? `<div class="ec-fg nd-sor"><span>Nöbet sorumlusu · son onay ve liste</span><b>${esc(ndOnayAd() || "—")}</b><small class="muted">${ndAdm() ? "Değiştirmek için aşağıdaki Nöbet değişim talepleri bölümünde “Nöbet sorumlusunu seç”." : "Nöbet sorumlusunu yönetici seçer."}</small></div>` : ""}
-   <div class="ec-ut"><table><thead><tr><th>Kişi</th><th>Çizelgede</th><th title="Boşsa hep ekipte. Yıllık liste kişiyi yalnız bu aylar arasında planlar">Ekipte olduğu aylar</th>${EC_GUN.map(g => `<th>${g}</th>`).join("")}<th></th></tr></thead><tbody>${U.map(
+   <div class="ec-ut"><table><thead><tr><th>Kişi</th><th>Çizelgede</th><th title="Boşsa hep ekipte. Liste kişiyi yalnız bu aylar arasında planlar">Ekipte olduğu aylar</th>${EC_GUN.map(g => `<th>${g}</th>`).join("")}<th></th></tr></thead><tbody>${U.map(
      u =>
        `<tr class="${u.gizli ? "gz" : ""}"><th><b>${esc(u.ad)}</b>${u.kul ? `<small>${esc(u.unvan || "kullanıcı")}</small>` : `<input class="in ec-unv" data-ecun="${esc(u.key)}" value="${esc(u.unvan || "")}" placeholder="unvan" aria-label="${esc(u.ad)} unvanı" list="kul-unv">${KL.length ? `<select class="in ec-unv" data-echs="${esc(u.key)}" aria-label="${esc(u.ad)} kullanıcı hesabı" title="Bağlanan hesapla giriş yapan kişi kendi nöbetlerini ve değişim taleplerini görür"><option value="">hesap bağlı değil</option>${KL.map(k => `<option value="${esc(k.id)}"${u.kulId === k.id ? " selected" : ""}>hesap: ${esc(k.ad)}</option>`).join("")}</select>` : ""}`}</th><td><input type="checkbox" data-ecg="${esc(u.key)}"${u.gizli ? "" : " checked"} aria-label="${esc(u.ad)} çizelgede görünsün"></td><td class="ec-ea">${[
          ["ilk", "ilk ay"],
@@ -440,10 +442,10 @@ function ecIstisna(u, t, d) {
 }
 function ecUyeKaydet(key, data) {
   S.ekU = S.ekU || new Map();
-  const o = { ...(S.ekU.get(key) || {}), ...data, id: key };
-  S.ekU.set(key, o);
-  const { id, ...d } = o;
-  enqueue("ekipUye/" + key, () => S.db.doc("ekipUye/" + key).set(d));
+  const var_ = S.ekU.has(key);
+  S.ekU.set(key, { ...(S.ekU.get(key) || {}), ...data, id: key });
+  /* var olan kayıtta yalnız değişen alanlar yazılır: kişinin bu arada değiştirdiği pazar tercihi eski kopyayla ezilmesin */
+  enqueue("ekipUye/" + key, () => (var_ ? S.db.doc("ekipUye/" + key).update(data) : S.db.doc("ekipUye/" + key).set(data)));
 }
 Object.assign(GIRACT, {
   ecAy(b) {
@@ -566,6 +568,12 @@ Object.assign(GIRACT, {
       if (!(g0 && g0.nb) || g0.el) d.el = true;
     }
     if (f.tur && f.tur !== "c") d.tur = f.tur;
+    {
+      /* yalnız not değişince işaretler kalır: acil değişimle alınmış nöbet, talepten doğmuş izin */
+      const g0 = ecGun(sel.k, sel.t);
+      if (d.nb && g0 && g0.nb && g0.acl) d.acl = true;
+      if (d.tur === "y" && g0 && g0.tur === "y" && g0.tl) d.tl = true;
+    }
     /* izin kayıtlarını (bakiye için) bütün personel okur: taslak güne girilen izin, o günkü nöbeti ele vermesin */
     if (EC_IZN.includes(d.tur) && yayinTaslak(sel.t)) for (const k of ["nb", "pb", "pt", "el", "yz"]) delete d[k];
     if (tr(f.not)) d.not = tr(f.not);

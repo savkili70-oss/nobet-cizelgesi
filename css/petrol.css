@@ -1287,3 +1287,196 @@ html.yan-acik #yan-arka {
   display: block;
   overflow-wrap: anywhere;
 }
+
+/* ---------- talep türleri: yıllık izin, önemli mazeret, diğer mazeret, mazeretsiz ---------- */
+.t-y {
+  --tr: var(--b600);
+}
+.t-sinav,
+.t-saglik,
+.t-dugun,
+.t-aile {
+  --tr: var(--p600);
+}
+.t-egitim,
+.t-seyahat {
+  --tr: var(--kim);
+}
+.t-yok {
+  --tr: var(--faint);
+}
+.nt-seg {
+  width: 100%;
+  max-width: 340px;
+}
+.nt-maz {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.nt-maz > span {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nt-maz .chip::before,
+.nt-o::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--tr);
+}
+.nt-o::before {
+  display: inline-block;
+  margin-right: 6px;
+}
+.nt-o {
+  display: inline-block;
+  margin: 2px 14px 2px 0;
+}
+.nt-g.on {
+  background: var(--tr, var(--accent));
+  border-color: var(--tr, var(--accent));
+  color: #fff;
+}
+.nt-g.iz {
+  box-shadow: inset 0 -3px 0 var(--b500);
+}
+.nt-nasil p {
+  margin: 8px 0 0;
+}
+.bt-g {
+  border-left: 3px solid var(--tr, var(--line));
+}
+
+/* ---------- pazar listesi tercihi ---------- */
+.pz-k {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.pz-k .u-kart-b {
+  width: 100%;
+  margin: 0;
+}
+.pz-k .btn {
+  white-space: normal;
+  text-align: left;
+}
+.pz-n {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* ---------- ayın listesi: önizleme ---------- */
+.kr-b {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kr-b h4 {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.kr-b > p {
+  margin: 0;
+}
+.kr-l {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.kr-l li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 150px;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.kr-l li:first-child {
+  border-top: 0;
+}
+.kr-l li.red {
+  background: color-mix(in srgb, var(--crit-s) 45%, var(--surface));
+}
+.kr-k b {
+  display: block;
+  color: color-mix(in srgb, var(--k) 82%, #000);
+}
+.kr-k small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.kr-k .kr-n {
+  color: var(--ink);
+}
+.kr-l select.in {
+  min-height: 38px;
+}
+@media (max-width: 560px) {
+  .kr-l li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .kr-l select.in {
+    grid-column: 1 / -1;
+  }
+}
+.yl-ur .yl-aylar {
+  max-width: 420px;
+}
+
+/* ---------- yıllık nöbet sayıları ---------- */
+.av-t small {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.yd-t td.av-ay {
+  color: var(--ink);
+  font-weight: 600;
+}
+.yd-t td.av-ay.pl {
+  color: var(--muted);
+  font-weight: 400;
+}
+.av-t td.dv {
+  color: var(--warn);
+  font-weight: 600;
+}
+.yd-t tr.ben td:first-child b {
+  text-decoration: underline;
+  text-decoration-color: var(--t400);
+  text-underline-offset: 3px;
+}
+.u-stat b small {
+  font-size: 0.62em;
+  color: var(--muted);
+}
+
+/* ---------- acil değişim ---------- */
+.nd-f > .nd-acb {
+  padding: 12px;
+  border: 1px solid #efcf95;
+  border-radius: 12px;
+  background: var(--warn-s);
+}
+.nd-f > .nd-acb .nd-acx {
+  color: var(--warn);
+}
+.nd-f > .nd-acb.on {
+  border-color: var(--crit);
+  background: var(--crit-s);
+}
+.nd-f > .nd-acb.on .nd-acx {
+  color: #fff;
+  background: var(--crit);
+  border-color: var(--crit);
+}

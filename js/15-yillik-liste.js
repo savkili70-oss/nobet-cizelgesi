@@ -1,9 +1,11 @@
 /* Nöbet Çizelgesi · 15-yillik-liste.js
-   Yıllık nöbet listesi ve yönetici işlemleri; hesaplamayı 14-nobet-motoru.js (NM) yapar.
-     · Hazırla: yılın listesini oluştur, boş gün taleplerini onayla (liste kendiliğinden şekillenir), listeyi denetle/onar
-     · Çizelge › Yıl: yılın tamamı, pazar sırası, kişi başı sayılar; güne dokununca yer değiştirme (yan panel)
+   Nöbet listesi ve yönetici işlemleri; hesaplamayı 14-nobet-motoru.js (NM) yapar.
+     · Hazırla: talepler toplanınca ayın listesini kur (bütün talepler birlikte karara bağlanır), listeyi yayınla, denetle/onar
+     · Çizelge › Yıl: yılın tamamı, yıllık nöbet sayıları, pazar sırası; güne dokununca yer değiştirme (yan panel)
      · Taslak ve yayın: yeni kurulan liste taslaktır; personel, yönetici "Personele yayınla" deyince görür (ekipAyar/yayin)
      · Gün aşırı istisnası: kişi ve ay için yalnız yönetici verir (ekipAyar/gaIstisna; kural sunucuda da aynı)
+     · Kurulan her ay için nobetAy/{YYYY-AA}: { ay, devir, taban, kisiler, pazarYok, durum, ad, kul, zaman } (devir: ay başlamadan
+       önceki artı/eksi · taban: hesabın başladığı ay · kisiler: listede yeri olanlar · pazarYok: pazar listesinde olmayanlar · durum: "yaziliyor" | "tamam")
    Şimdilik yalnız sağlık personeli planlanır; ambulans şoförlerinin kayıtlarına dokunulmaz.
    Dosyalar index.html'deki sırayla yüklenir; hepsi aynı genel kapsamı paylaşır (modül değil, klasik betik). */
 /* ilk grup otomatik planlanır; şoförler şimdilik elle girilir (yalnız elle düzenlemede günde 1 kişi uyarısı için durur) */
@@ -35,8 +37,61 @@ function ylDogru(t) {
   toast(navigator.onLine === false ? "İnternet bağlantısı yok; kayıtlar doğrulanamadığı için işlem yapılmadı." : "Kayıtlar sunucudan doğrulanıyor; birkaç saniye sonra yeniden deneyin.");
   return false;
 }
-/* yılın listesi kurulurken yılın tamamı ve önceki dört hafta gerekir (aralıkta bu yıl yeniden hesaplanırken ocak–temmuz da) */
-const ylUretHazir = y => ylHazir() && ylYuklu(ndEk(y + "-01-01", -28), y + "-12-31", true);
+/* ---------- kurulmuş aylar ----------
+   nobetAy belgesi olan ya da en az 24 gününde grup nöbeti yazılı ay (ör. Excel'den yüklenmiş) kuruludur; tek tük elle yazılmış nöbet
+   bir ayı kurulu yapmaz. Yazımı yarıda kalmış ay (durum "yaziliyor") kurulmamış sayılır: sıra ondan ileri gitmez, yeniden kurulur */
+const AY_DOLU = 24;
+const ylAyBelge = ay => (S.ayL || new Map()).get(ay) || null;
+const ylGunSay = () =>
+  ylSakla("gunSay", () => {
+    const n = {};
+    for (const t of new Set(ylGrupGunleri())) n[t.slice(0, 7)] = (n[t.slice(0, 7)] || 0) + 1;
+    return n;
+  });
+const ylAyVar = ay => (ylAyBelge(ay) ? ylAyBelge(ay).durum !== "yaziliyor" : (ylGunSay()[ay] || 0) >= AY_DOLU);
+/* sıradaki ay: bu aydan başlayarak listesi olmayan ilk ay */
+function ylSiradaki() {
+  let a = gzToday().slice(0, 7);
+  while (ylAyVar(a)) a = ntAyEk(a, 1);
+  return a;
+}
+/* kurulabilecek aylar: sıradaki ay ve (başlamadıysa) bu düzenle kurulmuş son ay. Daha öncekiler kurulsaydı sonraki ayın listesi bozulurdu */
+function ylKurulur(ay) {
+  const s = ylSiradaki(),
+    son = ntAyEk(s, -1);
+  return ay === s || (ay === son && !!ylAyBelge(son) && son > gzToday().slice(0, 7));
+}
+/* artı/eksi hesabının başladığı gün: yılın bu düzenle kurulmuş ilk ayı. Hiç yoksa (eski liste) yıl başı; aralıkta ayın başı */
+const ylDuzen = a => !!ylAyBelge(a) && ylAyBelge(a).kaynak !== "excel";
+const ylIlkAy = ay => [...(S.ayL || new Map()).keys()].filter(a => a.slice(0, 4) === ay.slice(0, 4) && a <= ay && ylDuzen(a)).sort()[0] || null;
+/* ilk ayın belgesi hesabın nereden başladığını saklar (taban: aynı yılın ondan önceki eski listeli ayları da sayıldıysa ilk onlar) */
+const ylTabanAy = ilk => (ilk && ylAyBelge(ilk).taban) || ilk;
+function ylTaban(t) {
+  const y = t.slice(0, 4),
+    ilk = ylTabanAy(ylIlkAy(t.slice(0, 7)));
+  return ilk ? ilk + "-01" : t.slice(5, 7) === "12" ? t.slice(0, 7) + "-01" : y + "-01-01";
+}
+/* bas ayından önceki ayın kapanışında kişi başı artı/eksi. İlk ay ya da yıl başı için önceki yılın kayıtları gerekir */
+const ylOnceki = bas => ntAyEk(bas.slice(0, 7), -1);
+const ylKapanisVar = bas => !!ylIlkAy(ylOnceki(bas));
+function ylKapanis(bas) {
+  const o = ylOnceki(bas);
+  if (!ylKapanisVar(bas)) return {};
+  return ylSakla("kapanis" + bas, () => Object.fromEntries(NM.dagilim(NM.kur(ylVeri(ylTaban(o + "-01"), aySonu(o), aySonu(o)))).filter(x => x.devir).map(x => [x.key, x.devir])));
+}
+/* kurulan ay için hesabın başı. Bu düzenin ilk ayıysa aynı yılın ondan önceki kesintisiz dolu ayları (eski yöntem, Excel) da sayılır */
+function ylUretBas(ay) {
+  let b = ylTabanAy(ylIlkAy(ay)) || ay;
+  if (b === ay && !ylAyBelge(ay)) while (b.slice(5) !== "01" && ylAyVar(ntAyEk(b, -1))) b = ntAyEk(b, -1);
+  return b + "-01";
+}
+/* ay kurulurken gereken kayıtlar: hesabın başından ayın sonuna; yılın ilk iki ayında önceki yıl da (kapanış, aralığın son günleri
+   bittikten sonra bir kez daha hesaplanır) */
+function ylUretAralik(ay) {
+  const b = ylUretBas(ay);
+  return [ndEk(ylKapanisVar(b) && ay <= ntAyEk(b.slice(0, 7), 1) ? ylTaban(ylOnceki(b) + "-01") : b, -28), aySonu(ay)];
+}
+const ylUretHazir = ay => ylHazir() && ylYuklu(...ylUretAralik(ay), true) && (S.ntOk !== false && S.ayOk !== false);
 
 /* ---------- yetki ---------- */
 const ylYonetici = () => {
@@ -65,10 +120,9 @@ function yayinBelge(son) {
    taslak olur. İleri tarihe elle yazılmış tek tük nöbet bir ayı "listesi var" yapmaz: sınır oraya kadar açılsaydı yeni liste
    yönetici yayınlamadan görünürdü */
 function yayinKur() {
-  const gun = {};
-  for (const t of new Set(ylGrupGunleri())) gun[t.slice(0, 7)] = (gun[t.slice(0, 7)] || 0) + 1;
+  const gun = ylGunSay();
   let a = gzToday().slice(0, 7);
-  for (let s = ntAyEk(a, 1); (gun[s] || 0) >= 24; s = ntAyEk(s, 1)) a = s;
+  for (let s = ntAyEk(a, 1); (gun[s] || 0) >= AY_DOLU; s = ntAyEk(s, 1)) a = s;
   return aySonu(a) < yayinSon() ? aySonu(a) : yayinSon();
 }
 /* sağlık grubunun nöbet yazılı günleri */
@@ -126,20 +180,21 @@ const gaSinir = (key, ay) => {
 
 /* ---------- veri → motor ---------- */
 const ylGrupMu = u => !!u && norm(u.unvan) === norm(LO_GRUP[0].unvan);
-function ylVeri(bas, son, don) {
+/* haric: "key|tarih" kümesi; talepten doğmuş izinler ay yeniden kurulurken talep olarak ele alınır */
+function ylVeri(bas, son, don, haric) {
   const a0 = bas.slice(0, 7),
     a1 = son.slice(0, 7),
     U = ecUyeler().filter(u => !u.gizli && ylGrupMu(u) && !(u.son && u.son < a0) && !(u.ilk && u.ilk > a1)),
     K = new Set(U.map(u => u.key)),
     g0 = ndEk(bas, -28),
     g1 = ndEk(son, 14),
-    V = { bas, son, don, kisiler: U.map(u => ({ key: u.key, ad: u.ad, ilk: u.ilk, son: u.son })), nb: {}, yz: {}, izin: [], bos: [], istek: [], kilit: [], tatil: [], sinir: {}, sonTek: {} };
+    V = { bas, son, don, kisiler: U.map(u => ({ key: u.key, ad: u.ad, ilk: u.ilk, son: u.son })), nb: {}, yz: {}, izin: [], bos: [], istek: [], kilit: [], tatil: [], sinir: {}, sonTek: {}, pazarYok: [], paysiz: [], acil: [], devir0: (ylAyBelge(a0) || {}).devir || {} };
   const tek = {};
   for (const g of (S.ekG || new Map()).values()) {
     const t = g && g.tarih;
     if (!t || !K.has(g.uye) || t > g1) continue;
     if (EC_YOK.includes(g.tur)) {
-      if (t >= g0) V.izin.push([g.uye, t]);
+      if (t >= g0 && !(haric && haric.has(g.uye + "|" + t))) V.izin.push([g.uye, t]);
       continue;
     }
     if (g.nb) {
@@ -147,6 +202,7 @@ function ylVeri(bas, son, don) {
       if (t >= g0) {
         (V.nb[t] = V.nb[t] || []).push(g.uye);
         if (g.el) V.kilit.push([g.uye, t]);
+        if (g.acl) V.acil.push([g.uye, t]);
       }
     } else if (t >= g0) {
       if (g.yz) V.yz[t] = g.uye;
@@ -159,10 +215,26 @@ function ylVeri(bas, son, don) {
   for (const t of Object.keys(tek).sort()) if (tek[t].length === 1) V.sonTek[tek[t][0]] = t;
   for (const r of (S.ntL || new Map()).values())
     if (r && K.has(r.uye)) {
-      for (const t of ntKabul(r)) if (t >= g0 && t <= g1) V.bos.push([r.uye, t]);
+      /* kabul edilmiş yıllık izin çizelgede Yİ olarak durur; izin oradan silinince gün de açılır */
+      for (const t of ntKabul(r)) if (t >= g0 && t <= g1 && !ntIzin(r, t) && !(haric && haric.has(r.uye + "|" + t))) V.bos.push([r.uye, t]);
       /* karar bekleyenler listeyi değiştirmez; yalnız düzeltme yapılırken o günlere yeni nöbet yazılmamaya çalışılır */
       for (const t of ntBekleyen(r)) if (t > gzToday() && t <= g1) V.istek.push([r.uye, t]);
     }
+  /* onaylı değişimde verdiği gün kişiye kapalıdır: liste düzeltilirken ya da yeniden kurulurken geri yazılmasın */
+  for (const r of (S.ndL || new Map()).values())
+    if (r && r.durum === "onay")
+      for (const [k, t] of [
+        [r.a, r.ta],
+        [r.b, r.tb]
+      ])
+        if (t && K.has(k) && t > gzToday() && t <= g1 && !loNbVar(ecUyeler().find(u => u.key === k), t)) V.bos.push([k, t]);
+  /* pazar listesinde olmayanlar: kurulmuş ayda o günkü hâl, sonrasında kişinin şimdiki seçimi */
+  for (let a = a0; a <= a1; a = ntAyEk(a, 1)) {
+    const x = ylAyBelge(a);
+    /* liste kurulduktan sonra ekibe eklenen o aydan borçlu başlamaz */
+    if (x && Array.isArray(x.kisiler)) for (const u of U) if (!x.kisiler.includes(u.key)) V.paysiz.push([u.key, a]);
+    if (x || a >= gzToday().slice(0, 7)) for (const k of x ? x.pazarYok || [] : U.filter(u => u.pazarYok).map(u => u.key)) V.pazarYok.push([k, a]);
+  }
   for (let t = bas; t <= son; t = ndEk(t, 1)) if (ecTatil(t)) V.tatil.push(t);
   for (const k of Object.keys((S.gaI && S.gaI.liste) || {})) V.sinir[k] = gaSinir(...k.split("|"));
   return V;
@@ -178,27 +250,90 @@ function ylSonGun() {
 }
 /* veri değişmedikçe hesap saklanır */
 function ylSakla(ad, f) {
-  const B = [S.ekG, S.ntL, S.ekU, S.gaI, S.yayin, S.giris, S.ndVer, (S.ekG || { size: 0 }).size, gzToday()];
+  const B = [S.ekG, S.ntL, S.ekU, S.gaI, S.ayL, S.ndL, S.yayin, S.giris, S.ndVer, (S.ekG || { size: 0 }).size, gzToday()];
   if (!S._yl || S._yl.B.some((x, i) => x !== B[i])) S._yl = { B, m: new Map() };
   if (!S._yl.m.has(ad)) S._yl.m.set(ad, f());
   return S._yl.m.get(ad);
 }
-/* t gününü kapsayan mevcut liste modeli. Aralıkta t varsa sonraki yılla geçiş de hesaba katılır */
+/* t gününü kapsayan mevcut liste modeli; artı/eksi hesabının başından listenin sonuna */
 function ylModel(t) {
-  const bas = t.slice(5, 7) === "12" ? t.slice(0, 7) + "-01" : t.slice(0, 4) + "-01-01",
+  const bas = ylTaban(t),
     son = ylSonGun();
   if (!son || son < t) return null;
   return ylSakla("m" + bas, () => NM.kur(ylVeri(bas, son, gzToday())));
 }
-const ylAyVar = ay => ylSakla("ay" + ay, () => {
-  const K = new Set(ecUyeler().filter(ylGrupMu).map(u => u.key));
-  for (const g of (S.ekG || new Map()).values()) if (g && g.nb && K.has(g.uye) && g.tarih.slice(0, 7) === ay) return true;
-  return false;
-});
-
 /* ---------- motor → veritabanı ---------- */
-/* M: yeni liste · F: NM.fark çıktısı · el: elle yerleştirilen hücreler · ek: aynı işlemde yazılacak diğer belgeler [[yol, veri]] */
-function ylYaz(M, F, el, ek) {
+/* karar ve izin kayıtları tek pakette gider: kural kararı reddederse (talep bu arada değişmiş) izin de yazılmaz ya da silinmez */
+const ylPaket = W =>
+  enqueue(W[0][0], () => {
+    const b = FB.db.batch();
+    for (const [yol, v] of W) v ? b.set(FB.db.doc(yol), v) : b.delete(FB.db.doc(yol));
+    return b.commit();
+  });
+/* kabul edilen yıllık izin günü: çizelgede Yİ (izin bakiyesi buradan sayılır). tl: talepten doğdu; karar geri alınınca silinir.
+   Otomatik planlanmayan grupta (şoför) o günkü nöbet kaydı durur, yerine kişi yazılana kadar Hazırla uyarır (ylAsili) */
+function ylIzinKaydi(key, t) {
+  const id = ecId(key, t),
+    { id: _i, nb, pb, pt, el, acl, yz, pyok, gb, gt, ...kal } = S.ekG.get(id) || {},
+    grup = ylGrupMu(ecUyeler().find(u => u.key === key)),
+    v = { uye: key, tarih: t, ...kal, ...(!grup && nb && !yayinTaslak(t) ? { nb, pb, pt } : {}), tur: "y", tl: true };
+  S.ekG.set(id, { id, ...v });
+  return ["ekipGun/" + id, v];
+}
+/* karar geri alındı ya da izin artık kabul değil: talepten doğmuş Yİ silinir, altındaki nöbet kaydı (şoför) kalır */
+function ylIzinSil(key, t) {
+  const id = ecId(key, t),
+    g = S.ekG.get(id);
+  if (!g || g.tur !== "y" || !g.tl) return null;
+  const { id: _i, tur, tl, ...v } = g,
+    bos = !Object.keys(v).some(k => !["uye", "tarih"].includes(k));
+  bos ? S.ekG.delete(id) : S.ekG.set(id, { id, ...v });
+  return ["ekipGun/" + id, bos ? null : v];
+}
+/* u, t günü için yıllık izin istemiş ve reddedilmemiş mi */
+const ylIzinIster = (u, t) => {
+  const r = ntGet(t.slice(0, 7), u.key);
+  return !!r && (r.gunler || []).includes(t) && ntIzin(r, t) && !(r.sonuc && r.sonuc[t] && r.sonuc[t].k !== "kabul");
+};
+/* t'den k yönünde (±1) yalnız bakiyeden düşmeyen günler (pazar, tatil) geçilerek bir izin gününe varılıyor mu: aradaki günler, yoksa null */
+function ylAraYol(u, t, k, izinMi) {
+  const o = [];
+  for (let x = ndEk(t, k), i = 0; i < 9; x = ndEk(x, k), i++) {
+    if (izinMi(x)) return o;
+    if (izGun(x, (u.iz || {}).dus)) return null;
+    o.push(x);
+  }
+  return null;
+}
+/* Y izin günlerine bitişik ara günler (iki yanı da izin): izne katılır, o gün nöbet yazılmaz. Personel çoğu kez pazarı işaretlemez */
+function ylIzinAra(u, Y) {
+  const S2 = new Set(Y),
+    izinMi = t => S2.has(t) || loIzin(u, t) || ylIzinIster(u, t),
+    o = new Set();
+  for (const t of Y) for (const k of [-1, 1]) for (const x of ylAraYol(u, t, k, izinMi) || []) o.add(x);
+  return [...o].filter(t => t > gzToday()).sort();
+}
+/* karar geri alınınca iki yanı artık izin olmayan ara günlerin kaydı da silinir (r: kişinin talebi) */
+function ylAraSil(r) {
+  const u = btUye(r),
+    ara = t => !!(ecGun(r.uye, t) || {}).tl && !((ntGet(t.slice(0, 7), r.uye) || {}).gunler || []).includes(t),
+    /* öteki ayın bekleyen izin talebi de izni sürdürür */
+    izinMi = t => (loIzin(u, t) && !ara(t)) || (t.slice(0, 7) !== r.ay && ylIzinIster(u, t));
+  return u
+    ? [...S.ekG.values()]
+        .filter(g => g && g.uye === r.uye && g.tarih.slice(0, 7) === r.ay && ara(g.tarih) && [-1, 1].some(k => !ylAraYol(u, g.tarih, k, izinMi)))
+        .map(g => ylIzinSil(r.uye, g.tarih))
+        .filter(Boolean)
+    : [];
+}
+/* elle girilmiş izin, rapor ya da "gelmedi" kaydı: talep kararı onu değiştirmez */
+const ylElleYok = (key, t) => {
+  const g = ecGun(key, t);
+  return !!g && EC_YOK.includes(g.tur) && !g.tl;
+};
+/* M: yeni liste · F: NM.fark çıktısı · el: elle yerleştirilen hücreler · ek: aynı işlemde yazılacak diğer belgeler [[yol, veri, önce]] ·
+   izin: yıllık izni kabul edilen günler [[key, tarih]] */
+function ylYaz(M, F, el, ek, izin) {
   const E = new Set((el || []).map(x => x.join("|"))),
     hucre = new Map(F.filter(f => f.t <= M.V.son).map(f => [f.key + "|" + f.t, f])),
     W = [];
@@ -232,7 +367,7 @@ function ylYaz(M, F, el, ek) {
       nb = !!(D[t] && D[t].nb.includes(key)),
       yz = !nb && !!D[t] && D[t].yz === key,
       kal = {};
-    if (eski) for (const k of ["gb", "gt", "tur", "pyok"]) if (eski[k] !== undefined) kal[k] = eski[k];
+    if (eski) for (const k of ["gb", "gt", "tur", "tl", "pyok"]) if (eski[k] !== undefined) kal[k] = eski[k];
     /* kişinin o güne ait notu kalır; yalnız değişim işleminin kendi yazdığı not nöbetle birlikte düşer */
     const not = String((eski && eski.not) || "").split(" · ").filter((x, i, L) => !(x === "Değişim" || (L[i - 1] === "Değişim" && / yerine$/.test(x)))).join(" · ");
     if (not) kal.not = not;
@@ -243,8 +378,9 @@ function ylYaz(M, F, el, ek) {
     if (nb) {
       delete kal.pyok;
       delete kal.tur;
+      delete kal.tl;
       const [pb, pt] = (eski && eski.nb && eski.pb && eski.pt && [eski.pb, eski.pt]) || (saat[t] || []).shift() || ["08:00", "08:00"];
-      yeni = { uye: key, tarih: t, ...kal, nb: true, pb, pt, ...(E.has(key + "|" + t) || (eski && eski.el) ? { el: true } : {}) };
+      yeni = { uye: key, tarih: t, ...kal, nb: true, pb, pt, ...(E.has(key + "|" + t) || (eski && eski.el) ? { el: true } : {}), ...(eski && eski.nb && eski.acl ? { acl: true } : {}) };
     } else if (yz && !kal.tur && !kal.pb && !kal.pt) yeni = { uye: key, tarih: t, yz: true, ...kal };
     else if (Object.keys(kal).length) yeni = { uye: key, tarih: t, ...kal };
     if (!yeni && !eski) continue;
@@ -252,8 +388,10 @@ function ylYaz(M, F, el, ek) {
     if (yeni) S.ekG.set(id, { id, ...yeni });
     else S.ekG.delete(id);
   }
+  /* aynı belge pakette iki kez geçerse sonuncusu geçerlidir: izin kaydı nöbetin silinmesinden sonra gelir */
+  for (const [k, t] of izin || []) W.push(ylIzinKaydi(k, t));
   /* yayın sınırı ilk pakette, kayıtlardan önce gider: taslak bir an bile personele görünmesin */
-  (ek || []).forEach(x => (x[0] === "ekipAyar/yayin" ? W.unshift(x) : W.push(x)));
+  (ek || []).forEach(x => (x[0] === "ekipAyar/yayin" || x[2] ? W.unshift(x) : W.push(x)));
   S.ndVer = (S.ndVer || 0) + 1;
   const P = [];
   for (let i = 0; i < W.length; i += 400) {
@@ -371,39 +509,55 @@ function ylSonucHTML(r, ger) {
 }
 const ylGerOk = g => String(g || "").trim().length >= 5;
 
-/* ---------- boş gün talepleri: onay kuyruğu ---------- */
+/* ---------- talepler: onay kuyruğu ----------
+   Sağlık personelinin listesi kurulmamış aya ait talepleri toplanır, liste kurulurken birlikte karara bağlanır (sıra kuralı ancak öyle
+   işler). Tek tek karar: listesi kurulmuş aylar, otomatik planlanmayan gruplar ve şimdiden bilinmesi gereken yıllık izinler */
 const btBekGun = r => {
   const bug = gzToday();
   return (r.gunler || []).filter(t => t > bug && !(r.sonuc && r.sonuc[t])).sort();
 };
-function btKuyruk() {
+function btTumu() {
   if (!ecYazar()) return [];
   const K = new Set(ecUyeler().filter(u => !u.gizli).map(u => u.key));
-  return [...(S.ntL || new Map()).values()]
-    .filter(r => r && K.has(r.uye) && btBekGun(r).length)
-    .sort((a, b) => btBekGun(a)[0].localeCompare(btBekGun(b)[0]) || String(a.zaman || "").localeCompare(String(b.zaman || "")));
+  return [...(S.ntL || new Map()).values()].filter(r => r && K.has(r.uye) && btBekGun(r).length).sort((a, b) => btBekGun(a)[0].localeCompare(btBekGun(b)[0]) || String(a.zaman || "").localeCompare(String(b.zaman || "")));
 }
+const btUye = r => ecUyeler().find(u => u.key === r.uye),
+  btTek = r => !ylGrupMu(btUye(r)) || ylAyVar(r.ay),
+  btKuyruk = () => btTumu().filter(btTek),
+  btToplanan = () => btTumu().filter(r => !btTek(r));
+/* talepte şu anda karar verilebilecek günler */
+const btGunler = r => (btTek(r) ? btBekGun(r) : btBekGun(r).filter(t => ntIzin(r, t)));
 const btKendi = r => (ndBen() || {}).key === r.uye;
-/* Hazırla simgesindeki sayı: karar bekleyen talepler (kendi talebi hariç) + listedeki kural dışı durumlar */
+/* sıradaki ayın talep süresi doldu ama listesi kurulmadı */
+const ylSuresiDoldu = () => {
+  const a = ylSiradaki();
+  return a === gzToday().slice(0, 7) || (a === ntAyEk(gzToday().slice(0, 7), 1) && !ntAcik(a));
+};
+/* Hazırla simgesindeki sayı: karar bekleyen talepler (kendi talebi hariç) + listedeki kural dışı durumlar + kurulması gereken liste */
 const ylBekleyen = () => {
   try {
     if (!ecYazar()) return 0;
-    const dn = ylHazir() ? ylDenetim() : null;
-    return btKuyruk().filter(r => !btKendi(r)).length + (dn ? dn.I.length : 0) + ylAsili().length + (dn && ylYonetici() && yayinBilgi().acele ? 1 : 0);
+    const hz = ylHazir(),
+      dn = hz ? ylDenetim() : null;
+    return btKuyruk().filter(r => !btKendi(r)).length + (dn ? dn.I.length : 0) + ylAsili().length + (dn && ylYonetici() && yayinBilgi().acele ? 1 : 0) + (hz && ylSuresiDoldu() ? 1 : 0);
   } catch (_) {
     return 0;
   }
 };
 function btHesap(f, r) {
-  const G = btBekGun(r).filter(t => !f.cik.has(t));
+  const G = btGunler(r).filter(t => !f.cik.has(t));
   if (!G.length) return null;
-  const ad = "bt" + r.id + G.join();
-  return ylSakla(ad, () => {
+  const izin = G.filter(t => ntIzin(r, t));
+  return ylSakla("bt" + r.id + G.join() + "|" + izin.join(), () => {
+    const u = btUye(r),
+      /* yazilan: Yİ kaydı yazılacak günler (aradaki pazar ve tatillerle) */
+      ara = izin.length ? ylIzinAra(u, izin).filter(t => !G.includes(t)) : [],
+      yazilan = [...izin, ...ara].filter(t => !ylElleYok(r.uye, t));
     /* şoför vb.: liste otomatik düzenlenmez, onay yalnız talebi sonuçlandırır */
-    if (!ylGrupMu(ecUyeler().find(u => u.key === r.uye))) return { ok: true, bosListe: true, disi: true, G };
+    if (!ylGrupMu(u)) return { ok: true, bosListe: true, disi: true, G, izin, yazilan };
     const M = ylAyVar(r.ay) ? ylModel(G[0]) : null;
-    if (!M) return { ok: true, bosListe: true, G };
-    return { ...NM.talep(M, r.uye, G), G };
+    if (!M) return { ok: true, bosListe: true, G, izin, yazilan };
+    return { ...NM.talep(M, r.uye, [...G, ...ara], yazilan), G, izin, yazilan };
   });
 }
 /* istenen günlerin bir gün öncesinde nöbeti kalan günler */
@@ -411,17 +565,35 @@ const btArife = (x, key) => {
   const D = NM.duz(x.M);
   return x.G.map(t => ndEk(t, -1)).filter(t => !x.G.includes(t) && D[t] && D[t].nb.includes(key));
 };
+/* aynı gruptan o günlerde izinli, onaylı boş günlü ya da aynı günü isteyen kişiler */
+function btAyni(r, G) {
+  const u = btUye(r),
+    o = [];
+  for (const x of ecUyeler().filter(x => !x.gizli && x.key !== r.uye && ndAyniGrup(x, u))) {
+    const q = ntGet(r.ay, x.key),
+      L = G.filter(t => loIzin(x, t) || ntKabul(q).includes(t)),
+      B = G.filter(t => !L.includes(t) && ntBekleyen(q).includes(t)),
+      gun = L => L.map(t => +t.slice(8)).join(", ");
+    if (L.length) o.push(`${esc(x.ad)} ${gun(L)} (kapalı)`);
+    if (B.length) o.push(`${esc(x.ad)} ${gun(B)} (istiyor)`);
+  }
+  return o;
+}
 function btKartHTML(r) {
-  const u = ecUyeler().find(x => x.key === r.uye) || { key: r.uye, ad: r.ad },
+  const u = btUye(r) || { key: r.uye, ad: r.ad },
     G = btBekGun(r),
+    K = btGunler(r),
+    tek = btTek(r),
     f = S.btF && S.btF.id === r.id ? S.btF : null,
     kendi = btKendi(r),
     cip = t => {
       const nb = loNbVar(u, t),
-        sec = !f || !f.cik.has(t);
-      return `<button type="button" class="bt-g${sec ? " on" : ""}${nb ? " nb" : ""}" data-act="btGun" data-id="${esc(r.id)}" data-t="${esc(t)}" aria-pressed="${sec}" title="${nb ? "O gün nöbetli" : "O gün nöbeti yok"}"${f ? "" : " disabled"}><b>${+t.slice(8)} ${AYLAR[+t.slice(5, 7) - 1].slice(0, 3)}</b><small>${EC_GUN[ecWd(t)]} · ${nb ? "nöbetli" : "boş"}</small></button>`;
+        ac = K.includes(t),
+        sec = ac && (!f || !f.cik.has(t)),
+        tur = ntTur(r, t);
+      return `<button type="button" class="bt-g${sec ? " on" : ""}${nb ? " nb" : ""} t-${tur || "yok"}" data-act="btGun" data-id="${esc(r.id)}" data-t="${esc(t)}" aria-pressed="${sec}" title="${nb ? "O gün nöbetli" : "O gün nöbeti yok"}"${f && ac ? "" : " disabled"}><b>${+t.slice(8)} ${AYLAR[+t.slice(5, 7) - 1].slice(0, 3)}</b><small>${EC_GUN[ecWd(t)]} · ${esc(NT_TUR[tur].ad)}${tek ? ` · ${nb ? "nöbetli" : "boş"}` : ""}</small></button>`;
     };
-  let h = `<div class="bt-k${f ? " ac" : ""}"><div class="bt-ust">${uAv(u)}<span class="u-li-m"><strong>${esc(u.ad)}</strong><small>${r.not ? "“" + esc(r.not) + "”" : "gerekçe yok"} · ${ndSaat(r.zaman)}</small></span>${f ? "" : `<button type="button" class="btn sm pri" data-act="btAc" data-id="${esc(r.id)}">İncele</button>`}</div><div class="bt-gl">${G.map(cip).join("")}</div>`;
+  let h = `<div class="bt-k${f ? " ac" : ""}"><div class="bt-ust">${uAv(u)}<span class="u-li-m"><strong>${esc(u.ad)}</strong><small>${r.not ? "“" + esc(r.not) + "” · " : ""}${ndSaat(r.zaman)}</small></span>${f || !K.length ? "" : `<button type="button" class="btn sm${tek ? " pri" : ""}" data-act="btAc" data-id="${esc(r.id)}">${tek ? "İncele" : "İzni şimdiden karara bağla"}</button>`}</div><div class="bt-gl">${G.map(cip).join("")}</div>`;
   if (f) {
     const x = btHesap(f, r),
       kapat = `<button type="button" class="btn" data-act="btKapat">Kapat</button>`;
@@ -430,7 +602,19 @@ function btKartHTML(r) {
     if (kendi) h += `<p class="u-not">Kendi talebinizi onaylayamazsınız; başka bir yetkili onaylamalı.</p><div class="adder bt-ey">${kapat}</div>`;
     else if (!x) h += `<p class="u-not">Karar vermek için en az bir gün seçin.</p><div class="adder bt-ey">${kapat}</div>`;
     else {
-      h += x.disi ? `<p class="u-not">Bu grubun listesi şimdilik otomatik düzenlenmiyor. Onay talebi sonuçlandırır; nöbeti varsa günü Çizelge'den elle düzenleyin.</p>` : x.bosListe ? `<p class="nd-uy">✓ Bu ayın listesi henüz yok. Onaylanan günlere liste oluşturulurken nöbet yazılmaz.</p>` : ylSonucHTML(x, f.ger);
+      const nbL = x.disi ? x.G.filter(t => loNbVar(u, t)) : [];
+      h += x.disi
+        ? `<p class="u-not">Bu grubun listesi otomatik düzenlenmiyor.${x.izin.length ? " Onaylanan yıllık izin çizelgeye Yİ olarak işlenir." : ""}</p>${nbL.length ? `<p class="yl-uy">${nbL.map(ylGn).join(", ")} günü nöbeti var. Onayladıktan sonra bu günlere başka kişi yazın.</p>` : ""}`
+        : x.bosListe
+          ? `<p class="nd-uy">✓ Bu ayın listesi henüz kurulmadı. Onaylanan izin çizelgeye işlenir, liste bu günlere nöbet yazmadan kurulur.</p>`
+          : ylSonucHTML(x, f.ger);
+      const ayni = x.disi || x.bosListe ? btAyni(r, x.G) : [];
+      if (ayni.length) h += `<p class="u-not">Aynı günlerde: ${ayni.join(" · ")}</p>`;
+      if (x.izin.length) {
+        const z = izHesap(u, gzToday()),
+          n = x.izin.reduce((a, t) => a + izGun(t, (u.iz || {}).dus), 0);
+        h += `<p class="${z.var && n > z.kalan - z.plan ? "yl-uy" : "u-not"}">Yıllık izin: ${izG(n)} gün düşer${z.var ? `, kalan ${izG(z.kalan - z.plan)} gün` : "; izin bakiyesi girilmemiş"}.</p>`;
+      }
       const arife = x.ok && x.M ? btArife(x, r.uye) : [];
       if (arife.length) h += `<p class="u-not">Bilgi: ${esc(ylIlk(r.uye))} ${arife.map(ylGn).join(", ")} nöbetinde; bu nöbet istenen günün sabahı 08:00'de biter.</p>`;
       const ist = x.ok && !x.bosListe && x.istisna.length,
@@ -441,8 +625,14 @@ function btKartHTML(r) {
   return h + `</div>`;
 }
 function btKuyrukHTML() {
-  const L = btKuyruk();
-  return (L.length ? `<div class="bt-l">${L.map(btKartHTML).join("")}</div>` : `<p class="u-not">Karar bekleyen boş gün talebi yok.</p>`) + btKararHTML();
+  const L = btKuyruk(),
+    T = btToplanan(),
+    gun = T.reduce((a, r) => a + btBekGun(r).length, 0);
+  return (
+    (L.length ? `<div class="bt-l">${L.map(btKartHTML).join("")}</div>` : `<p class="u-not">Tek başına karar bekleyen talep yok.</p>`) +
+    (T.length ? `<details class="u-bosk"${S.btF && T.some(r => r.id === S.btF.id) ? " open" : ""}><summary>Toplanan talepler (${new Set(T.map(r => r.uye)).size} kişi, ${gun} gün)</summary><p class="u-not">Ayın listesi kurulurken hepsi birlikte değerlendirilir. Yalnız yıllık izin şimdiden karara bağlanabilir.</p><div class="bt-l">${T.map(btKartHTML).join("")}</div></details>` : "") +
+    btKararHTML()
+  );
 }
 /* karar verilmiş gelecek günler: yanlış karar geri alınabilir (gün yeniden bekleyen olur; liste kendiliğinden değişmez) */
 function btKararHTML() {
@@ -454,11 +644,13 @@ function btKararHTML() {
   if (!L.length) return "";
   return `<details class="u-bosk"${S.arm && S.arm.startsWith("btg:") ? " open" : ""}><summary>Karar verilenler (${L.reduce((a, x) => a + x.G.length, 0)} gün)</summary><ul class="yl-il">${L.map(
     ({ r, G }) =>
-      `<li><b>${esc(ylAd(r.uye) === r.uye ? r.ad || "" : ylAd(r.uye))}</b>${G.map(t => {
-        const s = r.sonuc[t],
-          arm = S.arm === `btg:${r.id}|${t}`;
-        return `<div class="bt-kr"><span class="st st-${s.k === "kabul" ? "ok" : "crit"}">${ylGn(t)} · ${s.k === "kabul" ? "onaylandı" : "reddedildi"}</span><small>${esc(s.n || "")}</small><button type="button" class="btn sm${arm ? " arm" : ""}" data-act="btGeri" data-id="${esc(r.id)}" data-t="${esc(t)}">${arm ? "Karar geri alınsın mı?" : "Kararı geri al"}</button></div>`;
-      }).join("")}</li>`
+      `<li><b>${esc(ylAd(r.uye) === r.uye ? r.ad || "" : ylAd(r.uye))}</b>${ntSatirlar(r, G)
+        .map(({ k: s, tur, L }) => {
+          const t = L.join(),
+            arm = S.arm === `btg:${r.id}|${t}`;
+          return `<div class="bt-kr"><span class="st st-${s.k === "kabul" ? "ok" : "crit"}">${L.length > 1 ? `${ylGn(L[0])} – ${ylGn(L[L.length - 1])}` : ylGn(L[0])} · ${esc(NT_TUR[tur].ad)} · ${s.k === "kabul" ? "onaylandı" : "reddedildi"}</span><small>${esc(s.n || "")}</small><button type="button" class="btn sm${arm ? " arm" : ""}" data-act="btGeri" data-id="${esc(r.id)}" data-t="${esc(t)}">${arm ? "Karar geri alınsın mı?" : "Kararı geri al"}</button></div>`;
+        })
+        .join("")}</li>`
   ).join("")}</ul></details>`;
 }
 /* talebin kaydına gün gün karar yazar */
@@ -631,18 +823,18 @@ function ylYil() {
 }
 function ylOzetTablo(O, aylar) {
   const ay = aylar ? Array.from({ length: 12 }, (_, i) => i) : [];
-  return `<div class="av-tw"><table class="av-t"><thead><tr><th>Kişi</th><th>Nöbet</th><th>Cmt</th><th>Pazar</th><th>Tatil</th><th title="Yazılı, gelmez (en az 6 gün izin)">Y. gelmez</th><th>Gün aşırı</th><th>Ort. ara</th>${ay.map(i => `<th class="av-ay">${AYLAR[i].slice(0, 3)}</th>`).join("")}</tr></thead><tbody>${O.map(
+  return `<div class="av-tw"><table class="av-t"><thead><tr><th>Kişi</th><th>Nöbet</th><th title="Yazılı, gelmez: pazar çalışanın ertesi pazarı da nöbet sayılır">Y. gelmez</th><th title="Nöbet + yazılı-gelmez pazar">Sayılan</th><th>Cmt</th><th>Pazar</th><th>Tatil</th><th>Gün aşırı</th><th>Ort. ara</th>${ay.map(i => `<th class="av-ay">${AYLAR[i].slice(0, 3)}</th>`).join("")}</tr></thead><tbody>${O.map(
     o =>
-      `<tr><td><span class="yl-kn" style="${kisiStil(o.key)}"></span><b>${esc(o.ad)}</b></td><td><b>${o.n}</b></td><td>${o.cmt}</td><td>${o.paz}</td><td>${o.tat}</td><td>${o.yz}</td><td>${o.ga}</td><td>${o.ara.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} gün</td>${ay
+      `<tr><td><span class="yl-kn" style="${kisiStil(o.key)}"></span><b>${esc(o.ad)}</b></td><td><b>${o.n}</b></td><td>${o.yz}</td><td><b>${o.say}</b></td><td>${o.cmt}</td><td>${o.paz}</td><td>${o.tat}</td><td>${o.ga}</td><td>${o.ara.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} gün</td>${ay
         .map(i => `<td class="av-ay">${Object.entries(o.aylar).reduce((a, [k, n]) => a + (+k.slice(5) === i + 1 ? n : 0), 0) || "—"}</td>`)
         .join("")}</tr>`
   ).join("")}</tbody></table></div>`;
 }
-/* 12 ay takvimi: D = {t:{nb,yz}} */
-function ylTakvimHTML(Y, D, kisi, tikla) {
+/* 12 ay (ya da yalnız tekAy) takvimi: D = {t:{nb,yz}} */
+function ylTakvimHTML(Y, D, kisi, tikla, tekAy) {
   const bug = gzToday();
   let h = `<div class="yl-aylar">`;
-  for (let m = 1; m <= 12; m++) {
+  for (let m = tekAy || 1; m <= (tekAy || 12); m++) {
     const ay = `${Y}-${String(m).padStart(2, "0")}`,
       n = new Date(Y, m, 0).getDate(),
       dolu = Array.from({ length: n }, (_, i) => ecT(ay, i + 1)).some(t => D[t] && D[t].nb.length);
@@ -690,6 +882,41 @@ function ylPazarHTML(D, Y, kisi) {
     return `<li class="${t < bug ? "ge" : ""}${b ? " sn" : ""}"><time>${+t.slice(8)} ${AYLAR[+t.slice(5, 7) - 1].slice(0, 3)}</time><span>${D[t].nb.map(k => `<b style="${kisiStil(k)}">${ylIlk(k)}</b>`).join(", ")}</span><small>${D[t].yz ? ylIlk(D[t].yz) + " yazılı, gelmez" : ""}</small></li>`;
   }).join("")}</ol>`;
 }
+/* ---------- yıllık nöbet sayıları ----------
+   Her kişinin ay ay yazılacağı sayı baştan bellidir (NM.hedef): kurulmuş aylarda gerçekleşen, ilerideki aylarda plan. Plandan fazla yazılan
+   ertesi ay o kadar eksik yazılır. Personel, yayınlanmamış ayı plan olarak görür */
+function ylDagilim(Y) {
+  const bu = gzToday().slice(0, 7),
+    duzen = ylIlkAy(Y + "-12"),
+    /* bu yıl henüz ay kurulmadıysa plan, sıradaki aydan başlar */
+    ilk = ylTabanAy(duzen) || (String(Y) > bu.slice(0, 4) ? Y + "-01" : ylSiradaki().slice(0, 4) === String(Y) ? ylSiradaki() : null);
+  if (!ilk) return null;
+  return ylSakla("dagilim" + Y, () => {
+    let acik = ilk;
+    while (acik.slice(0, 4) === String(Y) && ylAyVar(acik) && !yayinGizli(acik + "-01")) acik = ntAyEk(acik, 1);
+    const V = ylVeri(ilk + "-01", Y + "-12-31", ndEk(acik + "-01", -1));
+    if (!V.kisiler.length) return null;
+    V.tahmin = true;
+    if (ecYazar() && !ylAyBelge(ilk) && ylKapanisVar(ilk + "-01") && ylYuklu(ylTaban(ylOnceki(ilk + "-01") + "-01"), aySonu(ylOnceki(ilk + "-01")), true)) V.devir0 = ylKapanis(ilk + "-01");
+    return { ilk, acik, L: NM.dagilim(NM.kur(V)), pz: new Set(V.pazarYok.filter(x => x[1] === (acik.slice(0, 4) === String(Y) ? acik : Y + "-12")).map(x => x[0])) };
+  });
+}
+const ylArti = n => (n > 0 ? "+" + n : n < 0 ? "−" + -n : "0");
+function ylDagilimHTML(Y) {
+  const G = ylDagilim(Y);
+  if (!G) return "";
+  const A = Object.keys(G.L[0].aylar).filter(a => a >= G.ilk),
+    ben = (uBen() || {}).key,
+    topla = (o, f) => A.reduce((t, a) => t + f(o.aylar[a]), 0);
+  return `<section class="u-kart"><div class="u-kart-b"><h3>Yıllık nöbet sayıları</h3></div><p class="u-not">Koyu sayılar kurulmuş ayların, açık renkliler ilerideki ayların planı. Pazar tek çalışanın yazılıp gelmediği ertesi pazar da sayılır: <b>8+1</b>, 8 nöbet tuttu, 1 pazar yazıldı demektir. Plandan fazla yazılan ertesi ay o kadar eksik yazılır.</p>
+    <div class="av-tw"><table class="av-t yd-t"><thead><tr><th>Kişi</th>${A.map(a => `<th class="av-ay">${AYLAR[+a.slice(5) - 1].slice(0, 3)}</th>`).join("")}<th title="Kurulmuş aylarda sayılan + ilerideki ayların planı">Toplam</th><th title="Kurulmuş aylarda gerçekten tutulan">Tutulan</th><th title="Plana göre fazla (+) ya da eksik (−); sonraki aya aktarılır">Artı/eksi</th></tr></thead><tbody>${G.L.map(
+      o =>
+        `<tr class="${o.key === ben ? "ben" : ""}"><td><span class="yl-kn" style="${kisiStil(o.key)}"></span><b>${esc(o.ad)}</b>${G.pz.has(o.key) ? ' <small class="muted">pazarsız</small>' : ""}</td>${A.map(a => {
+          const x = o.aylar[a];
+          return `<td class="av-ay${x.acik ? " pl" : ""}">${x.acik ? x.hedef : x.yz ? `${x.nb}<small>+${x.yz}</small>` : x.nb}</td>`;
+        }).join("")}<td><b>${topla(o, x => (x.acik ? x.hedef : x.say))}</b></td><td>${topla(o, x => (x.acik ? 0 : x.nb))}</td><td class="${o.devir ? "dv" : ""}">${ylArti(o.devir)}</td></tr>`
+    ).join("")}</tbody></table></div></section>`;
+}
 function ylGorunumHTML() {
   const Y = ylYil(),
     bug = gzToday();
@@ -701,9 +928,9 @@ function ylGorunumHTML() {
   if (!yuklu) return h + YL_YUK;
   h += ylEksikHTML(`${Y}-01-01`, `${Y}-12-31`);
   if (!T.length && !ylYuklu(`${Y}-01-01`, `${Y}-12-31`, true)) return h;
-  if (!T.length && yayinGizli(`${Y}-12-31`)) return h + yayinYokHTML(String(Y));
+  if (!T.length && yayinGizli(`${Y}-12-31`)) return h + yayinYokHTML(String(Y)) + ylDagilimHTML(Y);
   if (!T.length)
-    return h + `<section class="u-kart u-bos">${uSvg(U_IC.cizelge)}<p>${Y} için sağlık personeli listesi henüz oluşturulmadı.</p>${ecYazar() ? `<button type="button" class="btn pri" data-act="uSekme" data-s="hazirla">Listeyi oluştur</button>` : ""}</section>`;
+    return h + `<section class="u-kart u-bos">${uSvg(U_IC.cizelge)}<p>${Y} için kurulmuş liste yok. Liste, talepler toplandıktan sonra ay ay kurulur.</p>${ecYazar() ? `<button type="button" class="btn pri" data-act="uSekme" data-s="hazirla">Liste hazırlamaya git</button>` : ""}</section>` + ylDagilimHTML(Y);
   const M = ylSakla("ozet" + Y, () => NM.kur(ylVeri(T[0].slice(0, 7) + "-01", T[T.length - 1], bug < T[0] ? ndEk(T[0], -1) : bug))),
     O = NM.ozet(M).filter(o => o.n),
     n = O.map(o => o.n),
@@ -712,66 +939,250 @@ function ylGorunumHTML() {
     kisi = S.ylK === undefined ? null : S.ylK;
   if (yayinGizli(`${Y}-12-31`)) h += `<p class="u-not">${ntAyAd(yayinSon().slice(0, 7))} sonuna kadar yayınlanan bölüm gösteriliyor.</p>`;
   if (ecYazar() && T.some(yayinTaslak)) h += `<section class="u-kart yy-k"><div class="u-kart-b"><h3>Taslak liste</h3></div>${yayinHTML()}</section>`;
-  h += `<section class="av-hero"><p>${uSvg(U_IC.cizelge)} ${Y} nöbet listesi · sağlık personeli</p><strong>${T.reduce((a, t) => a + D[t].nb.length, 0).toLocaleString("tr-TR")} nöbet</strong><div class="av-form"><span>Kişi başı <b>${Math.min(...n) === Math.max(...n) ? n[0] : Math.min(...n) + "–" + Math.max(...n)}</b></span><span>Pazar <b>${T.filter(t => ecWd(t) === 6).length}</b></span>${sirada ? `<span>Sıradaki pazar <b>${ylGn(sirada)} · ${D[sirada].nb.map(ylIlk).join(", ")}</b></span>` : ""}</div></section>`;
+  h += `<section class="av-hero"><p>${uSvg(U_IC.cizelge)} ${Y} nöbet listesi · sağlık personeli</p><strong>${T.reduce((a, t) => a + D[t].nb.length, 0).toLocaleString("tr-TR")} nöbet</strong><div class="av-form"><span>Kişi başı tutulan <b>${Math.min(...n) === Math.max(...n) ? n[0] : Math.min(...n) + "–" + Math.max(...n)}</b></span><span>Pazar <b>${T.filter(t => ecWd(t) === 6).length}</b></span>${sirada ? `<span>Sıradaki pazar <b>${ylGn(sirada)} · ${D[sirada].nb.map(ylIlk).join(", ")}</b></span>` : ""}</div></section>`;
   h += `<div class="yl-suz" role="group" aria-label="Kişiye göre vurgula"><button type="button" class="chip${kisi ? "" : " on"}" data-act="ylKisi" data-k="">Herkes</button>${U.map(u => `<button type="button" class="chip${kisi === u.key ? " on" : ""}" data-act="ylKisi" data-k="${esc(u.key)}" aria-pressed="${kisi === u.key}"><span class="yl-kn" style="${kisiStil(u.key)}"></span>${ylIlk(u.key)}${u.key === ben ? " (siz)" : ""}</button>`).join("")}</div>`;
   h += ylTakvimHTML(Y, D, kisi, true);
+  h += ylDagilimHTML(Y);
   h += `<section class="u-kart"><div class="u-kart-b"><h3>Kişi başı dağılım</h3></div>${ylOzetTablo(O, true)}</section>`;
   h += `<section class="u-kart"><div class="u-kart-b"><h3>Pazar sırası</h3></div><p class="u-not">Pazar tek çalışan, ertesi pazar yazılır ama gelmez ve o pazarı içine alan kesintisiz en az 6 gün nöbet almaz.</p>${ylPazarHTML(D, Y, kisi)}</section>`;
   return h;
 }
 
-/* ---------- Hazırla ---------- */
+/* ---------- Hazırla: ayın listesi ---------- */
+/* kurulacak ayın talepleri motorun diliyle. Yeniden kurulumda önceden kabul edilenler kabul kalır (kuran değiştirebilir), reddedilenler
+   yeniden değerlendirilir. Yıllık izin günleri arasındaki pazar ve tatiller izne katılır (bakiyeden düşmez): izin bölünmesin */
+function ylIstekler(ay) {
+  const bug = gzToday(),
+    b1 = ay + "-01",
+    son = aySonu(ay),
+    kurulu = !!ylAyBelge(ay),
+    istek = [],
+    zorla = {},
+    haric = new Set(),
+    /* kararı baştan belli günler (o gün zaten izinli) */
+    hazir = [],
+    ben = (ndBen() || {}).key;
+  for (const u of ecUyeler().filter(u => !u.gizli && ylGrupMu(u) && ecAktif(u, ay))) {
+    const r = ntGet(ay, u.key),
+      ne = {};
+    if (kurulu) for (let t = b1; t <= son; t = ndEk(t, 1)) if ((ecGun(u.key, t) || {}).tl) haric.add(u.key + "|" + t);
+    for (const t of (r && r.gunler) || []) {
+      const k = r.sonuc && r.sonuc[t],
+        kabul = !!k && k.k === "kabul",
+        tur = ntTur(r, t);
+      if (t <= bug) continue;
+      /* elle girilmiş rapor ya da izin talepten önce gelir: gün zaten boştur, kayıt olduğu gibi kalır */
+      if (ylElleYok(u.key, t)) {
+        if (!k) hazir.push({ key: u.key, t, kod: tur, k: "kabul", neden: "izinli" });
+        continue;
+      }
+      /* ilk kurulumda karar verilmiş gün: kabul edilen izin zaten çizelgededir, reddedilen kapanmıştır. Açık kalmış eski sürümden (v13)
+         onaylanan izin çizelgeye yazılmamıştır, notundan tanınır ve şimdi yazılır (çizelgeden elle silinmiş izin geri gelmez) */
+      if (k && !kurulu && !(kabul && tur === "y" && k.n === "liste oluşturulurken dikkate alınacak" && !loIzin(u, t))) continue;
+      /* boş günü kabul edildikten sonra o günün nöbetini değişimle almış (ya da elle yazılmış): yeni karar nöbettir */
+      if (kabul && loNbVar(u, t) && ecGun(u.key, t).el) continue;
+      /* kuranın kendi talebine başkasının verdiği ret de kalır */
+      if (k && !kabul && u.key === ben) continue;
+      ne[t] = tur;
+      haric.add(u.key + "|" + t);
+      if (kabul) zorla[u.key + "|" + t] = "kabul";
+    }
+    const izinli = t => loIzin(u, t) && !haric.has(u.key + "|" + t),
+      izinMi = t => ne[t] === "y" || izinli(t) || (t.slice(0, 7) !== ay && ylIzinIster(u, t)),
+      Y = Object.keys(ne).filter(t => ne[t] === "y").sort(),
+      ara = new Map();
+    let devam = false;
+    for (const t of Y) {
+      const g = ylAraYol(u, t, -1, izinMi),
+        d = ylAraYol(u, t, 1, izinMi),
+        once = g && ndEk(t, -g.length - 1);
+      /* önceki ay başlamış izin en önce yerleştirilir; aynı kesintisiz izne ait sonraki günler de */
+      devam = !!once && (once < b1 ? izinli(once) : devam);
+      for (const x of [...(g || []), ...(d || [])]) if (x >= b1 && x <= son && x > bug && ne[x] === undefined && !izinli(x)) ara.set(x, { devam, zor: zorla[u.key + "|" + t] });
+      istek.push({ key: u.key, t, kod: "y", sinif: 3, devam });
+    }
+    for (const [x, o] of ara) {
+      istek.push({ key: u.key, t: x, kod: "y", sinif: 3, devam: o.devam, ara: true });
+      haric.add(u.key + "|" + x);
+      if (o.zor) zorla[u.key + "|" + x] = o.zor;
+    }
+    for (const t of Object.keys(ne)) if (ne[t] !== "y") istek.push({ key: u.key, t, kod: ne[t], sinif: NT_TUR[ne[t]].s });
+  }
+  return { istek: istek.sort((a, b) => (a.key + a.t < b.key + b.t ? -1 : 1)), zorla, haric, hazir };
+}
+/* sonuçlanmış bütün talepler: sıra bunlardan hesaplanır. c: o gün sırası başkasına gitti (gelecek çakışmada öne geçer) */
+const ylGecmisKarar = () =>
+  [...(S.ntL || new Map()).values()].flatMap(r => Object.entries((r && r.sonuc) || {}).filter(([t, k]) => (r.gunler || []).includes(t) && k).map(([t, k]) => ({ key: r.uye, t, k: k.k === "kabul" ? "kabul" : "red", c: !!k.c, izin: ntIzin(r, t), maz: NT_TUR[ntTur(r, t)].s > 0 })));
+function ylUretV(ay) {
+  const bas = ylUretBas(ay),
+    bug = gzToday(),
+    b1 = ay + "-01",
+    I = ylIstekler(ay),
+    V = ylVeri(bas, aySonu(ay), bug >= b1 ? bug : ndEk(b1, -1), I.haric);
+  /* kapanış kayıtları yüklüyse yeniden hesaplanır; değilse ilk ayın belgesindeki değer geçerlidir */
+  if (ylKapanisVar(bas) && ylYuklu(ylTaban(ylOnceki(bas) + "-01"), aySonu(ylOnceki(bas)), true)) V.devir0 = ylKapanis(bas);
+  else if (bas === b1 && !ylKapanisVar(bas)) {
+    /* bu düzenle kurulan ilk ay: önceki ayda karşılıksız (acil) devredilen nöbetler dengelenir */
+    V.devir0 = {};
+    for (const r of (S.ndL || new Map()).values())
+      if (r && r.durum === "onay" && !r.tb && r.ta.slice(0, 7) === ylOnceki(bas) && V.kisiler.some(k => k.key === r.a) && V.kisiler.some(k => k.key === r.b)) {
+        V.devir0[r.b] = (V.devir0[r.b] || 0) + 1;
+        V.devir0[r.a] = (V.devir0[r.a] || 0) - 1;
+      }
+  }
+  /* kurulan ayın pazar listesi: kişilerin şimdiki seçimi */
+  V.paysiz = V.paysiz.filter(x => x[1] !== ay);
+  V.pazarYok = V.pazarYok.filter(x => x[1] !== ay).concat(ecUyeler().filter(u => u.pazarYok && V.kisiler.some(k => k.key === u.key)).map(u => [u.key, ay]));
+  return { V, I, sira: NM.siraPuani(ylGecmisKarar(), ay) };
+}
+/* hesaplanan listenin dayandığı kayıtların özeti: araya başka değişiklik girerse eski liste yazılmaz */
+function ylImza() {
+  const F = S.ylF;
+  return ylSakla("imza" + F.ay, () => {
+    const { V, I, sira } = ylUretV(F.ay),
+      d = L => L.map(String).sort();
+    return JSON.stringify([V.bas, V.don, V.kisiler, Object.entries(V.nb).sort(), Object.entries(V.yz).sort(), d(V.izin), d(V.bos), d(V.kilit), d(V.acil), d(V.pazarYok), Object.entries(V.devir0).sort(), Object.entries(V.sinir).sort(), I.istek, I.zorla, I.hazir, sira, (ylAyBelge(F.ay) || {}).zaman || ""]);
+  });
+}
+/* kararın nedeni. ylNeden: listeyi kurana (ayrıntılı) · ylKararNotu: talebin kaydına; herkes okuyabildiği için yayınlanmamış listeyi ele vermez */
+const ylAdlar = L => (L || []).map(k => String(ylAd(k)).split(" ")[0]).join(", ");
+const ylNeden = k =>
+  ({
+    elle: () => (k.k === "kabul" ? "kabul kaldı" : "siz reddettiniz"),
+    kisi: () => `${ylGn(k.gun)} çalışabilecek yeterli kişi kalmıyor${k.kim.length ? `; kapalı: ${ylAdlar(k.kim)}` : ""}`,
+    sira: () => `yakın günlerde önceliği olan: ${ylAdlar(k.kim)}`,
+    pazar: () => `${ylGn(k.gun)} pazar sırası bu kişide`,
+    kilit: () => `${ylGn(k.gun)} nöbeti elle yerleştirilmiş`,
+    izinli: () => "o gün zaten izinli ya da raporlu",
+    kural: () => "nöbet aralıkları ve pazar izinleriyle bu gün boşaltılamıyor"
+  })[k.neden || (k.k === "kabul" ? "" : "kural")]?.() || "";
+const ylKararNotu = k => (k.k === "kabul" ? "" : { elle: "uygun bulunmadı", kisi: "o gün yeterli kişi kalmıyor", sira: "aynı günlerde önceliği olan talepler vardı" }[k.neden] || "nöbet kuralları bu günün boşaltılmasına izin vermedi");
+/* kararlar: kişi → aynı sonuçlu art arda günler */
+function ylKararSatir(F) {
+  const o = [];
+  for (const k of [...F.r.karar].sort((a, b) => ylAd(a.key).localeCompare(ylAd(b.key), "tr") || (a.t < b.t ? -1 : 1))) {
+    const s = o[o.length - 1],
+      im = [k.key, k.kod, k.k, k.neden || "", k.kim || "", k.sigan || ""].join("|");
+    if (s && s.im === im && s.G[s.G.length - 1] === ndEk(k.t, -1)) s.G.push(k.t);
+    else o.push({ im, k, G: [k.t] });
+  }
+  return o;
+}
+function ylKararHTML(F) {
+  const L = ylKararSatir(F),
+    ben = (ndBen() || {}).key;
+  const once = ecUyeler()
+      .filter(u => ylGrupMu(u) && !F.r.karar.some(k => k.key === u.key))
+      .map(u => ({ u, G: ntKabul(ntGet(F.ay, u.key)).sort() }))
+      .filter(x => x.G.length),
+    onc = once.length ? `<p class="u-not">Önceden onaylanan: ${once.map(x => `<b>${esc(x.u.ad)}</b> ${ntGunOzet(x.G, t => ntTur(ntGet(F.ay, x.u.key), t))}`).join(" · ")}</p>` : "";
+  if (!L.length) return onc || `<p class="u-not">Bu ay için talep girilmemiş.</p>`;
+  const istenen = F.r.karar.filter(k => !F.ara.has(k.key + "|" + k.t)),
+    kab = istenen.filter(k => k.k === "kabul").length;
+  return `<p class="u-not">İstenen ${istenen.length} günden <b>${kab}</b> gün karşılanıyor. Sıra: yıllık izin, önemli mazeret, diğer mazeret, mazeretsiz; aynı önemde, son çakışmada günü alamamış olan önce gelir.</p>${onc}<ul class="kr-l">${L.map(({ k, G }) => {
+    const gun = G.length > 1 ? `${ylGn(G[0])} – ${ylGn(G[G.length - 1])}` : ylGn(G[0]),
+      secili = F.zorla[k.key + "|" + G[0]] || "oto";
+    return `<li class="${k.k}"><span class="kr-k"><b style="${kisiStil(k.key)}">${esc(ylAd(k.key))}</b><small>${esc(gun)} · ${esc(NT_TUR[k.kod].ad)}</small>${k.k === "red" || k.neden === "izinli" ? `<small class="kr-n">${esc(ylNeden(k))}</small>` : ""}${k.sigan && k.key !== ben ? `<button type="button" class="lk-link" data-act="ylKararKirp" data-k="${esc(k.key)}" data-g="${G.join()}" data-a="${k.sigan[0]}" data-b="${k.sigan[1]}">${esc(ylGn(k.sigan[0]))} – ${esc(ylGn(k.sigan[1]))} sığıyor, bu kadarını kabul et</button>` : ""}${k.key === ben ? `<small class="kr-n">Kendi talebiniz: liste buna göre kurulur, kararı başka bir yetkili verir.</small>` : ""}</span><span class="st st-${k.k === "kabul" ? "ok" : "crit"}">${k.k === "kabul" ? "kabul" : "ret"}</span><select class="in" data-ylkarar="${esc(k.key)}" data-g="${G.join()}" aria-label="${esc(ylAd(k.key))} kararı"${F.busy || k.key === ben || k.neden === "izinli" ? " disabled" : ""}>${[
+      ["oto", "Sıraya göre"],
+      ["kabul", "Kabul et"],
+      ["red", "Reddet"]
+    ]
+      .map(([v, a]) => `<option value="${v}"${secili === v ? " selected" : ""}>${a}</option>`)
+      .join("")}</select></li>`;
+  }).join("")}</ul>`;
+}
+/* kişi başı: plan → önceki aydan artı/eksi → bu ay hedef → yazılan */
+function ylAyTablo(F) {
+  const M = F.r.M,
+    G = NM.dagilim(M),
+    D = F.duz,
+    T = Object.keys(D).filter(t => t.slice(0, 7) === F.ay);
+  return `<div class="av-tw"><table class="av-t"><thead><tr><th>Kişi</th><th title="Yılın planında bu aya düşen sayı">Plan</th><th title="Önceki aylardan fazla (+) ya da eksik (−)">Devir</th><th title="Bu ay tuttuğu nöbet">Nöbet</th><th title="Yazılı, gelmez">Y. gelmez</th><th title="Nöbet + yazılı-gelmez pazar">Sayılan</th><th title="Sonraki aya geçecek artı/eksi">Sonraki aya</th><th>Cmt</th><th>Pazar</th></tr></thead><tbody>${G.map(o => {
+    const x = o.aylar[F.ay],
+      n = f => T.filter(t => D[t].nb.includes(o.key) && f(ecWd(t))).length,
+      py = M.V.pazarYok.some(q => q[0] === o.key && q[1] === F.ay);
+    return `<tr><td><span class="yl-kn" style="${kisiStil(o.key)}"></span><b>${esc(o.ad)}</b>${py ? ' <small class="muted">pazarsız</small>' : ""}</td><td>${x.plan}</td><td>${ylArti(o.devir)}</td><td><b>${x.nb}</b></td><td>${x.yz || "—"}</td><td><b>${x.say}</b></td><td class="${o.devir + x.say - x.plan ? "dv" : ""}">${ylArti(o.devir + x.say - x.plan)}</td><td>${n(w => w === 5)}</td><td>${n(w => w === 6)}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+function ylPazarListe(F) {
+  const py = F.r.M.V.pazarYok.filter(x => x[1] === F.ay).map(x => x[0]),
+    zor = F.r.pazar.filter(x => x.gonulsuz),
+    kalan = F.r.M.V.kisiler.length - py.length;
+  return `<ol class="yl-pz">${Object.keys(F.duz)
+    .filter(t => t.slice(0, 7) === F.ay && ecWd(t) === 6)
+    .map(t => `<li><time>${ylGn(t).slice(0, -4)}</time><span>${F.duz[t].nb.map(k => `<b style="${kisiStil(k)}">${ylIlk(k)}</b>`).join(", ") || "boş"}</span><small>${F.duz[t].yz ? ylIlk(F.duz[t].yz) + " yazılı, gelmez" : ""}</small></li>`)
+    .join("")}</ol>${py.length ? `<p class="${kalan < 4 ? "yl-uy" : "u-not"}">Pazar listesinde olmayan: ${esc(ylAdlar(py))}.${kalan < 4 ? ` Listede yalnız ${kalan} kişi kaldı; pazarlar onlara sık gelir.` : ""}</p>` : ""}${zor.length ? `<p class="yl-uy">Pazar listesinde yeterli kişi yok: ${zor.map(x => `${ylGn(x.t)} ${x.key ? ylIlk(x.key) : "boş kaldı"}`).join(", ")} istemediği hâlde yazıldı.</p>` : ""}`;
+}
 function ylUretPanel() {
   const F = S.ylF;
   if (!F) return "";
-  let h = `<div class="yl-ur"><div class="u-ay"><button type="button" class="u-ib" data-act="ylFY" data-d="-1" aria-label="Önceki yıl">${uSvg(U_IC.sol, 2.2)}</button><b>${F.y}</b><button type="button" class="u-ib" data-act="ylFY" data-d="1" aria-label="Sonraki yıl">${uSvg(U_IC.sag, 2.2)}</button></div>`;
+  let h = `<div class="yl-ur"><div class="u-ay"><b>${ntAyAd(F.ay)}</b></div>`;
   if (F.hata) h += `<ul class="nd-e"><li>${esc(F.hata)}</li></ul>`;
-  if (!ylUretHazir(F.y)) return h + `<p class="u-not yl-bek">Kayıtlar yükleniyor…</p></div>`;
-  if (F.hesap) return h + `<p class="u-not yl-bek">${F.y} listesi hesaplanıyor…</p></div>`;
+  if (!ylUretHazir(F.ay)) return h + `<p class="u-not yl-bek">${navigator.onLine === false ? "İnternet bağlantısı yok; liste bağlantı gelince kurulabilir." : "Kayıtlar yükleniyor…"}</p><div class="adder" style="margin:0"><button type="button" class="btn" data-act="ylFKapat">Vazgeç</button></div></div>`;
+  if (F.hesap) return h + `<p class="u-not yl-bek">Talepler değerlendiriliyor, ${ntAyAd(F.ay)} listesi kuruluyor…</p></div>`;
   /* yazılırken kayıtlar zaten değişir: o sırada "yeniden hesaplayın" denmez */
-  const ayni = F.M && (F.busy || F.imza === ylImza());
-  if (!F.M || !ayni) {
-    const bug = gzToday(),
-      d0 = bug >= `${F.y}-01-01` ? ndEk(bug, 1) : `${F.y}-01-01`,
-      K = new Set(ecUyeler().filter(ylGrupMu).map(u => u.key)),
-      var_ = [...(S.ekG || new Map()).values()].filter(g => g && g.nb && K.has(g.uye) && g.tarih >= d0 && g.tarih.slice(0, 4) === String(F.y)),
-      kl = var_.filter(g => g.el).length,
-      kim = ylUretV(F.y).kisiler;
+  const ayni = F.r && (F.busy || F.imza === ylImza());
+  if (!ayni) {
+    const { V, I } = ylUretV(F.ay),
+      d0 = ndEk(V.don, 1),
+      kl = V.kilit.filter(x => x[1] >= d0 && x[1].slice(0, 7) === F.ay).length,
+      say = new Set(I.istek.map(x => x.key)).size;
     return (
       h +
-      `${F.M ? `<p class="u-not">Kayıtlar değişti; listeyi yeniden hesaplayın.</p>` : ""}<p class="u-not">${ylGn(d0)} – 31 Aralık ${F.y} arası, <b>${kim.length} sağlık personeli</b> için kurulur: ${kim.map(k => esc(k.ad) + (k.ilk && k.ilk > `${F.y}-01` ? ` (${AYLAR[+k.ilk.slice(5) - 1]} ayından)` : "") + (k.son && k.son < `${F.y}-12` ? ` (${AYLAR[+k.son.slice(5) - 1]} sonuna kadar)` : "")).join(", ")}. Eksik ya da fazla varsa önce <button type="button" class="lk-link" data-act="hzEkip">Ekip ve haftalık plan</button>'ı düzeltin.</p><p class="u-not">Girilmiş izinler, onaylı boş günler${kl ? ` ve elle yerleştirilen ${kl} nöbet` : ""} korunur. Önce önizleme gelir, çizelge değişmez.</p>${btKuyruk().some(r => btBekGun(r).some(t => t >= d0 && t.slice(0, 4) === String(F.y))) ? `<p class="u-not">Karar bekleyen boş gün talepleri var. Şimdi karar verirseniz liste onaylanan günlere göre kurulur; sonradan onaylarsanız liste kendiliğinden düzelir.</p>` : ""}${var_.length > kl ? `<p class="yl-uy">Bu aralıkta yazılı ${var_.length - kl} nöbet var; işlediğinizde yeni listeyle değişir.</p>` : ""}<div class="adder" style="margin:0"><button type="button" class="btn pri" data-act="ylHesapla">Listeyi hesapla</button><button type="button" class="btn" data-act="ylFKapat">Vazgeç</button></div></div>`
+      `${F.r ? `<p class="yl-uy">Talepler ya da kayıtlar bu arada değişti; listeyi yeniden hesaplayın.</p>` : ""}${ntAcik(F.ay) ? `<p class="yl-uy">Talepler ${ntSonGun(F.ay)} ${AYLAR[+ntAyEk(F.ay, -1).slice(5) - 1]} gününe kadar açık. Listeyi şimdi kurarsanız sonradan gelen talepler tek tek değerlendirilir.</p>` : ""}<p class="u-not">${ylGn(d0)} – ${ylGn(V.son)} arası, <b>${V.kisiler.length} sağlık personeli</b>: ${V.kisiler.map(k => esc(k.ad)).join(", ")}. Eksik ya da fazla varsa önce <button type="button" class="lk-link" data-act="hzEkip">Ekip ve haftalık plan</button>'ı düzeltin.</p><p class="u-not">${I.istek.length ? `<b>${say} kişinin ${I.istek.filter(x => !x.ara).length} günlük talebi</b> birlikte değerlendirilecek.` : "Bu ay için bekleyen talep yok."} Önce pazar sırası ve 6 günlük boşluklar, sonra yıllık izin ve mazeretler yerleştirilir.${kl ? ` Elle yerleştirilen ${kl} nöbet korunur.` : ""} Önce önizleme gelir, çizelge değişmez.</p><div class="adder" style="margin:0"><button type="button" class="btn pri" data-act="ylHesapla">Talepleri değerlendir, listeyi hesapla</button><button type="button" class="btn" data-act="ylFKapat">Vazgeç</button></div></div>`
     );
   }
-  const O = F.ozet,
-    I = ylDiger(F.ihlal),
-    ist = ylIst(F.ihlal),
+  const I = ylDiger(F.r.ihlal),
+    ist = ylIst(F.r.ihlal),
     engel = ist.length && !ylYonetici(),
-    arm = S.arm === "yl:yaz";
+    arm = S.arm === "yl:yaz",
+    bol = (ad, ic) => `<section class="kr-b"><h4>${ad}</h4>${ic}</section>`;
   h += I.length ? `<ul class="nd-e">${I.slice(0, 12).map(x => `<li>${esc(ylIhlalMetin(x))}</li>`).join("")}${I.length > 12 ? `<li>… ve ${I.length - 12} uyarı daha</li>` : ""}</ul>` : ist.length ? "" : `<p class="nd-uy">✓ Kuralların tamamına uygun: art arda nöbet yok, ayda en fazla 2 gün aşırı, yazılı-gelmez izinleri en az 6 gün.</p>`;
   if (ist.length) h += ylIstHTML(ist, F.ger);
-  h += ylOzetTablo(O, false);
-  h += `<details class="u-bosk"><summary>Takvim önizlemesi</summary>${ylTakvimHTML(F.y, F.duz, null, false)}</details>`;
+  h += bol("Talepler", ylKararHTML(F)) + bol("Pazar sırası", ylPazarListe(F)) + bol("Kişi başı nöbet", ylAyTablo(F)) + bol("Takvim", ylTakvimHTML(+F.ay.slice(0, 4), F.duz, null, false, +F.ay.slice(5)));
   {
     const s = yayinKur(),
       /* bugün görünen ama sınır konunca gizlenecek öteki grup kayıtları */
       G = new Set([...(S.ekG || new Map()).values()].filter(g => g && (g.nb || g.pb) && !EC_YOK.includes(g.tur) && g.tarih > s && !yayinTaslak(g.tarih)).map(g => (ecUyeler().find(u => u.key === g.uye) || {}).unvan || "").filter(x => x && norm(x) !== norm(LO_GRUP[0].unvan)));
     if (G.size) h += `<p class="yl-uy">${ntAyAd(s.slice(0, 7))} sonrasına girilmiş ${[...G].map(esc).join(", ")} kayıtları da liste yayınlanana kadar personelden gizlenecek.</p>`;
-    h += s > F.M.V.don ? `<p class="yl-uy">${ntAyAd(s.slice(0, 7))} sonuna kadarki bölüm yayında: işlediğinizde personel değişikliği hemen görür.${s < F.M.V.son ? " Sonrası taslak kalır." : ""}</p>` : `<p class="u-not">Liste taslak olarak kaydedilir. Personel, yönetici yayınlayana kadar görmez.</p>`;
+    h += s > F.r.M.V.don ? `<p class="yl-uy">Bu ay yayında: işlediğinizde personel değişikliği hemen görür.</p>` : `<p class="u-not">Liste taslak olarak kaydedilir; personel, yönetici yayınlayınca görür. Talep kararlarını kişiler hemen görür.</p>`;
   }
-  h += `<div class="adder" style="margin:0"><button type="button" class="btn pri${arm ? " arm" : ""}" data-act="ylIsle"${F.busy || engel || (ist.length && !ylGerOk(F.ger)) ? " disabled" : ""}${ist.length && !engel && !F.busy ? " data-ylbekle" : ""}>${F.busy ? "Yazılıyor…" : arm ? `${F.fark.length} kayıt değişecek, işlensin mi?` : ist.length ? "İstisnayı onayla, çizelgeye işle" : "Çizelgeye işle"}</button><button type="button" class="btn" data-act="ylFKapat"${F.busy ? " disabled" : ""}>Vazgeç</button></div>`;
+  h += `<div class="adder" style="margin:0"><button type="button" class="btn pri${arm ? " arm" : ""}" data-act="ylIsle"${F.busy || engel || (ist.length && !ylGerOk(F.ger)) ? " disabled" : ""}${ist.length && !engel && !F.busy ? " data-ylbekle" : ""}>${F.busy ? "Yazılıyor…" : arm ? `${F.r.karar.length ? "Kararlar ve liste" : "Liste"} kaydedilsin mi?` : ist.length ? "İstisnayı onayla, çizelgeye işle" : "Çizelgeye işle"}</button><button type="button" class="btn" data-act="ylFKapat"${F.busy ? " disabled" : ""}>Vazgeç</button></div>`;
   return h + `</div>`;
 }
-/* hesaplanan listenin dayandığı kayıtların özeti: araya başka değişiklik girerse eski liste yazılmaz */
-function ylImza() {
-  return ylSakla("imza" + S.ylF.y, () => {
-    const V = ylUretV(S.ylF.y);
-    return JSON.stringify([V.don, V.kisiler, Object.entries(V.nb).sort(), Object.entries(V.yz).sort(), V.izin.map(String).sort(), V.bos.map(String).sort(), V.kilit.map(String).sort(), Object.entries(V.sinir).sort()]);
-  });
+/* bu düzenden önce (yıllık olarak) kurulmuş ileri aylar: kaldırılmadan o aylar taleplerle kurulamaz */
+const ylEskiAylar = () => Object.keys(ylGunSay()).filter(a => a > gzToday().slice(0, 7) && ylGunSay()[a] >= AY_DOLU && !ylAyBelge(a)).sort();
+function ylEskiKayit() {
+  const A = new Set(ylEskiAylar()),
+    K = new Set(ecUyeler().filter(ylGrupMu).map(u => u.key));
+  return [...(S.ekG || new Map()).values()].filter(g => g && (g.nb || g.yz) && !g.el && K.has(g.uye) && A.has(g.tarih.slice(0, 7)));
 }
-function ylUretV(y) {
-  const bas = `${y}-01-01`,
-    bug = gzToday();
-  return ylVeri(bas, `${y}-12-31`, bug >= bas ? bug : ndEk(bas, -1));
+/* ayın kartı: talepler toplanıyor → liste kurulabilir → kuruldu */
+function ylAyKart() {
+  const ay = ylSiradaki(),
+    bu = gzToday().slice(0, 7),
+    acik = ntAcik(ay),
+    onceki = ntAyEk(ay, -1),
+    T = btToplanan().filter(r => r.ay === ay),
+    gun = T.reduce((a, r) => a + btBekGun(r).length, 0),
+    yari = !!ylAyBelge(ay), // yazımı yarıda kalmış
+    eski = ylEskiAylar(),
+    ilk = acik ? "toplaniyor" : "kurulur";
+  let h = "";
+  if (S.ylF) return ["aktif", `${ntAyAd(S.ylF.ay)} nöbet listesi`, ylUretPanel()];
+  if (yari) h += `<p class="yl-uy">${ntAyAd(ay)} listesinin yazımı tamamlanmadı. Yeniden kurup işleyin.</p>`;
+  if (eski.length && onceki >= eski[0]) {
+    const L = ylEskiKayit(),
+      yayinda = eski.some(a => !yayinTaslak(a + "-01")),
+      arm = S.arm === "yl:eski";
+    h += `<p class="yl-uy"><b>${ntAyAd(eski[0])}${eski.length > 1 ? ` – ${ntAyAd(eski[eski.length - 1])}` : ""}</b> listesi eski yöntemle, taleplerden önce kurulmuş. Yeni düzende her ay, talepler toplandıktan sonra kurulur. Bunun için önce eski listeyi kaldırın.</p>${yayinda ? `<p class="u-not">Bu ayların bir bölümü yayında. Önce aşağıdaki Yayın bölümünden taslağa çekilmeli${ylYonetici() ? "" : " (yönetici)"}.</p>` : `<div class="adder" style="margin:0"><button type="button" class="btn dng${arm ? " arm" : ""}" data-act="ylEskiSil">${arm ? `${L.length} kayıt silinsin mi? Geri alınamaz` : "Eski listeyi kaldır"}</button></div><p class="u-not">İzinler ve elle yerleştirilmiş nöbetler kalır.</p>`}`;
+  }
+  /* yılın tamamı eski yöntemle kuruluysa sıradaki ay yanıltıcı olur: önce o kaldırılır */
+  if (eski.length > 1 && onceki >= eski[0]) return ["aktif", "Nöbet listesi", h];
+  h += `<p class="u-not">${ay === bu ? `${ntAyAd(ay)} listesi henüz kurulmadı.` : acik ? `Talepler <b>${ntSonGun(ay)} ${AYLAR[+onceki.slice(5) - 1]}</b> gününe kadar toplanıyor.` : `<b>Talep süresi doldu.</b> Liste kurulabilir.`} ${T.length ? `Şu ana kadar <b>${T.length} kişi ${gun} gün</b> istedi.` : "Karar bekleyen talep yok."}</p>`;
+  const yeniden = ylKurulur(onceki) && !ylAyVar(ay);
+  h += `<div class="adder" style="margin:0"><button type="button" class="btn${ilk === "kurulur" || ay === bu ? " pri" : ""}" data-act="ylFAc" data-ay="${ay}">${ntAyAd(ay)} listesini ${acik ? "şimdiden kur" : "kur"}</button>${yeniden ? `<button type="button" class="btn" data-act="ylFAc" data-ay="${onceki}">${ntAyAd(onceki)} listesini yeniden kur</button>` : ""}<button type="button" class="btn" data-act="ylGoster" data-y="${ay.slice(0, 4)}">Yıllık nöbet sayıları</button></div>`;
+  return [ilk === "kurulur" || ay === bu || yari ? "aktif" : "tamam", `${ntAyAd(ay)} nöbet listesi`, h];
 }
 function ylDenetim() {
   return ylSakla("denetim", () => {
@@ -780,14 +1191,23 @@ function ylDenetim() {
     return M ? { M, I: NM.denetle(M, M.don + 1) } : null;
   });
 }
-/* otomatik planlanmayan gruplarda (şoför) onaylanan boş güne rağmen duran nöbetler: elle düzenlenmeyi bekler */
+/* otomatik planlanmayan gruplarda (şoför) onaylanan boş güne rağmen duran ya da izinlinin üstünde kalıp yerine kimse yazılmamış nöbetler:
+   elle düzenlenmeyi bekler */
 function ylAsili() {
   return ylSakla("asili", () => {
     const bug = gzToday(),
       O = [];
     for (const r of (S.ntL || new Map()).values()) {
       const u = r && ecUyeler().find(x => x.key === r.uye);
-      if (u && !ylGrupMu(u)) for (const t of ntKabul(r)) if (t > bug && loNbVar(u, t)) O.push({ u, t });
+      if (u && !ylGrupMu(u)) for (const t of ntKabul(r)) if (t > bug && loNbVar(u, t) && !ecGun(u.key, t).acl) O.push({ u, t });
+    }
+    for (const g of (S.ekG || new Map()).values()) {
+      if (!g || !(g.nb || g.tl) || !EC_YOK.includes(g.tur) || g.tarih <= bug) continue;
+      const u = ecUyeler().find(x => x.key === g.uye),
+        lo = u && !u.gizli && !ylGrupMu(u) && LO_GRUP.find(x => norm(x.unvan) === norm(u.unvan)),
+        /* taslak günde izinlinin nöbet bilgisi saklanmaz (personel okuyabilirdi): o ayın grup listesi girilmişse boş gün yine bildirilir */
+        listeli = () => g.nb || [...S.ekG.values()].some(x => x && x.nb && x.tarih.slice(0, 7) === g.tarih.slice(0, 7) && ndGrupU(u).some(y => y.key === x.uye));
+      if (lo && listeli() && ndGrupU(u).filter(x => ecAktif(x, g.tarih.slice(0, 7)) && loNbVar(x, g.tarih)).length < lo.gun) O.push({ u, t: g.tarih, izin: true });
     }
     return O.sort((a, b) => a.t.localeCompare(b.t));
   });
@@ -796,9 +1216,6 @@ function uHazirlaHTML() {
   if (!ylHazir()) return navigator.onLine === false ? `<section class="u-kart"><p class="u-not">İnternet bağlantısı yok. Talepler ve liste, bağlantı gelince buradan düzenlenir.</p></section>` : YL_YUK;
   const bug = gzToday(),
     sonGun = ntSonGun(),
-    son = ylSonGun(),
-    hedefY = +bug.slice(0, 4) + (+bug.slice(5, 7) >= 10 ? 1 : 0),
-    var_ = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].every(m => `${hedefY}-${String(m).padStart(2, "0")}` < bug.slice(0, 7) || ylAyVar(`${hedefY}-${String(m).padStart(2, "0")}`)),
     bt = btKuyruk().filter(r => !btKendi(r)),
     dn = ylDenetim(),
     as = ylAsili();
@@ -808,14 +1225,7 @@ function uHazirlaHTML() {
   } catch (_) {}
   const kart = (no, durum, baslik, ic) =>
     `<section class="u-kart hz-adim ${durum}"><div class="hz-bas"><span class="hz-no">${durum === "tamam" ? "✓" : no}</span><div><h3>${baslik}</h3></div></div>${ic}</section>`;
-  let h = kart(
-    1,
-    var_ ? "tamam" : "aktif",
-    `${hedefY} nöbet listesi`,
-    S.ylF
-      ? ylUretPanel()
-      : `<p class="u-not">${var_ ? `Liste ${ndTR(son)} tarihine kadar hazır. Talep onayı ve yer değiştirme listeyi kendiliğinden günceller; yeniden oluşturmak gerekmez.` : `${hedefY} yılının sağlık personeli listesi henüz yok. Pazar sırası, 6 günlük izin ve eşit dağıtım kurallarıyla tek seferde kurulur.`}</p><div class="adder" style="margin:0"><button type="button" class="btn${var_ ? "" : " pri"}" data-act="ylFAc" data-y="${hedefY}">${var_ ? "Yeniden oluştur" : `${hedefY} listesini oluştur`}</button>${son ? `<button type="button" class="btn${var_ ? " pri" : ""}" data-act="ylGoster" data-y="${var_ ? hedefY : son.slice(0, 4)}">Yıl görünümünü aç</button>` : ""}</div>`
-  );
+  let h = kart(1, ...ylAyKart());
   if (yayinSonKayit().slice(0, 7) > bug.slice(0, 7) || yayinTaslak(bug)) {
     const tas = yayinBilgi().taslak.length > 0;
     h += kart(2, tas ? "aktif" : "tamam", tas ? "Yayın · liste taslak" : "Yayın", yayinHTML());
@@ -823,8 +1233,8 @@ function uHazirlaHTML() {
   h += kart(
     3,
     bt.length ? "aktif" : "tamam",
-    `Boş gün talepleri${bt.length ? ` <span class="u-say">${bt.length}</span>` : ""}`,
-    `${btKuyrukHTML()}<label class="hz-son"><span>Sonraki ay için talepler her ayın</span><input class="in" type="number" min="1" max="28" value="${sonGun}" data-ntson aria-label="Talep son günü"><span>gününe kadar açık; daha ileri aylar hep açık</span></label>`
+    `Talepler${bt.length ? ` <span class="u-say">${bt.length}</span>` : ""}`,
+    `${btKuyrukHTML()}<label class="hz-son"><span>Sonraki ay için talepler her ayın</span><input class="in" type="number" min="1" max="28" value="${sonGun}" data-ntson aria-label="Talep son günü"><span>gününe kadar toplanır</span></label>`
   );
   h += kart(
     4,
@@ -839,7 +1249,7 @@ function uHazirlaHTML() {
     let ic = "";
     if (I.length) {
       ic = `<ul class="nd-e">${I.slice(0, 10).map(x => `<li>${esc(ylIhlalMetin(x))}${x.tip === "eksik" || x.tip === "fazla" ? ` <button type="button" class="lk-link" data-act="ylGunAc" data-t="${x.t}">Günü aç</button>` : ""}</li>`).join("")}${I.length > 10 ? `<li>… ve ${I.length - 10} uyarı daha</li>` : ""}</ul>`;
-      if (I.length > 15) ic += `<p class="u-not">Bu kadar çok uyarı çoğunlukla ekip değişince çıkar (ayrılan ya da çıkarılan kişi). Böyle durumda yukarıdaki <b>Yeniden oluştur</b> daha dengeli sonuç verir; geçmiş günler ve elle yerleştirilenler korunur.</p>`;
+      if (I.length > 15) ic += `<p class="u-not">Bu kadar çok uyarı çoğunlukla ekip değişince çıkar (ayrılan ya da çıkarılan kişi). Henüz başlamamış ayın listesini yukarıdan <b>yeniden kurmak</b> daha dengeli sonuç verir.</p>`;
       if (S.onF) ic += ylOnarHTML(dn);
       else if (S.isF && ist.length)
         ic += `${ylIstHTML(ist, S.isF.ger)}<div class="adder bt-ey"><button type="button" class="btn pri" data-act="ylIstOnay"${!ylYonetici() || !ylGerOk(S.isF.ger) ? " disabled" : ""}${ylYonetici() ? " data-ylbekle" : ""}>İstisnayı onayla</button><button type="button" class="btn" data-act="ylOnarKapat">Vazgeç</button></div>`;
@@ -847,7 +1257,7 @@ function uHazirlaHTML() {
         ic += `<p class="u-not">“Düzeltme öner” nöbetleri en az değişiklikle yeniden yerleştirir; önce ne değişeceğini gösterir.</p><div class="adder" style="margin:0"><button type="button" class="btn pri" data-act="ylOnarAc">Düzeltme öner</button>${ist.length && ylYonetici() ? `<button type="button" class="btn" data-act="ylIstAc">Olduğu gibi kalsın, istisna ver</button>` : ""}</div>`;
     } else if (dn) ic = `<p class="u-not">Yarından listenin sonuna kadar kural dışı bir durum yok.</p>`;
     if (as.length)
-      ic += `<ul class="nd-e">${as.map(x => `<li>${esc(x.u.ad)}: ${ylGn(x.t)} günü onaylı boş günü ama nöbeti duruyor (${esc(x.u.unvan || "")} listesi elle düzenlenir). <button type="button" class="lk-link" data-act="ylGunAc" data-t="${x.t}">Günü aç</button></li>`).join("")}</ul>`;
+      ic += `<ul class="nd-e">${as.map(x => `<li>${esc(x.u.ad)}: ${x.izin ? `${ylGn(x.t)} günü izinli, o günkü nöbete başka kişi yazılmadı` : `${ylGn(x.t)} günü onaylı boş günü ama nöbeti duruyor`} (${esc(x.u.unvan || "")} listesi elle düzenlenir). <button type="button" class="lk-link" data-act="ylGunAc" data-t="${x.t}">Günü aç</button></li>`).join("")}</ul>`;
     h += kart(5, n ? "aktif" : "tamam", `Liste denetimi${n ? ` <span class="u-say">${n}</span>` : ""}`, ic);
   }
   const IS = Object.entries((S.gaI && S.gaI.liste) || {}).filter(([k]) => k.split("|")[1] >= bug.slice(0, 7));
@@ -1023,9 +1433,9 @@ Object.assign(GIRACT, {
     if (!x || !x.ok) return;
     const ad = ylAd(r.uye).split(" ")[0];
     if (x.bosListe) {
-      const [yol, v] = btKarar(r, x.G, "kabul", x.disi ? "" : "liste oluşturulurken dikkate alınacak");
+      const [yol, v] = btKarar(r, x.G, "kabul", "");
       S.btF = null;
-      enqueue(yol, () => S.db.doc(yol).set(v));
+      ylPaket([[yol, v], ...x.yazilan.map(t => ylIzinKaydi(r.uye, t))]);
       render();
       toast(`${ad} için ${x.G.length} gün onaylandı.`);
       return;
@@ -1047,7 +1457,7 @@ Object.assign(GIRACT, {
     };
     const ek = [btKarar(r, x.G, "kabul", yerine)];
     if (x.istisna.length) ek.push(ylIstisnaBelge(x.istisna, f.ger));
-    const o = ylYaz(x.M, x.fark, [], ek);
+    const o = ylYaz(x.M, x.fark, [], ek, x.yazilan.map(t => [r.uye, t]));
     S.btF = null;
     ylBitir(o, x.fark.length ? `${ad} için ${x.G.length} gün onaylandı, liste güncellendi.` : `${ad} için ${x.G.length} gün onaylandı.`);
   },
@@ -1055,7 +1465,7 @@ Object.assign(GIRACT, {
     const f = S.btF,
       r = f && S.ntL.get(b.dataset.id);
     if (!r || f.id !== r.id || !ecYazar() || (ndBen() || {}).key === r.uye) return;
-    const G = btBekGun(r).filter(t => !f.cik.has(t)),
+    const G = btGunler(r).filter(t => !f.cik.has(t)),
       x = btHesap(f, r);
     if (x !== f.x) return ylDegisti();
     if (!G.length) return;
@@ -1073,9 +1483,9 @@ Object.assign(GIRACT, {
   },
   btGeri(b) {
     const r = S.ntL && S.ntL.get(b.dataset.id),
-      t = b.dataset.t;
-    if (!r || !r.sonuc || !r.sonuc[t] || !ecYazar() || btKendi(r)) return;
-    const a = `btg:${r.id}|${t}`;
+      G = String(b.dataset.t).split(",");
+    if (!r || !r.sonuc || !G.every(t => r.sonuc[t]) || !ecYazar() || btKendi(r)) return;
+    const a = `btg:${r.id}|${b.dataset.t}`;
     if (S.arm !== a) {
       S.arm = a;
       render();
@@ -1084,13 +1494,16 @@ Object.assign(GIRACT, {
     S.arm = null;
     const { id, ...d } = r,
       sonuc = { ...r.sonuc };
-    delete sonuc[t];
+    for (const t of G) delete sonuc[t];
     const v = { ...d, sonuc };
     if (!Object.keys(sonuc).length) delete v.sonuc;
     S.ntL.set(id, { id, ...v });
-    enqueue("nobetTalep/" + id, () => S.db.doc("nobetTalep/" + id).set(v));
+    /* kabul edilmiş yıllık iznin çizelgedeki kaydı da kalkar: bakiye geri gelir */
+    const iz = G.filter(t => ntIzin(r, t)).map(t => ylIzinSil(r.uye, t)).filter(Boolean);
+    if (iz.length) iz.push(...ylAraSil(r));
+    ylPaket([["nobetTalep/" + id, v], ...iz]);
     render();
-    toast("Karar geri alındı; gün yeniden karar bekliyor. Liste değişmedi.");
+    toast(`Karar geri alındı; ${G.length > 1 ? "günler" : "gün"} yeniden karar bekliyor.${iz.length ? " Yıllık izin kaydı silindi." : ""} Nöbetler değişmedi.`);
   },
   /* gün aşırı istisnası: listede zaten olan aşımı onaylama ve verilmiş istisnayı kaldırma (yalnız yönetici) */
   ylIstAc() {
@@ -1162,60 +1575,65 @@ Object.assign(GIRACT, {
     S.cGor = "gun";
     uSekmeGit("cizelge");
   },
-  /* yıl üretimi */
+  /* ayın listesi */
   ylFAc(b) {
-    S.ylF = { y: +b.dataset.y };
+    if (!ylKurulur(b.dataset.ay)) return;
+    S.ylF = { ay: b.dataset.ay, zorla: {} };
     S.exF = null;
-    render();
-  },
-  ylFKapat() {
-    S.ylF = null;
     S.arm = null;
     render();
   },
-  ylFY(b) {
-    if (!S.ylF || S.ylF.busy || S.ylF.hesap) return;
-    const y = S.ylF.y + +b.dataset.d,
-      bu = +gzToday().slice(0, 4);
-    if (y < bu || y > bu + 2) return;
-    S.ylF = { y };
+  ylFKapat() {
+    if (S.ylF && S.ylF.busy) return;
+    S.ylF = null;
     S.arm = null;
     render();
   },
   ylHesapla() {
     const F = S.ylF;
-    if (!F || !ecYazar() || !ylUretHazir(F.y)) return;
-    const V = ylUretV(F.y);
-    if (V.kisiler.length < 5) {
-      S.ylF = { y: F.y, hata: "Listeyi kurmak için en az 5 sağlık personeli gerekir." };
-      render();
-      return;
-    }
-    S.ylF = { y: F.y, hesap: true };
+    if (!F || F.busy || !ecYazar() || !ylKurulur(F.ay) || !ylUretHazir(F.ay)) return;
+    const G = (S.ylF = { ay: F.ay, zorla: F.zorla || {}, ger: F.ger || "", hesap: true });
+    S.arm = null;
     render();
     /* önce "hesaplanıyor" çizilsin */
     setTimeout(() => {
-      const G = S.ylF;
-      if (!G || !G.hesap) return;
+      if (S.ylF !== G) return;
       try {
-        const V = ylUretV(G.y),
-          M = NM.uret(V);
-        /* çizelgeden çıkarılmış ya da ayrılmış sağlık personelinin bu aralıkta kalmış nöbetleri de silinir */
-        const K = new Set(ecUyeler().filter(ylGrupMu).map(u => u.key)),
-          eski = [...S.ekG.values()].filter(g => g && (g.nb || g.yz) && K.has(g.uye) && !M.ix.has(g.uye) && g.tarih > V.don && g.tarih <= V.son).map(g => ({ t: g.tarih, key: g.uye, ne: g.nb ? "nb-" : "yz-" }));
-        S.ylF = { y: G.y, M, ger: "", duz: NM.duz(M), ozet: NM.ozet(M), ihlal: NM.denetle(M, M.don + 1), fark: [...NM.fark(NM.kur(V), M).filter(f => f.t <= V.son), ...eski] };
-        S.ylF.imza = ylImza();
+        const { V, I, sira } = ylUretV(G.ay);
+        if (V.kisiler.filter(k => !(k.ilk > G.ay) && !(k.son && k.son < G.ay)).length < 5) S.ylF = { ay: G.ay, zorla: {}, hata: "Listeyi kurmak için en az 5 sağlık personeli gerekir." };
+        else {
+          /* F.zorla: kuranın bu önizlemede seçtikleri; "oto" önceki kararı da kaldırır */
+          /* kuran kendi talebini öne geçiremez: yalnız başkasının verdiği kabul ya da sıra geçerlidir */
+          const ben = (ndBen() || {}).key,
+            zorla = Object.fromEntries(Object.entries({ ...I.zorla, ...Object.fromEntries(Object.entries(G.zorla).filter(x => x[0].split("|")[0] !== ben)) }).filter(x => x[1] !== "oto")),
+            r = (x => ({ ...x, karar: [...x.karar, ...I.hazir] }))(NM.aylik(V, { istek: I.istek, sira, zorla })),
+            K = new Set(ecUyeler().filter(ylGrupMu).map(u => u.key)),
+            /* çizelgeden çıkarılmış ya da ayrılmış sağlık personelinin bu ayda kalmış nöbetleri de silinir */
+            eski = [...S.ekG.values()].filter(g => g && (g.nb || g.yz) && K.has(g.uye) && !r.M.ix.has(g.uye) && g.tarih > V.don && g.tarih <= V.son).map(g => ({ t: g.tarih, key: g.uye, ne: g.nb ? "nb-" : "yz-" }));
+          Object.assign(G, { hesap: false, r, istek: I.istek, haric: I.haric, ara: new Set(I.istek.filter(x => x.ara).map(x => x.key + "|" + x.t)), duz: NM.duz(r.M), fark: [...NM.fark(NM.kur(V), r.M), ...eski] });
+          for (const k of Object.keys(zorla)) if (G.zorla[k] === undefined) G.zorla[k] = zorla[k];
+          G.imza = ylImza();
+        }
       } catch (e) {
         console.error(e);
-        S.ylF = { y: G.y, hata: "Liste hesaplanamadı; sayfayı yenileyip yeniden deneyin." };
+        S.ylF = { ay: G.ay, zorla: {}, hata: "Liste hesaplanamadı; sayfayı yenileyip yeniden deneyin." };
       }
       render();
     }, 60);
   },
+  /* sığan izin parçası: o günler kabul, kalanı ret */
+  ylKararKirp(b) {
+    const F = S.ylF;
+    if (!F || !F.r || F.busy) return;
+    for (const t of b.dataset.g.split(",")) F.zorla[b.dataset.k + "|" + t] = t >= b.dataset.a && t <= b.dataset.b ? "kabul" : "red";
+    GIRACT.ylHesapla();
+  },
+  /* sıra: ay sahiplenilir → kararlar (talep bu arada değiştiyse durur) → liste ve izinler → ay tamamlandı. Yarıda kalırsa ay
+     "yazımı tamamlanmadı" görünür ve yeniden kurulur; verilmiş kararlar geçerli kalır */
   async ylIsle() {
     const F = S.ylF;
-    if (!F || !F.M || F.busy || !ecYazar() || !ylUretHazir(F.y) || F.imza !== ylImza()) return render();
-    const ist = ylIst(F.ihlal);
+    if (!F || !F.r || F.busy || !ecYazar() || !ylKurulur(F.ay) || !ylUretHazir(F.ay) || F.imza !== ylImza()) return render();
+    const ist = ylIst(F.r.ihlal);
     if (ist.length && (!ylYonetici() || !ylGerOk(F.ger))) return;
     if (S.arm !== "yl:yaz") {
       S.arm = "yl:yaz";
@@ -1224,25 +1642,104 @@ Object.assign(GIRACT, {
     }
     S.arm = null;
     F.busy = true;
-    const sinir = yayinKur(),
-      ek = ist.length ? [ylIstisnaBelge(ist, F.ger)] : [];
+    render();
+    const { ay } = F,
+      M = F.r.M,
+      kim = ndKim(),
+      ben = (ndBen() || {}).key,
+      yol = "nobetAy/" + ay,
+      once = (ylAyBelge(ay) || {}).zaman || null,
+      belge = { ay, devir: Object.fromEntries(NM.dagilim(M).filter(x => x.devir).map(x => [x.key, x.devir])), taban: M.V.bas.slice(0, 7), kisiler: M.V.kisiler.filter(k => !(k.ilk > ay) && !(k.son && k.son < ay)).map(k => k.key), pazarYok: M.V.pazarYok.filter(x => x[1] === ay).map(x => x[0]), ad: kim.ad, kul: kim.id, zaman: kim.zaman, durum: "yaziliyor" },
+      kisi = new Map();
+    for (const k of F.r.karar) if (k.key !== ben && !F.ara.has(k.key + "|" + k.t)) kisi.set(k.key, [...(kisi.get(k.key) || []), k]);
+    const yaziyorum = v => {
+      S.ayL = new Map(S.ayL || []).set(ay, v);
+      S.ndVer = (S.ndVer || 0) + 1;
+    };
+    try {
+      await FB.db.runTransaction(async tx => {
+        const d = await tx.get(FB.db.doc(yol));
+        if (((d.exists && d.data().zaman) || null) !== once) throw { code: "degisti", m: "Bu ayın listesini bu arada başka bir yetkili kurdu." };
+        tx.set(FB.db.doc(yol), belge);
+      });
+      yaziyorum(belge);
+      for (const [key, L] of kisi) {
+        const r = ntGet(ay, key),
+          ref = FB.db.doc("nobetTalep/" + r.id),
+          sonuc = { ...(r.sonuc || {}) };
+        for (const k of L) sonuc[k.t] = { k: k.k, n: ylKararNotu(k), ad: kim.ad, zaman: kim.zaman, ...(k.k === "red" && ["sira", "kisi"].includes(k.neden) ? { c: true } : {}) };
+        await FB.db.runTransaction(async tx => {
+          const d = await tx.get(ref),
+            v = d.exists ? d.data() : {},
+            im = x => JSON.stringify([[...(x.gunler || [])].sort(), Object.entries(x.maz || {}).sort()]);
+          if (im(v) !== im(r)) throw { code: "degisti", m: `${ylAd(key)} talebini bu arada değiştirdi.` };
+          tx.update(ref, { sonuc });
+        });
+        S.ntL.set(r.id, { ...r, sonuc });
+      }
+    } catch (e) {
+      if (!e || e.code !== "degisti") console.warn("Liste işlenmedi", e);
+      F.busy = false;
+      render();
+      return toast(e && e.m ? `${e.m} Liste işlenmedi; yeniden hesaplayın.` : navigator.onLine === false || (e && e.code === "unavailable") ? "İnternet bağlantısı yok; liste işlenmedi." : "Liste işlenmedi. " + errMsg(e));
+    }
+    const kabul = k => k.k === "kabul" && k.kod === "y" && k.key !== ben,
+      /* elle girilmiş izin ya da rapor kaydı talebin kaydıyla değiştirilmez */
+      izin = F.r.karar.filter(k => kabul(k) && !ylElleYok(k.key, k.t)).map(k => [k.key, k.t]),
+      I = new Set(izin.map(x => x.join("|"))),
+      /* yeniden kurulumda artık kabul olmayan izinler (haric: bu kurulumda talep olarak ele alınanlar; önceden onaylanmış izin kalır) */
+      sil = [...S.ekG.values()].filter(g => g && g.tl && g.tarih > M.V.don && F.haric.has(g.uye + "|" + g.tarih) && g.uye !== ben && !I.has(g.uye + "|" + g.tarih)).map(g => ylIzinSil(g.uye, g.tarih)).filter(Boolean),
+      ek = [...sil.map(x => [...x, true]), ...(ist.length ? [ylIstisnaBelge(ist, F.ger)] : [])],
+      sinir = yayinKur();
     if (sinir < yayinSon()) ek.push(yayinBelge(sinir));
-    const o = ylYaz(F.M, F.fark, [], ek);
+    /* yılın ilk ayının devri, önceki yıl kapandıktan sonra yeniden hesaplandıysa belgesi de düzelir */
+    const b0 = M.V.bas.slice(0, 7),
+      x0 = ylAyBelge(b0);
+    if (b0 !== ay && x0 && JSON.stringify(Object.entries(x0.devir || {}).sort()) !== JSON.stringify(Object.entries(M.V.devir0).sort())) ek.push(["nobetAy/" + b0, (({ id, ...v }) => ({ ...v, devir: M.V.devir0 }))(x0)]);
+    const son = { ...belge, durum: "tamam" };
+    ek.push([yol, son]);
+    const o = ylYaz(M, F.fark, [], ek, izin);
+    yaziyorum(son);
     render();
     try {
       const tamam = await ylBekle(o);
       S.ylF = null;
-      S.ylY = F.y;
-      S.cGor = "yil";
+      S.ecAy = ay;
+      S.cGor = "tablo";
       uSekmeGit("cizelge");
-      S.cGor = "yil";
+      S.cGor = "tablo";
       render();
-      toast(tamam ? `${F.y} listesi oluşturuldu: ${F.fark.length} kayıt.${yayinTaslak(F.y + "-12-31") ? ` Taslak: ${yayinTaslak(F.y + "-01-31") ? "personel henüz görmüyor." : `personel ${ntAyAd(ntAyEk(yayinSon().slice(0, 7), 1))} ve sonrasını henüz görmüyor.`}` : ""}` : YL_SIRADA);
+      const kn = F.r.karar.some(k => k.key === ben);
+      toast(tamam ? `${ntAyAd(ay)} listesi kuruldu${kisi.size ? `, ${kisi.size} kişinin talebi karara bağlandı` : ""}.${yayinTaslak(ay + "-01") ? " Taslak: personel henüz görmüyor." : ""}${kn ? " Kendi talebinizi başka bir yetkili onaylamalı." : ""}` : YL_SIRADA);
     } catch (e) {
       F.busy = false;
       render();
       toast(errMsg(e));
     }
+  },
+  /* bu düzenden önce kurulmuş ileri ayların nöbetleri (yalnız taslaktaysa; iki dokunuş) */
+  ylEskiSil() {
+    const A = ylEskiAylar();
+    if (!ecYazar() || !A.length || A.some(a => !yayinTaslak(a + "-01")) || !ylDogru()) return;
+    if (S.arm !== "yl:eski") {
+      S.arm = "yl:eski";
+      render();
+      return;
+    }
+    S.arm = null;
+    const L = ylEskiKayit(),
+      P = [];
+    for (let i = 0; i < L.length; i += 400) {
+      const b = FB.db.batch();
+      for (const g of L.slice(i, i + 400)) {
+        const { id, nb, yz, pb, pt, acl, ...v } = g,
+          bos = !Object.keys(v).some(k => !["uye", "tarih"].includes(k));
+        bos ? (S.ekG.delete(id), b.delete(FB.db.doc("ekipGun/" + id))) : (S.ekG.set(id, { id, ...v }), b.set(FB.db.doc("ekipGun/" + id), v));
+      }
+      P.push(b.commit());
+    }
+    S.ndVer = (S.ndVer || 0) + 1;
+    ylBitir({ soz: Promise.all(P) }, "Eski liste kaldırıldı. Aylar artık talepler toplandıktan sonra kurulur.");
   },
   /* denetim */
   ylOnarAc() {
@@ -1273,9 +1770,16 @@ Object.assign(GIRACT, {
     ylBitir(o, "Liste düzeltildi.");
   }
 });
-ARM_KAL.push("ylIsle", "btRed", "btGeri", "ylIstSil", "yyYayinla", "yyGeri");
+ARM_KAL.push("ylIsle", "ylEskiSil", "btRed", "btGeri", "ylIstSil", "yyYayinla", "yyGeri", "pzDegis");
 document.addEventListener("change", e => {
   const d = e.target.dataset;
+  /* önizlemede elle karar: seçilen günler için geçerli, liste yeniden hesaplanır */
+  if (d.ylkarar !== undefined) {
+    const F = S.ylF;
+    if (!F || !F.r || F.busy || d.ylkarar === (ndBen() || {}).key) return;
+    for (const t of d.g.split(",")) F.zorla[d.ylkarar + "|" + t] = e.target.value;
+    return GIRACT.ylHesapla();
+  }
   if (d.yyay === undefined && d.yygeri === undefined) return;
   if (d.yyay !== undefined) S.yyAy = e.target.value;
   else S.yyGeri = e.target.value;

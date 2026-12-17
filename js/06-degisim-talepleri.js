@@ -79,7 +79,7 @@ function ndSorL() {
   } catch (_) {}
   return L.filter(ndSorKul);
 }
-/* nöbet listesini (çizelge, yıllık liste, boş gün onayı, yer değiştirme, Excel'den yükleme, ekip, izin bakiyeleri) NÖBET SORUMLUSU ve
+/* nöbet listesini (çizelge, ayın listesi, izin ve boş gün kararları, yer değiştirme, Excel'den yükleme, ekip, izin bakiyeleri) NÖBET SORUMLUSU ve
    YÖNETİCİ düzenler. firestore.rules duz() ile aynı kural. */
 function ecYazar() {
   if (!S._cw) return false;
@@ -113,12 +113,13 @@ function ndOnaylayanlar(r) {
     sl = Array.isArray(A.sorumlu) ? A.sorumlu : [],
     U = ecUyeler(),
     tr = new Set(r ? [r.a, r.b].map(k => (U.find(x => x.key === k) || {}).kulId).filter(Boolean) : []);
-  /* gün aşırı sınırını aşan (acil) talebi yalnız yönetici onaylar */
-  if (r && r.acil) return L.filter(u => kulYon(u) && !tr.has(u.id));
+  /* acil talep: gün aşırı sınırı da aşılıyorsa yalnız yönetici, değilse nöbet sorumlusu ya da yönetici onaylar */
+  if (r && r.acil) return L.filter(u => (kulYon(u) || (r.acil.yon === false && ndSorKul(u))) && !tr.has(u.id));
   let O = L.filter(u => ((A.onayGrup && u.grup === A.onayGrup) || sl.includes(u.id)) && !tr.has(u.id));
   /* yönetici yalnız hiç nöbet sorumlusu yokken onaylar (listeye yazma yetkisi de o zaman yöneticidedir) */
   if (!O.length && !ndSorL().length) O = L.filter(u => kulYon(u) && !tr.has(u.id));
-  return O;
+  /* BT yöneticisi her talebi sonuçlandırabilir (kendisininki hariç) */
+  return [...O, ...L.filter(u => kulBt(u) && !tr.has(u.id) && !O.includes(u))];
 }
 function ndOnayAd(r) {
   const U = ecUyeler();
@@ -168,7 +169,7 @@ function ndGaL(K, ay, chg) {
     return { n, o, ilk: ndGunNo(ay + "-01") - 1 };
   });
   if (!chg) return L.o;
-  const ver = ndGunNo(chg.ver) - L.ilk,
+  const ver = chg.ver ? ndGunNo(chg.ver) - L.ilk : null,
     al = ndGunNo(chg.al) - L.ilk,
     o = L.o.filter(d => d !== ver && d !== al);
   if (al !== ver && al >= -1 && al <= L.n && chg.p.nb) o.push(al);
@@ -181,7 +182,9 @@ function ndGa(K, ay, chg) {
 }
 /* kurallar: geçmiş tarih yok, iki taraf da o gün nöbetli, alan kişi o gün boş ve izinli değil, 11 saat dinlenme, ayda en fazla 2 gün aşırı;
    ay geçişindeki gün aşırı 2 hakka sayılmaz ama ardından gelen nöbet gün aşırı olamaz (ecGaGecis) */
-/* gün aşırı sınırı yalnız acil ve gerekçeli durumda aşılabilir; böyle bir talebin son onayını yönetici verir (ndOnaylayanlar) */
+/* Acil durum: gerekçe yazılırsa esnetilebilen kurallar (gün aşırı sınırı, 6 günlük pazar izni, onaylı boş gün) aşılabilir ve nöbet
+   karşılıksız devredilebilir (tb boş): artı/eksi sonraki ayın listesinde dengelenir. Esnemeyenler: o gün izinli/raporlu ya da görevli olmak,
+   bir önceki ya da sonraki gün nöbetli olmak (en az 11 saat dinlenme). Son onay: ndOnaylayanlar */
 const ndAcilOk = r => !!(r && r.acil && String(r.acil.gerekce || "").trim().length >= 10);
 /* pazar tek çalışma kuralı (14-nobet-motoru.js ile aynı): pazar günü grupta tek nöbetçi olur; bir sonraki pazar o kişi
    yazılı-gelmez (yz) olur ve o pazarı içine alan kesintisiz en az 6 gün (cumartesi ve pazartesi dahil) nöbet almaz. */
@@ -245,7 +248,11 @@ function ndKontrol(r) {
     E.push(
       `Nöbet değişimi yalnız aynı nöbet grubundaki kişiyle yapılabilir (${A.unvan || "grupsuz"} ↔ ${B.unvan || "grupsuz"}).`
     );
-  if (r.ta <= bug || r.tb <= bug)
+  if (!r.tb && !r.acil) {
+    E.push("Karşılığında alınacak nöbet seçilmedi.");
+    return { E, W };
+  }
+  if (r.ta <= bug || (r.tb && r.tb <= bug))
     E.push("Başlamış ya da geçmiş bir nöbet değiştirilemez; en erken yarınki nöbet değiştirilebilir.");
   if (r.ta === r.tb) E.push("Aynı günün nöbetleri birbiriyle değiştirilemez.");
   /* yayını geri çekilen ay: nöbet silinmiş değildir, bu hesap göremiyordur */
@@ -254,21 +261,17 @@ function ndKontrol(r) {
     return { E, W, gizli: true };
   }
   const pa = ndNobet(A, r.ta),
-    pb = ndNobet(B, r.tb);
+    pb = r.tb ? ndNobet(B, r.tb) : null;
   if (!pa) E.push(`${A.ad} için ${ndTR(r.ta)} tarihinde nöbet yok.`);
-  if (!pb) E.push(`${B.ad} için ${ndTR(r.tb)} tarihinde nöbet yok.`);
+  if (r.tb && !pb) E.push(`${B.ad} için ${ndTR(r.tb)} tarihinde nöbet yok.`);
   if (E.length) return { E, W, pa, pb };
   for (const [K, ver, al, p] of [
-    [A, r.ta, r.tb, pb],
-    [B, r.tb, r.ta, pa]
+    ...(r.tb ? [[A, r.ta, r.tb, pb]] : []),
+    [B, r.tb || null, r.ta, pa]
   ]) {
     const g = ecGun(K.key, al);
     if (g && EC_YOK.includes(g.tur)) {
       E.push(`${K.ad} ${ndTR(al)} günü ${EC_TUR[g.tur][0].toLocaleLowerCase("tr")}; o gün nöbet alamaz.`);
-      continue;
-    }
-    if (ntKabul(ntGet(al.slice(0, 7), K.key)).includes(al)) {
-      E.push(`${K.ad} için ${ndTR(al)} onaylı boş gün; o gün nöbet alamaz.`);
       continue;
     }
     if (ecPlan(K, al)) {
@@ -276,43 +279,41 @@ function ndKontrol(r) {
       continue;
     }
     const plan = t => (t === ver ? null : ndNobet(K, t)),
-      [s, e] = ndArl(al, p);
-    /* 6 günlük izin: K yakındaki bir pazarın yazılı-gelmez kişisiyse alacağı nöbet iznini kısaltamaz.
-       K kendi pazar tek nöbetini veriyorsa o nöbetin getirdiği yazılı-gelmez (bir sonraki pazar) karşı tarafa geçer. */
-    const verTek = ndPazarTek(K, ver),
-      bos = ndYzBosluk(K, al, verTek ? ndEk(ver, 7) : null, ver);
-    if (bos) {
-      E.push(`${K.ad} ${ndTR(bos).slice(0, 5)} pazarı yazılı-gelmez; ${ndTR(al).slice(0, 5)} nöbetini alırsa 6 günlük izni bozulur.`);
+      [s, e] = ndArl(al, p),
+      yakin = [-2, -1, 1, 2]
+        .map(k => {
+          const t2 = ndEk(al, k),
+            p2 = plan(t2);
+          if (!p2) return null;
+          const [s2, e2] = ndArl(t2, p2);
+          return { t2, dn: k < 0 ? s - e2 : s2 - e };
+        })
+        .find(x => x && x.dn < 660);
+    if (yakin) {
+      E.push(
+        `${K.ad}: ${ndTR(al)} nöbeti ${ndTR(yakin.t2)} göreviyle ${yakin.dn <= 0 ? "art arda geliyor (arada dinlenme yok)" : "arasında yalnız " + ecSa(yakin.dn) + " saat dinlenme bırakıyor (en az 11 saat)"}.`
+      );
       continue;
     }
+    /* buradan sonrası acil durumda aşılabilir (GA) */
+    if (ntKabul(ntGet(al.slice(0, 7), K.key)).includes(al) && !ntIzin(ntGet(al.slice(0, 7), K.key), al)) GA.push(`${K.ad} için ${ndTR(al)} onaylı boş gün.`);
+    /* 6 günlük izin: K yakındaki bir pazarın yazılı-gelmez kişisiyse alacağı nöbet iznini kısaltamaz.
+       K kendi pazar tek nöbetini veriyorsa o nöbetin getirdiği yazılı-gelmez (bir sonraki pazar) karşı tarafa geçer. */
+    const verTek = !!ver && ndPazarTek(K, ver),
+      bos = ndYzBosluk(K, al, verTek ? ndEk(ver, 7) : null, ver);
+    if (bos) GA.push(`${K.ad} ${ndTR(bos).slice(0, 5)} pazarı yazılı-gelmez; ${ndTR(al).slice(0, 5)} nöbetini alırsa 6 günlük izni bozulur.`);
     /* K karşı tarafın pazar tek nöbetini alıyorsa bir sonraki pazar yazılı-gelmez olur: 6 günlük izni tam olmalı */
     const digeri = K === A ? B : A;
     if (ndPazarTek(digeri, al)) {
       const s2 = ndEk(al, 7);
-      if (!ndYzTamam(K, s2, al, ver)) {
-        E.push(`${K.ad} ${ndTR(al).slice(0, 5)} pazar tek nöbetini alırsa ${ndTR(s2).slice(0, 5)} pazarı yazılı-gelmez olur; mevcut nöbetleriyle 6 günlük izni tamamlanmıyor.`);
-        continue;
-      }
-    }
-    for (const k of [-2, -1, 1, 2]) {
-      const t2 = ndEk(al, k),
-        p2 = plan(t2);
-      if (!p2) continue;
-      const [s2, e2] = ndArl(t2, p2),
-        dn = k < 0 ? s - e2 : s2 - e;
-      if (dn < 660) {
-        E.push(
-          `${K.ad}: ${ndTR(al)} nöbeti ${ndTR(t2)} göreviyle ${dn <= 0 ? "art arda geliyor (arada dinlenme yok)" : "arasında yalnız " + ecSa(dn) + " saat dinlenme bırakıyor (en az 11 saat)"}.`
-        );
-        break;
-      }
+      if (!ndYzTamam(K, s2, al, ver)) GA.push(`${K.ad} ${ndTR(al).slice(0, 5)} pazar tek nöbetini alırsa ${ndTR(s2).slice(0, 5)} pazarı yazılı-gelmez olur; mevcut nöbetleriyle 6 günlük izni tamamlanmıyor.`);
     }
     /* değişen günler ve iki gün sonrası: ay sonuna denk gelen değişim sonraki ayın geçiş kuralını etkileyebilir */
     const AYL = new Set();
-    for (const t of [ver, al]) for (const k of [0, 1, 2]) AYL.add(ndEk(t, k).slice(0, 7));
+    for (const t of [ver, al]) for (const k of t ? [0, 1, 2] : []) AYL.add(ndEk(t, k).slice(0, 7));
     for (const ay of AYL) {
       const AY = AYLAR[+ay.slice(5) - 1];
-      if (ay === ver.slice(0, 7) || ay === al.slice(0, 7)) {
+      if ((ver && ay === ver.slice(0, 7)) || ay === al.slice(0, 7)) {
         const once = ndGa(K, ay, null),
           sonra = ndGa(K, ay, { ver, al, p });
         const sinir = gaSinir(K.key, ay);
@@ -334,13 +335,18 @@ function ndKontrol(r) {
       }
     }
   }
+  /* son onayı verecek, talebin tarafı olmayan biri olmalı. Tek nöbet sorumlusu taraf ise değişim yalnız acil durumda istenebilir
+     (yönetici onaylar); bu da talepte acil bilgisi gerektirdiği için aşılan kural gibi işlenir */
+  if (["karsi", "sorumlu", undefined].includes(r.durum)) {
+    const onay = acil => ndOnaylayanlar({ a: r.a, b: r.b, acil }).length > 0;
+    if (!onay(null) && onay({ yon: true })) GA.push("Talebin tarafı olmayan nöbet sorumlusu yok; bu değişimi yalnız acil durumda yönetici onaylayabilir.");
+    else if (!onay(r.acil ? { yon: r.acil.yon ?? GI.length > 0 } : null))
+      E.push("Bu talebi onaylayacak, talebin tarafı olmayan bir nöbet sorumlusu yok; yöneticiden ikinci bir sorumlu seçmesini isteyin.");
+  }
   if (GA.length) {
-    if (ndAcilOk(r)) W.push(...GA.map(m => m + " Yönetici onaylarsa istisna olarak işlenir."));
+    if (ndAcilOk(r)) W.push(...GA);
     else E.push(...GA);
   }
-  /* son onayı verecek, talebin tarafı olmayan bir nöbet sorumlusu olmalı */
-  if (["karsi", "sorumlu", undefined].includes(r.durum) && !ndOnaylayanlar(r).length)
-    E.push("Bu talebi onaylayacak, talebin tarafı olmayan bir nöbet sorumlusu yok; yöneticiden ikinci bir sorumlu seçmesini isteyin.");
   if (!ecYazar() && [r.ta, r.tb].some(t => t > ndEk(yayinSon(), -7))) W.push("Sonraki ayın listesi henüz yayınlanmadı; o aydaki nöbetlerle uyumuna son onayda bakılır.");
   return { E, W, pa, pb, GA, GI };
 }
@@ -362,6 +368,7 @@ function ndUygula(r) {
     delete o.pyok;
     delete o.yz;
     delete o.el;
+    delete o.acl;
     const h = K.hafta && K.hafta[ecWd(t) + 1],
       sab = !!(h && h.b && h.t && !ecTatil(t));
     if (p) {
@@ -369,6 +376,8 @@ function ndUygula(r) {
       o.pt = p.t;
       /* onaylanmış değişim: sonraki otomatik düzenlemeler bu nöbeti yerinden oynatmaz */
       if (p.nb) o.nb = o.el = true;
+      /* acil değişim: kısalan 6 günlük izin kabul edilmiştir, denetim bunu yeniden sormaz */
+      if (p.nb && r.acil) o.acl = true;
     } else if (sab) o.pyok = true;
     if (not) o.not = o.not ? `${o.not} · ${not}` : not;
     const bos = !o.pb && !o.pt && !o.pyok && !o.yz && !o.gb && !o.gt && !o.tur && !o.not && !o.nb;
@@ -387,7 +396,7 @@ function ndUygula(r) {
     [A, B, r.ta],
     [B, A, r.tb]
   ]
-    .filter(([K, , t]) => ndPazarTek(K, t))
+    .filter(([K, , t]) => t && ndPazarTek(K, t))
     .map(([K, Y, t]) => [K, Y, ndEk(t, 7)])
     .filter(([K, , s2]) => {
       const g = S.ekG.get(ecId(K.key, s2)),
@@ -397,8 +406,10 @@ function ndUygula(r) {
     });
   yaz(A, r.ta, null, "");
   yaz(B, r.ta, r.pa, `Değişim · ${A.ad} yerine`);
-  yaz(B, r.tb, null, "");
-  yaz(A, r.tb, r.pb, `Değişim · ${B.ad} yerine`);
+  if (r.tb) {
+    yaz(B, r.tb, null, "");
+    yaz(A, r.tb, r.pb, `Değişim · ${B.ad} yerine`);
+  }
   for (const [K, Y, s2] of devir) {
     const idK = ecId(K.key, s2),
       gK = S.ekG.get(idK);
@@ -452,6 +463,8 @@ function ndKartHTML(r) {
     yz = !!S._cw,
     acik = ["karsi", "sorumlu"].includes(r.durum),
     K = acik ? ndKontrol(r) : null,
+    /* bu arada gün aşırı sınırı da aşıldıysa onay yönetici hesabından verilir */
+    yonGerek = !!(K && r.durum === "sorumlu" && (K.GI || []).length && !ylYonetici()),
     eng = !!(K && K.E.length),
     pz = p => (p ? `${esc(p.b)}–${esc(p.t)}${p.nb ? " · nöbet" : ""}` : ""),
     ar = k => S.arm === "nd:" + r.id + ":" + k,
@@ -464,7 +477,7 @@ function ndKartHTML(r) {
   }
   if (yz && r.durum === "sorumlu" && R.sor) {
     ak.push(
-      `<button type="button" class="btn sm pri${ar("onay") ? " arm" : ""}" data-act="ndOnayla" data-id="${esc(r.id)}"${eng ? " disabled" : ""}>${ar("onay") ? "Onaylansın ve çizelgeye işlensin mi?" : "Onayla ve çizelgeye işle"}</button>`,
+      `<button type="button" class="btn sm pri${ar("onay") ? " arm" : ""}" data-act="ndOnayla" data-id="${esc(r.id)}"${eng || yonGerek ? " disabled" : ""}>${ar("onay") ? "Onaylansın ve çizelgeye işlensin mi?" : "Onayla ve çizelgeye işle"}</button>`,
       `<button type="button" class="btn sm dng${ar("sred") ? " arm" : ""}" data-act="ndSorRed" data-id="${esc(r.id)}">${ar("sred") ? "Reddedilsin mi?" : "Reddet"}</button>`
     );
   }
@@ -489,21 +502,25 @@ function ndKartHTML(r) {
     );
   if (r.durum === "iptal" && r.iptal) iz.push(`${ndSaat(r.iptal.zaman)} · ${esc(r.iptal.ad || "")} geri çekti`);
   return `<div class="nd-k nd-${esc(r.durum)}"><div class="nd-kh"><b>${esc(aAd)}</b><span class="nd-ok" aria-hidden="true">⇄</span><b>${esc(bAd)}</b><span class="st st-${dc}">${dl}</span></div>
-   <div class="nd-kg"><div><small>${esc(aAd)} verir</small><b>${ndGun(r.ta)}</b><span>${pz(r.pa)}</span></div><div><small>${esc(bAd)} verir</small><b>${ndGun(r.tb)}</b><span>${pz(r.pb)}</span></div></div>
-   ${r.acil ? `<div class="nd-acl"><b>Acil · gün aşırı istisnası</b><p>“${esc(r.acil.gerekce || "")}”</p><small>Gün aşırı sınırını aştığı için yalnız yönetici onaylayabilir.</small></div>` : ""}${r.not ? `<p class="nd-not">“${esc(r.not)}”</p>` : ""}<p class="nd-iz">${iz.join("<br>")}</p>
-   ${eng ? `<ul class="nd-e">${K.E.map(e => `<li>${esc(e)}</li>`).join("")}</ul>${K.gizli ? "" : `<p class="nd-not">Çizelge ya da kurallar değiştiği için bu talep artık kurallara uymuyor; onaylanamaz.</p>`}` : ""}${K && K.W.length ? `<ul class="nd-w">${K.W.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
+   <div class="nd-kg"><div><small>${esc(aAd)} verir</small><b>${ndGun(r.ta)}</b><span>${pz(r.pa)}</span></div><div><small>${esc(bAd)} verir</small>${r.tb ? `<b>${ndGun(r.tb)}</b><span>${pz(r.pb)}</span>` : `<b>Karşılıksız</b>${ndDenge(r.a, r.ta) ? `<span>sonraki ayın listesinde dengelenir</span>` : ""}`}</div></div>
+   ${r.acil ? `<div class="nd-acl"><b>Acil durum</b><p>“${esc(r.acil.gerekce || "")}”</p><small>${r.acil.yon === false ? "Son onayı nöbet sorumlusu ya da yönetici verir." : "Gün aşırı sınırını aştığı için yalnız yönetici onaylayabilir."}</small></div>` : ""}${r.not ? `<p class="nd-not">“${esc(r.not)}”</p>` : ""}<p class="nd-iz">${iz.join("<br>")}</p>
+   ${eng ? `<ul class="nd-e">${K.E.map(e => `<li>${esc(e)}</li>`).join("")}</ul>${K.gizli ? "" : `<p class="nd-not">Çizelge ya da kurallar değiştiği için bu talep artık kurallara uymuyor; onaylanamaz.</p>`}` : ""}${K && K.W.length ? `<ul class="nd-w">${K.W.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}${yonGerek && R.sor ? `<p class="nd-not">Gün aşırı sınırı da aşılıyor; bu talebi yalnız yönetici onaylayabilir.</p>` : ""}
    ${ak.length ? `<div class="adder" style="margin:0">${ak.join("")}</div>` : ""}</div>`;
 }
-/* gün aşırı sınırına takılan talepte: acil, gerekçeli istisna düğmesi; gerekçe talep kartında son onaylayana görünür */
-function ndAcilHTML(f, K0, ac) {
-  const ga = K0.GA || [],
-    g = ac ? String(f.acil.gerekce || "") : "",
+/* acil durumda seçilen değişim kuralları aşıyorsa: neyin aşıldığı ve zorunlu gerekçe; ikisi de talep kartında görünür */
+function ndAcilHTML(f, K0) {
+  const g = String((f.acil && f.acil.gerekce) || ""),
     ok = g.trim().length >= 10,
     W = K0.W || [];
-  return `${ac ? `<ul class="nd-w">${ga.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : `<ul class="nd-e">${ga.map(e => `<li>${esc(e)}</li>`).join("")}</ul><p class="nd-not">Gün aşırı sınırı aşıldığı için talep olağan yoldan gönderilemez.</p>`}${W.length ? `<ul class="nd-w">${W.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
-   <div class="nd-acil${ac ? " on" : ""}"><button type="button" class="nd-acb" data-act="ndAcil" aria-pressed="${ac}"><span class="nd-acx" aria-hidden="true">${ac ? "✓" : ""}</span><span><b>Acil durum · yönetici onayına gönder</b><small>${ac ? "Gün aşırı sınırı bu talepte istisna olarak aşılacak; kaldırmak için yeniden basın." : "Yalnız acil ve gerekçeli durumda; karşı taraf kabul edince son onayı yönetici verir."}</small></span></button>
-   ${ac ? `<label class="fld" style="margin:0"><span>Acil gerekçe <small class="muted">· zorunlu, son onaylayan görür</small></span><textarea class="in" data-ndacil rows="2" maxlength="300" placeholder="ör. ekipte ani rapor var, o gün başka uygun kişi yok">${esc(g)}</textarea></label><p class="nd-acn${ok ? " ok" : ""}" id="nd-acn">${ok ? "✓ Gerekçe talep kartında görünecek; son onaylayan onaylamadan önce görür." : `Gerekçeyi en az 10 karakter yazın (${g.trim().length}/10).`}</p>` : ""}</div>`;
+  return `${K0.GA.length + W.length ? `<ul class="nd-w">${[...K0.GA, ...W].map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}${f.tb === ND_TEK ? `<p class="u-not">Nöbeti karşılıksız devredersiniz${ndDenge(f.a, f.ta) ? ": arkadaşınız bu ay bir fazla, sonraki ay bir eksik tutar; siz tersini." : ". Karşılığı kendiliğinden yazılmaz; gerekiyorsa nöbet sorumlusuyla konuşun."}</p>` : ""}
+   <div class="nd-acil on"><label class="fld" style="margin:0"><span>Acil durumun gerekçesi <small class="muted">zorunlu · karşı taraf ve onaylayan görür</small></span><textarea class="in" data-ndacil rows="2" maxlength="300" placeholder="ör. ekipte ani rapor var, o gün başka uygun kişi yok">${esc(g)}</textarea></label><p class="nd-acn${ok ? " ok" : ""}" id="nd-acn">${ok ? ND_ACN : `Gerekçeyi en az 10 karakter yazın (${g.trim().length}/10).`}</p></div>`;
 }
+/* karşılıksız devredilen nöbetin farkı sonraki ayda kendiliğinden kapanır mı: yalnız bu düzenle kurulan sağlık personeli listesinde */
+const ndDenge = (key, t) => ylGrupMu(ecUyeler().find(u => u.key === key)) && (ylDuzen(t.slice(0, 7)) || ntAyEk(t.slice(0, 7), 1) === ylSiradaki());
+const ND_ACN = "✓ Karşı taraf kabul edince son onaya gider.",
+  /* karşılıksız devir seçeneği (formda); kayıtta tb boş dizgedir */
+  ND_TEK = "yok",
+  ndIstek = f => ({ ...f, tb: f.tb === ND_TEK ? "" : f.tb });
 function ndSecenek(key) {
   const u = ecUyeler().find(x => x.key === key);
   if (!u) return [];
@@ -519,7 +536,9 @@ function ndSecenek(key) {
 /* ---------- Değişim talebi formu: listelerde yalnız kurallara uyan seçenekler çıkar ----------
    Vermek istediğim nöbet: en az bir kişiyle kurallara uygun değişimi olan nöbetler · Kiminle: seçilen nöbet için uygun değişimi olan kişiler ·
    Karşılığında alacağım nöbet: yalnız o kişiyle kurallara uyan nöbetler. Kurallar aynıdır (ndKontrol): aynı nöbet grubu, art arda nöbet yok,
-   en az 11 saat dinlenme, ayda en fazla 2 gün aşırı. Gün aşırı sınırını aşanlar yalnız "acil durum" açılınca görünür (son onayı yönetici verir). */
+   en az 11 saat dinlenme, ayda en fazla 2 gün aşırı, 6 günlük pazar izni, onaylı boş günler. "Acil durum" açılınca, bir önceki ya da sonraki
+   gün nöbetli olanlar (ve o gün izinli ya da görevli olanlar) dışında herkes çıkar; karşılığında alınacak uygun nöbet yoksa karşılıksız
+   devir istenebilir. */
 function ndOnbellek(f) {
   const g = gzToday();
   let C = f._c;
@@ -555,7 +574,12 @@ function ndAdaylar(A, ay) {
   ay = ay || gzToday().slice(0, 7);
   return ecUyeler().filter(u => !u.gizli && ecAktif(u, ay) && u.key !== A.key && u.kulId && ndAyniGrup(A, u));
 }
-/* bir nöbet için kişi kişi uygun (ok) ve yalnız gün aşırı sınırını aşan (ga) karşı nöbetler */
+/* acil durumda u, ta nöbetini karşılıksız alabilir mi (yalnız esnetilebilen kurallar aşılıyor) */
+const ndTekOlur = (a, ta, u) => {
+  const K = ndKontrol({ a, ta, b: u.key, tb: "", acil: {} });
+  return K.E.length === (K.GA || []).length;
+};
+/* bir nöbet için kişi kişi uygun (ok) ve yalnız acil durumda alınabilecek (ga) karşı nöbetler; tek: karşılıksız alabilir */
 function ndTaSonuc(f, ta) {
   const C = ndOnbellek(f);
   if (C.r.has(ta)) return C.r.get(ta);
@@ -569,9 +593,10 @@ function ndTaSonuc(f, ta) {
         if (y.t === ta) continue;
         const K = ndKontrol({ a: A.key, ta, b: u.key, tb: y.t, acil: null });
         if (!K.E.length) ok.push(y);
-        else if (K.E.length === (K.GA || []).length) ga.push(y);
+        else if (K.E.length === (K.GA || []).length) ga.push({ ...y, ne: K.GA });
       }
-      if (ok.length || ga.length) R.set(u.key, { u, ok, ga });
+      const tek = ndTekOlur(A.key, ta, u);
+      if (ok.length || ga.length || tek) R.set(u.key, { u, ok, ga, tek });
     }
   C.r.set(ta, R);
   return R;
@@ -585,7 +610,7 @@ function ndTaDurum(f, ta) {
   if (C.r.has(ta)) {
     for (const r of C.r.get(ta).values()) {
       if (r.ok.length) ok = true;
-      if (r.ga.length) ga = true;
+      if (r.ga.length || r.tek) ga = true;
     }
   } else {
     const A = ecUyeler().find(x => x.key === f.a);
@@ -600,6 +625,7 @@ function ndTaDurum(f, ta) {
           }
           if (K.E.length === (K.GA || []).length) ga = true;
         }
+    if (A && !ok && !ga) ga = ndAdaylar(A, ta.slice(0, 7)).some(u => ndTekOlur(A.key, ta, u));
   }
   const r = { ok, ga };
   C.d.set(ta, r);
@@ -610,7 +636,7 @@ function ndFormHTML() {
   if (!f) return "";
   const U = ecUyeler().filter(u => !u.gizli),
     ben = ndBen(),
-    acG = !!f.acilGoster,
+    acG = !!f.acilGoster, // acil durum açık
     C = ndOnbellek(f);
   const tum = f.a ? ndSecC(C, f.a) : [],
     A = tum.filter(x => {
@@ -625,27 +651,23 @@ function ndFormHTML() {
     f.ta = "";
     f.b = "";
     f.tb = "";
-    f.acil = null;
   }
   const R = f.ta ? ndTaSonuc(f, f.ta) : new Map(),
-    kisi = [...R.values()].filter(r => r.ok.length || (acG && r.ga.length));
+    kisi = [...R.values()].filter(r => r.ok.length || (acG && (r.ga.length || r.tek)));
   if (f.b && !kisi.some(r => r.u.key === f.b)) {
     f.b = "";
     f.tb = "";
-    f.acil = null;
   }
   const rB = f.b ? R.get(f.b) : null,
     Bok = rB ? rB.ok : [],
     Bga = rB && acG ? rB.ga : [];
-  if (f.tb && ![...Bok, ...Bga].some(x => x.t === f.tb)) {
-    f.tb = "";
-    f.acil = null;
-  }
-  const gaVar = gizliGa || [...R.values()].some(r => r.ga.length);
-  const K0 = f.a && f.ta && f.b && f.tb ? ndKontrol({ ...f, acil: null }) : null,
-    gaY = !!(K0 && K0.E.length && K0.E.length === (K0.GA || []).length),
-    ac = gaY && !!f.acil,
-    K = K0 && ac ? ndKontrol(f) : K0,
+  const tek = !!(rB && acG && rB.tek);
+  if (f.tb && !(f.tb === ND_TEK ? tek : [...Bok, ...Bga].some(x => x.t === f.tb))) f.tb = "";
+  const K0 = f.a && f.ta && f.b && f.tb ? ndKontrol({ ...ndIstek(f), acil: f.tb === ND_TEK ? {} : null }) : null,
+    gaY = !!(K0 && (f.tb === ND_TEK || K0.E.length) && K0.E.length === (K0.GA || []).length),
+    ac = gaY && acG && !!f.acil,
+    /* karşılıksız devir hiçbir kuralı aşmasa da acildir: gerekçesiz gitmez */
+    K = K0 && ac ? (K => (ndAcilOk(f) ? K : { ...K, E: K.E.length ? K.E : ["Gerekçe yazılmadı."] }))(ndKontrol(ndIstek(f))) : K0,
     bA = U.find(u => u.key === f.b);
   const op = (x, sec, ek) =>
     `<option value="${x.t}"${sec === x.t ? " selected" : ""}>${esc(ndTR(x.t))} ${EC_GUN[ecWd(x.t)]} · ${x.p.b}–${x.p.t}${ek || ""}</option>`;
@@ -653,17 +675,18 @@ function ndFormHTML() {
     const d = ndTaDurum(f, x.t);
     return d.ok ? "" : " · yalnız acil";
   };
-  return `<div class="ec-f nd-f" id="nd-f"><div class="ec-fh"><b>Nöbet değişim talebi</b><span style="flex:1"></span><button type="button" class="ec-x" data-act="ndKapat" aria-label="Kapat">×</button></div>
+  return `<div class="ec-f nd-f${acG ? " acil" : ""}" id="nd-f"><div class="ec-fh"><b>Nöbet değişim talebi</b><span style="flex:1"></span><button type="button" class="ec-x" data-act="ndKapat" aria-label="Kapat">×</button></div>
+   <button type="button" class="nd-acb${acG ? " on" : ""}" data-act="ndAcilGoster" aria-pressed="${acG}"><span class="nd-acx" aria-hidden="true">${acG ? "✓" : "!"}</span><span><b>Acil durum</b><small>${acG ? "Nöbetin önceki ya da sonraki gününde nöbetli olanlar dışında herkese istek gönderebilirsiniz. Kapatmak için yeniden basın." : "Uygun kişi yoksa basın: önceki ya da sonraki gün nöbetli olanlar dışında herkese istek gönderilebilir."}</small></span></button>
    <div class="nd-fr"><label class="fld"><span>Talep eden</span><b class="nd-ben">${esc(ben ? ben.ad : "—")}</b></label>
-    <label class="fld"><span>Vermek istediğim nöbet</span><select class="in" data-ndf="ta"${f.a && A.length ? "" : " disabled"}><option value="">${!f.a ? "Önce kişiyi seçin" :  !tum.length ? (yayinTaslak(ndEk(gzToday(), 92)) ? "Yayınlanmış listede nöbet yok" : "Önümüzdeki 3 ayda nöbet yok") : A.length ? "Seçin" : "Kurallara uygun değişimi olan nöbetiniz yok"}</option>${A.map(x => op(x, f.ta, acG ? taAcil(x) : "")).join("")}</select></label></div>
-   <div class="nd-fr"><label class="fld"><span>Kiminle</span><select class="in" data-ndf="b"${f.ta && kisi.length ? "" : " disabled"}><option value="">${!f.ta ? "Önce vereceğiniz nöbeti seçin" : kisi.length ? "Seçin" : "Bu nöbet için uygun kişi yok"}</option>${kisi.map(r => `<option value="${esc(r.u.key)}"${f.b === r.u.key ? " selected" : ""}>${esc(r.u.ad)}${r.u.unvan ? " · " + esc(r.u.unvan) : ""} · ${[r.ok.length ? r.ok.length + " uygun nöbet" : "", acG && r.ga.length ? r.ga.length + " yalnız acil" : ""].filter(Boolean).join(" + ")}</option>`).join("")}</select></label>
-    <label class="fld"><span>Karşılığında alacağım nöbet</span><select class="in" data-ndf="tb"${f.b && (Bok.length || Bga.length) ? "" : " disabled"}><option value="">${!f.b ? "Önce kişiyi seçin" : Bok.length || Bga.length ? "Seçin" : "Uygun nöbet yok"}</option>${Bok.map(x => op(x, f.tb)).join("")}${Bga.length ? `<optgroup label="Yalnız acil durumda (gün aşırı sınırını aşar)">${Bga.map(x => op(x, f.tb, " · acil")).join("")}</optgroup>` : ""}</select></label></div>
-   <p class="muted nd-filt">Listelerde yalnız kurallara uyan seçenekler çıkar: aynı nöbet grubu, izin/rapor çakışması yok, art arda nöbet yok, en az 11 saat dinlenme, ayda en fazla 2 gün aşırı (ay geçişindeki gün aşırı sayılmaz ama ardından gelen nöbet gün aşırı olamaz).${gaVar ? ` <button type="button" class="lk-link" data-act="ndAcilGoster" aria-pressed="${acG}">${acG ? "Acil seçenekleri gizle" : "Acil durum: gün aşırı sınırını aşan seçenekleri de göster"}</button>` : ""}</p>
-   <label class="fld" style="margin:0"><span>Gerekçe (isteğe bağlı)</span><input class="in" data-ndf="not" value="${esc(f.not || "")}" placeholder="ör. ailevi durum, eğitim, sağlık randevusu" maxlength="200"></label>
-   ${gaY ? ndAcilHTML(f, K0, ac) : K ? (K.E.length ? `<ul class="nd-e">${K.E.map(e => `<li>${esc(e)}</li>`).join("")}</ul><p class="nd-not">Bu değişim kurallara uymadığı için talep oluşturulamaz.</p>` : `<p class="nd-uy">✓ Kurallara uygun: art arda nöbet yok, dinlenme en az 11 saat, ayda en fazla 2 gün aşırı.</p>`) + (K.W.length ? `<ul class="nd-w">${K.W.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "") : ""}
+    <label class="fld"><span>Vermek istediğim nöbet</span><select class="in" data-ndf="ta"${f.a && A.length ? "" : " disabled"}><option value="">${!f.a ? "Önce kişiyi seçin" :  !tum.length ? (yayinTaslak(ndEk(gzToday(), 92)) ? "Yayınlanmış listede nöbet yok" : "Önümüzdeki 3 ayda nöbet yok") : A.length ? "Seçin" : gizliGa ? "Uygun değişim yok · acil durumu deneyin" : "Kurallara uygun değişimi olan nöbetiniz yok"}</option>${A.map(x => op(x, f.ta, acG ? taAcil(x) : "")).join("")}</select></label></div>
+   <div class="nd-fr"><label class="fld"><span>Kiminle</span><select class="in" data-ndf="b"${f.ta && kisi.length ? "" : " disabled"}><option value="">${!f.ta ? "Önce vereceğiniz nöbeti seçin" : kisi.length ? "Seçin" : "Bu nöbet için uygun kişi yok"}</option>${kisi.map(r => `<option value="${esc(r.u.key)}"${f.b === r.u.key ? " selected" : ""}>${esc(r.u.ad)}${r.u.unvan ? " · " + esc(r.u.unvan) : ""} · ${[r.ok.length ? r.ok.length + " uygun nöbet" : "", acG && r.ga.length ? r.ga.length + " yalnız acil" : "", !r.ok.length && !r.ga.length ? "karşılıksız alabilir" : ""].filter(Boolean).join(" + ")}</option>`).join("")}</select></label>
+    <label class="fld"><span>Karşılığında alacağım nöbet</span><select class="in" data-ndf="tb"${f.b && (Bok.length || Bga.length || tek) ? "" : " disabled"}><option value="">${!f.b ? "Önce kişiyi seçin" : Bok.length || Bga.length || tek ? "Seçin" : "Uygun nöbet yok"}</option>${tek ? `<option value="${ND_TEK}"${f.tb === ND_TEK ? " selected" : ""}>Karşılıksız devret</option>` : ""}${Bok.map(x => op(x, f.tb)).join("")}${Bga.length ? `<optgroup label="Yalnız acil durumda (olağan kuralları aşar)">${Bga.map(x => op(x, f.tb, " · acil")).join("")}</optgroup>` : ""}</select></label></div>
+   <p class="muted nd-filt">${acG ? "O gün izinli ya da görevli olanlar ile bir önceki veya sonraki gün nöbetli olanlar çıkmaz. Olağan kuralları aşan seçenekler “yalnız acil” diye işaretlidir." : "Listelerde yalnız kurallara uyan seçenekler çıkar: aynı nöbet grubu, izin ve onaylı boş gün çakışması yok, art arda nöbet yok, ayda en fazla 2 gün aşırı, 6 günlük pazar izni tam."}</p>
+   ${ac ? "" : `<label class="fld" style="margin:0"><span>Gerekçe (isteğe bağlı)</span><input class="in" data-ndf="not" value="${esc(f.not || "")}" placeholder="ör. ailevi durum, eğitim, sağlık randevusu" maxlength="200"></label>`}
+   ${ac ? ndAcilHTML(f, K0) : K ? (K.E.length ? `<ul class="nd-e">${K.E.map(e => `<li>${esc(e)}</li>`).join("")}</ul><p class="nd-not">Bu değişim kurallara uymadığı için talep oluşturulamaz.</p>` : `<p class="nd-uy">✓ Kurallara uygun: art arda nöbet yok, dinlenme en az 11 saat, ayda en fazla 2 gün aşırı.</p>`) + (K.W.length ? `<ul class="nd-w">${K.W.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "") : ""}
    <div class="adder" style="margin:0"><button type="button" class="btn pri" data-act="ndGonder"${K && !K.E.length ? "" : " disabled"}>${ac ? "Acil talebi gönder" : "Talebi gönder"}</button><button type="button" class="btn" data-act="ndKapat">Vazgeç</button></div>
    <p class="nd-yol">Talep önce karşı tarafa${bA ? ` (${esc(bA.ad)})` : ""} gider; kabul ederse son onaya${(() => {
-     const n = ndOnayAd({ a: f.a, b: f.b, ...(ac ? { acil: f.acil } : {}) });
+     const n = ndOnayAd({ a: f.a, b: f.b, ...(ac ? { acil: { yon: !!(K.GI || K0.GI || []).length } } : {}) });
      return n ? ` (${esc(n)})` : "";
    })()} düşer, onaylanınca çizelgeye işlenir. Listede yalnız kendi nöbet grubunuzdan${(() => {
      const a = U.find(x => x.key === f.a);
@@ -674,7 +697,7 @@ GIRACT.ndAcilGoster = () => {
   const f = S.ndF;
   if (!f) return;
   f.acilGoster = !f.acilGoster;
-  if (!f.acilGoster) f.acil = null;
+  f.acil = f.acilGoster ? { gerekce: (f.acil && f.acil.gerekce) || "" } : null;
   render();
 };
 /* nöbeti olmayan yönetici (ana yetkili) ya da son onaylayan: talepleri izler, kendisi talep açmaz */
@@ -754,7 +777,7 @@ function ndHTML(o) {
     h += `<p class="nd-yol">Talebi yalnız kişinin kendisi, çizelgenin üstündeki <b>⇄ Nöbet değişim talebi</b> düğmesiyle ve kendi nöbet grubundan biriyle oluşturur (sağlık personeli sağlık personeliyle, ambulans şoförü ambulans şoförüyle). Talep önce değişilecek kişiye, kabul ederse son onaya${(() => {
       const x = ndOnayAd();
       return x ? ` (${esc(x)})` : "";
-    })()} düşer; onaylanınca çizelgeye işlenir. Art arda nöbete, 11 saatten kısa dinlenmeye ya da ayda 2'den fazla gün aşırıya ya da ay geçişindeki gün aşırının ardından ikinci bir gün aşırıya yol açan talep oluşturulamaz; gün aşırı sınırını aşan acil talebi yalnız yönetici onaylayabilir.</p>`;
+    })()} düşer; onaylanınca çizelgeye işlenir. Art arda nöbete ya da 11 saatten kısa dinlenmeye yol açan talep oluşturulamaz. Gün aşırı sınırını, 6 günlük pazar iznini ya da onaylı boş günü aşan talep yalnız “Acil durum” ile ve gerekçesiyle gönderilir; gün aşırı sınırını aşanı yalnız yönetici onaylayabilir.</p>`;
   if (adm && !o.kompakt) h += ndOnaySecHTML();
   if (S.ndF && !o.oniz) h += ndFormHTML();
   else if (yeni && o.kompakt && !o.uygulama)
@@ -968,13 +991,56 @@ Object.assign(GIRACT, {
     const f = S.ntF,
       A = ntAyBilgi();
     if (!f || !A.acik || !S._cw || ND_ON || !ndBen()) return;
-    const t = b.dataset.t;
+    const t = b.dataset.t,
+      k = f.sec || "";
     if (!t || t.slice(0, 7) !== A.ay || ntKararli(ntGet(A.ay, f.kim)).has(t)) return;
-    f.gunler.has(t) ? f.gunler.delete(t) : f.gunler.add(t);
+    /* başka türde seçili güne dokunmak türünü değiştirir, aynı türdekine dokunmak seçimi kaldırır */
+    if (f.gunler.has(t) && (f.maz[t] || "") === k) {
+      f.gunler.delete(t);
+      delete f.maz[t];
+    } else {
+      f.gunler.add(t);
+      f.maz[t] = k;
+    }
     f.kirli = true;
     const y = window.scrollY;
     render();
     window.scrollTo({ top: y });
+  },
+  /* dokunulacak günlerin türü: yıllık izin ya da mazeret. "bos": mazeret henüz seçilmedi; önce günleri, sonra türü seçen kişinin
+     günleri de o türe geçer. "Mazeretsiz"i kendisi seçtiyse o günler öyle kalır */
+  ntTurSec(b) {
+    const f = S.ntF,
+      k = b.dataset.k === "bos" ? undefined : b.dataset.k;
+    if (!f || (k !== undefined && !Object.hasOwn(NT_TUR, k))) return;
+    if (f.sec === undefined && k) {
+      const r = ntGet(f.ay, f.kim),
+        eski = new Set((r && r.gunler) || []),
+        L = [...f.gunler].filter(t => !eski.has(t) && !f.maz[t]).sort();
+      L.forEach(t => (f.maz[t] = k));
+      if (L.length) toast(`Seçtiğiniz ${L.map(t => +t.slice(8)).join(", ")} ${AYLAR[+f.ay.slice(5) - 1]} de “${NT_TUR[k].ad}” oldu.`);
+    }
+    S.ntSec = f.sec = k;
+    const y = window.scrollY;
+    render();
+    window.scrollTo({ top: y });
+  },
+  /* pazar tek nöbeti listesinden çık / geri dön (iki dokunuş) */
+  pzDegis() {
+    const ben = ndBen();
+    if (!pzVar(ben) || ND_ON || !S._cw) return;
+    if (S.arm !== "pz") {
+      S.arm = "pz";
+      render();
+      return;
+    }
+    S.arm = null;
+    const pazarYok = !ben.pazarYok,
+      o = { ...((S.ekU || new Map()).get(ben.key) || (ben.kul ? { kul: ben.kulId } : {})), pazarYok, id: ben.key };
+    S.ekU.set(ben.key, o);
+    enqueue("ekipUye/" + ben.key, () => S.db.doc("ekipUye/" + ben.key).set(ben.kul ? { kul: ben.kulId, pazarYok } : { pazarYok }, { merge: true }));
+    render();
+    toast(pazarYok ? "Pazar listesinden çıktınız. Bundan sonra kurulacak aylarda geçerli." : "Pazar listesine döndünüz. Bundan sonra kurulacak aylarda sıranız gelince yazılırsınız.");
   },
   ntKaydet() {
     const f = S.ntF,
@@ -992,7 +1058,8 @@ Object.assign(GIRACT, {
         kr = ntKararli(eski),
         /* karar verilmiş günler talepten çıkarılamaz */
         gunler = [...new Set([...x.gunler, ...kr])].filter(t => t.slice(0, 7) === x.ay).sort(),
-        not = String(x.not || f.not || "")
+        maz = Object.fromEntries(gunler.map(t => [t, kr.has(t) ? ntTur(eski, t) : x.maz[t] || ""]).filter(g => g[1])),
+        not = String(x.not || "")
           .trim()
           .slice(0, 300);
       if (!gunler.length) {
@@ -1003,18 +1070,14 @@ Object.assign(GIRACT, {
         toast(`${ad} talepleri kapandı; o ay için nöbet değişimi isteyin.`);
         return;
       }
-      if (not.length < 3) {
-        toast("Gerekçe zorunlu: neden boş gün istediğinizi yazın (ör. sınav).");
-        return;
-      }
       W.push({
         ay: x.ay,
         id: ntId(x.ay, ben.key),
-        v: { uye: ben.key, ad: ben.ad, ay: x.ay, gunler, not, zaman: k.zaman, kul: { id: k.id, ad: k.ad }, ...(eski && eski.sonuc ? { sonuc: eski.sonuc } : {}) }
+        v: { uye: ben.key, ad: ben.ad, ay: x.ay, gunler, maz, not, zaman: k.zaman, kul: { id: k.id, ad: k.ad }, ...(eski && eski.sonuc ? { sonuc: eski.sonuc } : {}) }
       });
     }
     if (!W.length) {
-      toast(f.gunler.size ? "Değişiklik yok; talebiniz zaten kayıtlı." : "Önce takvimden boş kalmak istediğiniz günleri seçin.");
+      toast(f.gunler.size ? "Değişiklik yok; talebiniz zaten kayıtlı." : "Önce takvimden günleri seçin.");
       return;
     }
     for (const { id, v } of W) {
@@ -1022,20 +1085,17 @@ Object.assign(GIRACT, {
       enqueue("nobetTalep/" + id, () => (v ? S.db.doc("nobetTalep/" + id).set(v) : S.db.doc("nobetTalep/" + id).delete()));
     }
     S.ntDr = new Map();
-    S.ntNot = "";
+    S.ntSec = f.sec = undefined;
     f.kirli = false;
     render();
     const yazilan = W.filter(x => x.v);
-    toast(yazilan.length ? `${yazilan.map(x => ntAyAd(x.ay)).join(", ")} talebiniz onaya gönderildi.` : "Talebiniz geri çekildi.");
+    toast(yazilan.length ? `${yazilan.map(x => ntAyAd(x.ay)).join(", ")} talebiniz kaydedildi.` : "Talebiniz geri çekildi.");
   },
   ntAyGit(b) {
     const A = ntAyBilgi(),
       f = S.ntF;
     S.ntDr = S.ntDr || new Map();
-    if (f && f.kirli) {
-      S.ntDr.set(f.ay, f);
-      S.ntNot = f.not;
-    }
+    if (f && f.kirli) S.ntDr.set(f.ay, f);
     S.ntAy = ntAyEk(A.ay, +b.dataset.d);
     S.ntF = S.ntDr.get(S.ntAy) || null;
     S.ntDr.delete(S.ntAy);
@@ -1058,7 +1118,8 @@ Object.assign(GIRACT, {
     const A = ntAyBilgi(),
       ben = ndBen(),
       r = ben && ntGet(A.ay, ben.key);
-    if (!r || ND_ON || !S._cw || !A.acik || !ntBekleyen(r).length) return;
+    /* karar verilmemiş gün, talep süresi dolduktan sonra da geri çekilebilir */
+    if (!r || ND_ON || !S._cw || !ntBekleyen(r).length) return;
     if (S.arm !== "nt:sil") {
       S.arm = "nt:sil";
       render();
@@ -1070,6 +1131,7 @@ Object.assign(GIRACT, {
     if (kr.size) {
       /* karar verilmiş günler kayıtta kalır, yalnız bekleyenler geri çekilir */
       const v = { ...d, gunler: r.gunler.filter(t => kr.has(t)) };
+      if (v.maz) v.maz = Object.fromEntries(Object.entries(v.maz).filter(([t]) => kr.has(t)));
       S.ntL.set(id, { id, ...v });
       enqueue("nobetTalep/" + id, () => S.db.doc("nobetTalep/" + id).set(v));
     } else {
@@ -1086,13 +1148,6 @@ Object.assign(GIRACT, {
     N.tlp = !N.tlp;
     N.err = "";
     render();
-  },
-  ndAcil() {
-    const f = S.ndF;
-    if (!f) return;
-    f.acil = f.acil ? null : { gerekce: "" };
-    render();
-    if (f.acil) requestAnimationFrame(() => document.querySelector("[data-ndacil]")?.focus());
   },
   ndBol() {
     S.ndBolAc = !S.ndBolAc;
@@ -1130,11 +1185,13 @@ Object.assign(GIRACT, {
       return;
     }
     /* değişim talebini herkes okur: taslak günün nöbeti oradan öğrenilmesin */
-    if (yayinTaslak(f.ta) || yayinTaslak(f.tb)) {
+    const q = ndIstek(f);
+    if (yayinTaslak(q.ta) || yayinTaslak(q.tb)) {
       toast("Henüz yayınlanmamış bir ayın nöbeti için değişim istenemez.");
       return;
     }
-    const K = ndKontrol(f);
+    const K = ndKontrol(q);
+    if (!q.tb && !ndAcilOk(f)) K.E.push("Acil durumun gerekçesini yazın.");
     if (K.E.length) {
       toast(K.E[0]);
       render();
@@ -1152,7 +1209,7 @@ Object.assign(GIRACT, {
       pa: K.pa,
       b: B.key,
       bAd: B.ad,
-      tb: f.tb,
+      tb: q.tb,
       pb: K.pb,
       not: String(f.not || "")
         .trim()
@@ -1161,10 +1218,11 @@ Object.assign(GIRACT, {
       olusturan: { id: k.id, ad: k.ad },
       zaman: k.zaman
     };
-    if (f.acil && (K.GA || []).length && ndAcilOk(f))
+    if (f.acil && ((K.GA || []).length || !q.tb) && ndAcilOk(f))
       data.acil = {
+        yon: (K.GI || []).length > 0,
         gerekce: String(f.acil.gerekce).trim().slice(0, 300),
-        ga: K.GA.slice(0, 4),
+        ga: K.GA.slice(0, 6),
         ad: k.ad,
         zaman: k.zaman
       };
@@ -1190,7 +1248,7 @@ Object.assign(GIRACT, {
     ndYazDurum(r, { durum: "sorumlu", karsi: { ...k, kabul: true, vek: !R.karsi } });
     S.arm = null;
     render();
-    toast(r.acil ? "Kabul edildi; talep yöneticinin onayına gitti." : "Kabul edildi; talep sağlık birimi sorumlusuna gitti.");
+    toast(`Kabul edildi; talep son onaya gitti${ndOnayAd(r) ? ` (${ndOnayAd(r)})` : ""}.`);
   },
   ndKarsiRed(b) {
     const r = S.ndL && S.ndL.get(b.dataset.id);
@@ -1226,6 +1284,8 @@ Object.assign(GIRACT, {
       render();
       return;
     }
+    /* istisnayı yalnız yönetici verir */
+    if ((K.GI || []).length && !ylYonetici()) return render();
     if (!ndUygula({ ...r, pa: K.pa, pb: K.pb })) return;
     if ((K.GI || []).length) {
       const [yol, v] = ylIstisnaBelge(K.GI, r.acil && r.acil.gerekce);
@@ -1291,7 +1351,7 @@ document.addEventListener("input", e => {
     const p = document.getElementById("nd-acn");
     if (p) {
       p.textContent = ok
-        ? "✓ Gerekçe talep kartında görünecek; son onaylayan onaylamadan önce görür."
+        ? ND_ACN
         : `Gerekçeyi en az 10 karakter yazın (${n}/10).`;
       p.classList.toggle("ok", ok);
     }
@@ -1443,7 +1503,7 @@ document.addEventListener("change", e => {
     }
     ecUyeKaydet(k, u.kul ? { kul: u.kulId, [a]: v } : { [a]: v });
     render();
-    toast(`${u.ad}: ekipteki ${a === "ilk" ? "ilk" : "son"} ay ${v ? `${AYLAR[+v.slice(5) - 1]} ${v.slice(0, 4)}` : "kaldırıldı"}. Yıllık listeyi yeniden oluşturursanız payı buna göre hesaplanır.`);
+    toast(`${u.ad}: ekipteki ${a === "ilk" ? "ilk" : "son"} ay ${v ? `${AYLAR[+v.slice(5) - 1]} ${v.slice(0, 4)}` : "kaldırıldı"}. Bundan sonra kurulacak listelerde geçerlidir.`);
     return;
   }
   if (d.ecs) {

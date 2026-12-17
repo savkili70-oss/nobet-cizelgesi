@@ -2,7 +2,7 @@
    Mobil uygulama arayüzü: üst çubuk, alt menü (masaüstünde sol şerit), hesap menüsü ve ekranlar.
      Bugün    : selam, sıradaki nöbet/mesai, bu ayın özeti, yaklaşanlar, bugün çalışan ekip, izin bakiyesi
      Çizelge  : Gün (tarih şeridi + o gün çalışanlar) · Takvimim (kişinin ay takvimi) · Tablo (tam ay tablosu ve araçlar)
-     Talepler : nöbet değişim talepleri ve boş gün talebi
+     Talepler : nöbet değişimi, yıllık izin ve boş gün talepleri, pazar listesi tercihi
      İzin     : yıllık izin bakiyesi
      Yönetim  : kullanıcılar, yetkiler, toplu kurulum (yalnız yönetici)
    İş kuralları ve formlar önceki dosyalardaki işlevlerdir; burada yalnız ekran düzeni kurulur.
@@ -80,6 +80,7 @@ function uAd() {
 function uRol() {
   const c = kulCur();
   if (!c) return "";
+  if (kulBt(c)) return "BT yöneticisi";
   if (kulYon(c)) return "Yönetici";
   try {
     if (ndSorKul(c)) return "Nöbet sorumlusu";
@@ -182,6 +183,7 @@ function uAnaHTML() {
   if (tam) h += uNobetcilerHTML();
   else if (ben) h += uBenGunHTML(ben, bug);
   h += uRolKartHTML();
+  h += uTalepHatirlatHTML(ben);
   h += uGelenHTML();
   if (ben && tam) h += uSiradakiKisaHTML(ben, bug);
   if (!ben && !tam)
@@ -247,6 +249,12 @@ function uGelenHTML() {
   if (benim.length) h += `<p class="u-alt">Taleplerim · sonuç bekleniyor</p><div class="nd-l">${benim.map(ndKartHTML).join("")}</div>`;
   return h + `</section>` + (uBen() && S._cw ? ntTaleplerimHTML(uBen(), true) : "");
 }
+/* talep süresinin son 10 günü: sonraki ay için henüz talep girmemiş kişiye hatırlatma */
+function uTalepHatirlatHTML(ben) {
+  const ay = ntAyEk(gzToday().slice(0, 7), 1);
+  if (!ben || !S._cw || ND_ON || !ylGrupMu(ben) || !ntAcik(ay) || ntGet(ay, ben.key) || ntSonGun(ay) - +gzToday().slice(8) > 10) return "";
+  return `<button type="button" class="u-kart u-sira" data-act="uBosGun"><span class="u-hz-i">${uSvg(U_IC.takvim)}</span><span class="u-li-m"><strong>${ntAyAd(ay)} için izin ya da boş gün isteyin</strong><small>Son gün ${ntSonGun(ay)} ${AYLAR[+ntAyEk(ay, -1).slice(5) - 1]}. Liste, talepler toplanınca kurulur.</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
+}
 function uSiradakiKisaHTML(ben, bug) {
   let sir = null;
   for (let i = 0; i < 120 && !sir; i++) {
@@ -278,7 +286,7 @@ function uNobetlerimHTML() {
       return false;
     }
   })();
-  const eylem = `<div class="u-kh-eylem">${degis ? `<button type="button" class="u-kh-b" data-act="uDegis">${uSvg(U_IC.takas)}Değişim iste</button>` : ""}${S._cw ? `<button type="button" class="u-kh-b" data-act="uBosGun">${uSvg(U_IC.takvim)}Boş gün iste</button>` : ""}</div>`;
+  const eylem = `<div class="u-kh-eylem">${degis ? `<button type="button" class="u-kh-b" data-act="uDegis">${uSvg(U_IC.takas)}Değişim iste</button>` : ""}${S._cw ? `<button type="button" class="u-kh-b" data-act="uBosGun">${uSvg(U_IC.takvim)}İzin / boş gün</button>` : ""}</div>`;
   let h = eksik + (sir
     ? `<section class="u-kahraman ${sir.tip}" style="${kisiStil(ben.key)}"><div class="u-kh-ust"><span>${sir.tip === "nobet" ? "Sıradaki nöbetin" : "Sıradaki mesain"}</span><b>${esc(uKalan(sir.t, bug))}</b></div>
       <div class="u-kh-gun"><span class="u-kh-no">${+sir.t.slice(8, 10)}</span><div><strong>${esc(AYLAR[+sir.t.slice(5, 7) - 1])} · ${esc(U_GUN_UZ[ecWd(sir.t)])}</strong><span>${uSvg(U_IC.saat)}${esc(sir.etiket)} · ${esc(sir.saat)}</span></div></div>${eylem}</section>`
@@ -392,8 +400,10 @@ function uTakvimHTML(ben) {
     h += `<button type="button" class="u-tk-g${t === bug ? " bug" : ""}${w >= 5 || ecTatil(t) ? " hs" : ""}${x ? " " + x.tip + (x.tur ? " t-" + x.tur : "") : ""}" data-act="uTakvimGun" data-t="${t}"${tam ? "" : " disabled"} title="${esc(uTarihUzun(t))}${x ? " · " + esc(x.etiket) + (x.saat ? " " + esc(x.saat) : "") : ""}"><b>${d}</b>${x ? `<i>${esc(x.kisa)}</i>` : ""}</button>`;
   }
   h += `</div><div class="u-lej"><span><i class="u-cip nobet">N</i>Nöbet</span><span><i class="u-cip mesai">G</i>Gündüz</span><span><i class="u-cip izin t-y">Yİ</i>İzin / rapor</span><span><i class="u-cip yz">Y</i>Yazılı, gelmez</span></div></section>`;
-  const o = ecOzet(ben, ay);
-  h += `<div class="u-stat"><div><b>${o.nb}</b><span>Nöbet</span></div><div><b>${o.nbh}</b><span>Hafta sonu</span></div><div><b>${ecSa(o.pl)}</b><span>Saat</span></div><div><b>${o.izn}</b><span>İzin günü</span></div></div>`;
+  const o = ecOzet(ben, ay),
+    /* pazar tek çalışanın yazılıp gelmediği ertesi pazar da nöbet sayılır */
+    yz = Array.from({ length: n }, (_, i) => ecGun(ben.key, ecT(ay, i + 1))).filter(g => g && g.yz && !EC_YOK.includes(g.tur)).length;
+  h += `<div class="u-stat"><div><b>${o.nb}${yz ? `<small>+${yz}</small>` : ""}</b><span>Nöbet${yz ? " + pazar hakkı" : ""}</span></div><div><b>${o.nbh}</b><span>Hafta sonu</span></div><div><b>${ecSa(o.pl)}</b><span>Saat</span></div><div><b>${o.izn}</b><span>İzin günü</span></div></div>`;
   return h;
 }
 
@@ -408,9 +418,10 @@ function uTalepHTML() {
     try {
       n = ndSecenek(ben.key).length;
     } catch (_) {}
-    h += `<div class="u-hizli"><button type="button" class="u-hz" data-act="ndYeni"${n ? "" : " disabled"}><span class="u-hz-i">${uSvg(U_IC.takas)}</span><strong>Nöbet değişimi</strong><small>${n ? "Nöbetini bir arkadaşınla değiş" : "Değiştirilebilir nöbetin yok"}</small></button><button type="button" class="u-hz${S.ntAc ? " on" : ""}" data-act="ntAc" aria-expanded="${!!S.ntAc}"><span class="u-hz-i">${uSvg(U_IC.takvim)}</span><strong>Boş gün talebi</strong><small>${esc(ntAyBilgi().ad)} için</small></button></div>`;
+    h += `<div class="u-hizli"><button type="button" class="u-hz" data-act="ndYeni"${n ? "" : " disabled"}><span class="u-hz-i">${uSvg(U_IC.takas)}</span><strong>Nöbet değişimi</strong><small>${n ? "Nöbetini bir arkadaşınla değiş" : "Değiştirilebilir nöbetin yok"}</small></button><button type="button" class="u-hz${S.ntAc ? " on" : ""}" data-act="ntAc" aria-expanded="${!!S.ntAc}"><span class="u-hz-i">${uSvg(U_IC.takvim)}</span><strong>Yıllık izin / boş gün</strong><small>${esc(ntAyBilgi().ad)} için</small></button></div>`;
     if (S.ntAc) h += ntPanelHTML();
     h += ntTaleplerimHTML(ben);
+    h += pzKartHTML(ben);
   }
   h += ndHTML(tam ? { uygulama: true } : { kompakt: true, uygulama: true }) || "";
   if (!h)
@@ -460,10 +471,10 @@ nbPageHTML = function () {
 /* ---------- üst çubuk, alt menü, hesap menüsü ---------- */
 const U_BASLIK = {
   ana: ["Ana sayfa", "Bugünün nöbetçileri ve bekleyen işler"],
-  hazirla: ["Liste hazırlama", "Yıllık liste, talep onayları ve denetim"],
+  hazirla: ["Liste hazırlama", "Ayın listesi, talepler ve denetim"],
   nobetlerim: ["Nöbetlerim", "Yaklaşan nöbetler ve ay takvimi"],
   cizelge: ["Nöbet çizelgesi", "Gün, ay ve yıl görünümü"],
-  talep: ["Talepler", "Nöbet değişimi ve boş gün istekleri"],
+  talep: ["Talepler", "Nöbet değişimi, yıllık izin ve boş gün"],
   izin: ["Yıllık izin", "Hak edilen, kullanılan ve kalan günler"],
   yonetim: ["Yönetim", "Kullanıcılar, gruplar ve yetkiler"]
 };
@@ -473,7 +484,7 @@ function uYanUst(L, bt, n) {
     d = (c, act, ek, ic, ad, say) => `<button type="button" class="ys-d ${c}" data-act="${act}"${ek}>${uSvg(ic, 2.1)}<span>${ad}</span>${say ? `<kbd>${say}</kbd>` : ""}</button>`;
   let h = `<button type="button" class="ys-m" data-act="nbUst"><span class="ab-marka">${uSvg(U_IC.nobetlerim, 2.1)}</span><span><small>SAĞLIK BİRİMİ</small><b>Nöbet Çizelgesi</b></span></button>`;
   if (var_("hazirla")) h += `<div class="ys-h">${d("yes", "uSekme", ' data-s="hazirla"', U_IC.takvim, "Onaylar", bt + n)}${d("mav", "uYerDegis", "", U_IC.takas, "Değiştir")}</div>`;
-  else if (uBen() && S._cw) h += `<div class="ys-h">${d("yes", "uBosGun", "", U_IC.takvim, "Boş gün")}${d("mav", "uDegis", "", U_IC.takas, "Değişim")}</div>`;
+  else if (uBen() && S._cw) h += `<div class="ys-h">${d("yes", "uBosGun", "", U_IC.takvim, "İzin iste")}${d("mav", "uDegis", "", U_IC.takas, "Değişim")}</div>`;
   return h;
 }
 function uYanAlt() {
@@ -721,11 +732,11 @@ Object.assign(GIRACT, {
 /* talep son günü (ekipAyar/genel.ntSon): nöbet sorumlusu ya da yönetici */
 document.addEventListener("change", e => {
   if (e.target.dataset.ntson === undefined || !ecYazar()) return;
-  const v = Math.max(1, Math.min(28, parseInt(e.target.value, 10) || 25));
+  const v = Math.max(1, Math.min(28, parseInt(e.target.value, 10) || NT_SON));
   S.ekA = { ...(S.ekA || {}), ntSon: v };
   enqueue("ekipAyar/genel", () => S.db.doc("ekipAyar/genel").set({ ntSon: v }, { merge: true }));
   render();
-  toast(`Boş gün talepleri artık her ayın ${v}'ine kadar açık.`);
+  toast(`Sonraki ayın talepleri artık her ayın ${v}. gününe kadar toplanır.`);
 });
 
 /* ---------- Ana sayfaya role göre kartlar ---------- */
@@ -737,9 +748,10 @@ function uRolKartHTML() {
     const bt = btKuyruk().filter(r => !btKendi(r)).length,
       /* yayın uyarısı simgedeki sayıya girer ama denetim sorunu değildir: ayrı söylenir */
       ac = ylHazir() && ylYonetici() && yayinBilgi().acele,
-      kd = ylBekleyen() - bt - (ac && ylDenetim() ? 1 : 0),
+      dol = ylHazir() && ylSuresiDoldu(),
+      kd = ylBekleyen() - bt - (ac && ylDenetim() ? 1 : 0) - (dol ? 1 : 0),
       son = ylSonGun();
-    h += `<button type="button" class="u-kart u-sira hz-kisa" data-act="uSekme" data-s="hazirla"><span class="u-hz-i">${uSvg(U_IC.hazirla)}</span><span class="u-li-m"><strong>${bt ? `${bt} boş gün talebi onay bekliyor` : "Nöbet listesini hazırla"}</strong><small>${!ylHazir() ? "Kayıtlar yükleniyor…" : son ? `Liste ${ndTR(son)} tarihine kadar hazır${kd > 0 ? ` · denetimde ${kd} sorun var` : ""}${ac ? " · personelin gördüğü liste bitiyor, yayınlayın" : ""}` : "Henüz liste yok"}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
+    h += `<button type="button" class="u-kart u-sira hz-kisa" data-act="uSekme" data-s="hazirla"><span class="u-hz-i">${uSvg(U_IC.hazirla)}</span><span class="u-li-m"><strong>${dol ? `${ntAyAd(ylSiradaki())} listesi kurulabilir` : bt ? `${bt} talep karar bekliyor` : "Nöbet listesini hazırla"}</strong><small>${!ylHazir() ? "Kayıtlar yükleniyor…" : son ? `Liste ${ndTR(son)} tarihine kadar hazır${kd > 0 ? ` · denetimde ${kd} sorun var` : ""}${ac ? " · personelin gördüğü liste bitiyor, yayınlayın" : ""}` : "Henüz liste yok"}</small></span>${uSvg(U_IC.sag, 2.2)}</button>`;
   }
   if (kulYon(c)) {
     const L = kulL(),

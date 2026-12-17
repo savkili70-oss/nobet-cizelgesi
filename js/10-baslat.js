@@ -12,7 +12,7 @@ function fbAboneKapat() {
   FB_ABONE = [];
 }
 /* ---------- gün kayıtları (ekipGun) ----------
-   Yıllık listeyle kayıt sayısı büyüdü; ücretsiz planda günde 50.000 okuma sınırı var. Bu yüzden herkes her kaydı okumaz:
+   Yılda 800 kadar gün kaydı birikir; ücretsiz planda günde 50.000 okuma sınırı var. Bu yüzden herkes her kaydı okumaz:
      A = iki ay öncesinden dört ay sonrasına (her ekranın olağan ihtiyacı; değişim talebi 92 gün ileriye bakar)
      B = bütün izin günleri (izin bakiyesi)
      C = geri kalanı, gerektikçe: ekranda açılan ay ya da yıl (ekAralikYukle), listeyi düzenleyenlerde listenin tamamı (ekHazir)
@@ -102,11 +102,12 @@ function ekAralikYukle(bas, son, kati) {
   }
   return tamam;
 }
-/* listeyi düzenleyenler: motor yıl başından (pazar sırası için en az son 4 aydan) listenin sonuna kadar her kaydı görmeli */
+/* listeyi düzenleyenler: motor artı/eksi hesabının başından (pazar sırası için en az son 4 aydan) listenin sonuna kadar her kaydı görmeli */
 function ekHazir() {
+  if (S.ayGeldi === false) return false; // hesabın başı, kurulmuş aylardan bilinir
   const dort = ekAyBas(-4),
-    yil = gzToday().slice(0, 4) + "-01-01";
-  return ekAralikYukle(gzToday().slice(5, 7) === "12" || dort < yil ? dort : yil, EK_SON, true);
+    tb = ylTaban(gzToday());
+  return ekAralikYukle(dort < tb ? dort : tb, EK_SON, true);
 }
 /* her çizimde: kişinin rolüne gereken aralık dinleniyor mu (uygulama haftalarca açık kalırsa pencere ileri kayar) */
 function ekIste() {
@@ -164,15 +165,17 @@ function ekTalepTemiz(m) {
     const G = Array.isArray(r.gunler) ? r.gunler.filter(t => typeof t === "string" && EK_TRH.test(t) && t.slice(0, 7) === r.ay) : [];
     if (!Array.isArray(r.gunler) || G.length !== r.gunler.length) r.gunler = G;
     if (typeof r.not !== "string") r.not = "";
+    if (r.maz && (typeof r.maz !== "object" || Array.isArray(r.maz))) delete r.maz;
   });
   return m;
 }
 function ekDegisTemiz(m) {
   const sa = p => ({ b: EK_SAAT.test((p || {}).b) ? p.b : "", t: EK_SAAT.test((p || {}).t) ? p.t : "", nb: !!(p || {}).nb });
   m.forEach((r, id) => {
-    if (!EK_TRH.test(r.ta) || !EK_TRH.test(r.tb)) return m.delete(id);
+    /* karşılıksız (acil) değişimde tb boştur */
+    if (!EK_TRH.test(r.ta) || !(EK_TRH.test(r.tb) || (r.tb === "" && r.acil))) return m.delete(id);
     r.pa = sa(r.pa);
-    r.pb = sa(r.pb);
+    r.pb = r.tb ? sa(r.pb) : null;
   });
   return m;
 }
@@ -246,9 +249,29 @@ function fbAboneOl() {
     S.ndL = ekDegisTemiz(ekMap(snap));
     schedule();
   });
-  dinle(db.collection("nobetTalep"), snap => {
-    S.ntL = ekTalepTemiz(ekMap(snap));
-    schedule();
+  /* ok: sunucu doğruladı. Liste, önbellekteki eksik taleplerle kurulmasın */
+  const dogrulanan = (kol, ad, cb) => {
+    S[ad] = false;
+    dinle({ onSnapshot: (f, hata) => db.collection(kol).onSnapshot({ includeMetadataChanges: true }, f, hata) }, snap => {
+      const ok = !(snap.metadata && snap.metadata.fromCache),
+        ilk = S[ad] === false && ok;
+      S[ad] = S[ad] || ok;
+      if (snap.metadata && snap.metadata.fromCache && navigator.onLine === false) S[ad] = false;
+      if (!ilk && snap.docChanges && !snap.docChanges().length) return;
+      cb(snap);
+      schedule();
+    }, e => {
+      /* okunamadı: çizelge yine de açılır ama ok kalkmadığı için liste kurulamaz */
+      S.ayGeldi = true;
+      schedule();
+      if (!yetkiYok(e)) toast("Kayıtlar okunamadı" + (e && e.code ? ` (${e.code})` : "") + ". Sayfayı yenileyin.");
+    });
+  };
+  S.ayGeldi = false;
+  dogrulanan("nobetTalep", "ntOk", snap => (S.ntL = ekTalepTemiz(ekMap(snap))));
+  dogrulanan("nobetAy", "ayOk", snap => {
+    S.ayL = ekMap(snap);
+    S.ayGeldi = true;
   });
   /* yayın sınırı bilinmeden gün kayıtları istenmez. Önbellekteki ayar eski olabilir: sunucunun yanıtı kısa süre beklenir */
   S._ek = null;

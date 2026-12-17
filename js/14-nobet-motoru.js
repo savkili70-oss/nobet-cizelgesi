@@ -1,20 +1,27 @@
 /* Nöbet Çizelgesi · 14-nobet-motoru.js
    Nöbet dağıtım motoru (ekrandan ve veritabanından bağımsız; testte Node ile de çalışır: test/motor-test.mjs).
 
+   Liste AY AY kurulur (aylik): ayın talepleri toplanır, hepsi birlikte değerlendirilir, o ayın nöbetleri dağıtılır.
+
    KURALLAR
      · Her gün 2 kişi 24 saat; PAZAR günü 1 kişi tek çalışır.
      · Pazar tek çalışan, bir sonraki pazar listede yazılır ama gelmez (yz) ve o pazarı içine alan kesintisiz en az
        6 gün nöbet almaz; cumartesi ve pazartesi de hep boştur. Sıra: en uzun süredir pazar tek çalışmamış kişi.
+       Pazar listesinden çıkan kişi (pazarYok) pazar tek çalışmaz, bu izni de almaz.
      · Art arda nöbet yok. Ayda en fazla 2 gün aşırı (3-5-7 zinciri 2 sayılır); ay geçişindeki gün aşırının ardından
        gelen nöbet de gün aşırı olamaz. Bu sınır yalnız yöneticinin o kişi ve ay için verdiği istisnayla aşılır.
      · İzinli güne ve onaylanmış boş güne nöbet yazılmaz.
      · Elle yerleştirilen nöbetler (kilit) ve geçmiş günler yerinden oynamaz.
      · Tercih (kural değil): boş günün ya da iznin bir gün öncesine nöbet yazılmaz; o nöbet izin sabahı 08:00'de biter.
        Liste düzeltilirken, karar bekleyen boş gün talebinin gününe de yeni nöbet yazılmaz.
-   ADALET (hedef): yıl toplamı, hafta sonu, resmî tatil ve aylık sayılar eşit; nöbet araları düzenli (3–4 gün).
+   ADALET (hedef): sayılan nöbet = tutulan nöbet + yazılı-gelmez pazar. Aylık plan kişi başı tam sayıdır ve yıl boyunca eşit gider;
+     plandan fazla tutan ertesi ay o kadar eksik, eksik tutan fazla tutar (devir). Pazar çalışan bu yüzden gerçekte daha az nöbet tutar.
+     Hafta sonu, resmî tatil ve hafta içi günleri de yıl boyunca dengelenir; nöbet araları düzenlidir (3–4 gün).
      Yıllık izindeki kişinin payı izinli olduğu gün kadar azalır; boş gün talebi payı azaltmaz (başka gün tutar).
 
-   YÖNTEM: pazar sırası kurulur → günler sırayla doldurulur → benzetimli tavlama ile maliyet düşürülür. Rastgelelik
+   YÖNTEM (aylik): 1) pazar sırası ve 6 günlük izinler 2) kayıtlı izinler 3) talepler: yıllık izin, önemli mazeret, diğer mazeret,
+   mazeretsiz; aynı önemde sıra son aylarda talebi daha az kabul edilmiş olanındır (art arda mazeret bildirenin önceliği her ay bir
+   basamak iner) 4) benzetimli tavlama ile denge. Rastgelelik
    sabit tohumludur: aynı veriyle her cihaz aynı listeyi üretir. */
 const NM = (() => {
   const GUN = 864e5;
@@ -51,8 +58,12 @@ const NM = (() => {
     A_HG = [1, 1, 1, 1, 2];
 
   /* V: { bas, son, don, kisiler:[{key,ad,ilk,son}], nb:{t:[key]}, yz:{t:key}, izin:[[key,t]], bos:[[key,t]], istek:[[key,t]], kilit:[[key,t]],
-          tatil:[t], sinir:{"key|YYYY-AA":n}, sonTek:{key:t} }
-     bas–son: dengelenen aralık · don: son dondurulmuş gün (o gün ve öncesi değişmez) */
+          tatil:[t], sinir:{"key|YYYY-AA":n}, sonTek:{key:t}, pazarYok:[[key,"YYYY-AA"]], paysiz:[[key,"YYYY-AA"]], acil:[[key,t]],
+          devir0:{key:n}, tahmin }
+     bas–son: dengelenen aralık · don: son dondurulmuş gün (o gün ve öncesi değişmez) · pazarYok: o ay pazar listesinde olmayanlar ·
+     paysiz: ayın listesi kurulduktan sonra katılanlar (o ay borç yazılmaz) · acil: acil değişimle alınmış nöbetler (6 günlük izni
+     kısaltması kabul edilmiştir) · devir0: aralık başlamadan önceki devir ·
+     tahmin: listesi olmayan günler de sayılır (yıllık dağılım tablosu) */
   function kur(V) {
     const n0 = no(V.bas) - 28,
       N = no(V.son) + 15 - n0,
@@ -73,7 +84,10 @@ const NM = (() => {
       L: dizi(),
       H: dizi(), // boş günün / iznin bir gün öncesi
       I: dizi(), // karar bekleyen boş gün talebi
+      E: dizi(), // acil değişimle alınan nöbet
       Z: new Int16Array(N).fill(-1),
+      R: new Uint8Array(N).fill(IZIN_GUN), // yazılı-gelmez pazarın çevresinde boş kalması gereken gün (acil değişimle kısalmışsa kalan)
+      AK: dizi(), // kapalı güne denk gelen ama acil değişimle kabul edilmiş nöbet
       w: new Uint8Array(N),
       ay: new Int32Array(N),
       tat: new Uint8Array(N),
@@ -103,6 +117,7 @@ const NM = (() => {
     tek(V.izin, (p, d) => (M.K[p][d] |= K_IZIN));
     tek(V.bos, (p, d) => (M.K[p][d] |= K_BOS));
     tek(V.istek, (p, d) => (M.I[p][d] = 1));
+    tek(V.acil, (p, d) => (M.E[p][d] = M.A[p][d]));
     /* elle yerleştirilen (ya da onaylı değişimle alınan) nöbet daha yeni bir karardır: o günün onaylı boş günü artık geçmez */
     tek(V.kilit, (p, d) => {
       if (!M.A[p][d]) return;
@@ -115,6 +130,13 @@ const NM = (() => {
         if ((k.ilk && a < k.ilk) || (k.son && a > k.son)) M.K[p][d] |= K_YOK;
       }
     });
+    const aylik2 = L => {
+      const X = Array.from({ length: P }, () => new Uint8Array(ayAd.length));
+      (L || []).forEach(([k, a]) => ix.has(k) && ayAd.includes(a) && (X[ix.get(k)][ayAd.indexOf(a)] = 1));
+      return X;
+    };
+    M.PY = aylik2(V.pazarYok);
+    M.PS = aylik2(V.paysiz);
     /* sınırlar: kişi × ay gün aşırı hakkı */
     M.lim = Array.from({ length: P }, (_, p) => Uint8Array.from(ayAd, a => Math.max(2, +((V.sinir || {})[V.kisiler[p].key + "|" + a] || 2))));
     /* yazılı-gelmez: kayıttan; kaydı olmayan pazarda bir önceki pazarın tek çalışanı */
@@ -130,7 +152,21 @@ const NM = (() => {
       }
     }
     for (let p = 0; p < P; p++) arifeKur(M, p);
-    hedef(M);
+    /* acil değişimle alınan nöbet 6 günlük izni (kendisininkini ya da pazarı üstlendiyse ertesi haftakini) kısaltmışsa bu kabul
+       edilmiştir: denetim yeniden sormaz, hak yine sayılır. Kabul yalnız bugünkü hâl içindir; izin bundan kısa olamaz */
+    for (let d = 7; d < N; d++) {
+      const p = M.Z[d];
+      if (p < 0) continue;
+      let a = 1,
+        b = 1;
+      while (a <= IZIN_GUN && d - a >= 0 && !M.A[p][d - a]) a++;
+      while (b <= IZIN_GUN && d + b < N && !M.A[p][d + b]) b++;
+      const E = M.E[p],
+        acil = E[d - 7] || E[d] || (a <= IZIN_GUN && E[d - a]) || (b <= IZIN_GUN && d + b < N && E[d + b]);
+      if (!acil || !(M.A[p][d] || a === 1 || b === 1 || a + b - 1 < IZIN_GUN)) continue;
+      M.R[d] = M.A[p][d] ? 0 : a + b - 1;
+      for (let k = YZ_BAS; k <= YZ_SON; k++) if (d + k < N && M.A[p][d + k]) M.AK[p][d + k] = 1;
+    }
     araKur(M);
     return M;
   }
@@ -172,35 +208,139 @@ const NM = (() => {
       const K = M.K[p];
       for (let d = 0; d < M.N; d++) K[d] &= ~K_ARA;
       for (let d = 0; d < M.N; d++)
-        if (M.Z[d] === p) for (let k = YZ_BAS; k <= YZ_SON; k++) if (d + k >= 0 && d + k < M.N) K[d + k] |= K_ARA;
+        if (M.Z[d] === p) for (let k = YZ_BAS; k <= YZ_SON; k++) if (d + k >= 0 && d + k < M.N && !M.AK[p][d + k]) K[d + k] |= K_ARA;
       for (let d = 0; d < M.N; d++) {
         M.PZ[p][d + 1] = M.PZ[p][d] + (M.Z[d] === p ? 1 : 0);
         M.PI[p][d + 1] = M.PI[p][d] + (K[d] & (K_IZIN | K_YOK) ? 1 : 0);
       }
     }
+    hedef(M); // pazar hakkı el değiştirince herkesin tutacağı sayı da değişir
   }
-  /* x ve y ardışık nöbetleri arasında yazılı-gelmez pazar var ve boşluk IZIN_GUN günden kısa mı */
-  const izinKisa = (M, p, x, y) => y - x <= IZIN_GUN && M.PZ[p][y] - M.PZ[p][x] > 0;
-  /* adil pay: her günün nöbeti o gün çalışabilecek (izinli olmayan) kişilere eşit bölünür */
+  /* x ve y ardışık nöbetleri arasında yazılı-gelmez pazar var ve boşluk gerekenden (M.R, olağan IZIN_GUN) kısa mı */
+  const izinKisa = (M, p, x, y) => {
+    if (y - x > IZIN_GUN || M.PZ[p][y] - M.PZ[p][x] <= 0) return false;
+    let s = x;
+    while (M.Z[s] !== p) s++;
+    return y - x - 1 < M.R[s];
+  };
+  const cizelge = (P, n) => Array.from({ length: P }, () => new Float64Array(n));
+  const musait = (M, p, d) => !(M.K[p][d] & (K_IZIN | K_YOK));
+  /* d pazarında yazılı-gelmez sayılan kişi. Hak çalışılan pazarla kazanılmıştır: o gün izinli ya da raporlu olmak silmez */
+  const yzSayilan = (M, d) => (M.Z[d] >= 0 && !(M.K[M.Z[d]][d] & K_YOK) ? M.Z[d] : -1);
+  /* ---------- adil pay ve devir ----------
+     Her gün 2 kişi yazılıdır: pazar günü biri çalışır, bir önceki pazarın çalışanı yazılır ama gelmez; ikisi de sayılır.
+       plan[p][ay]  : o ay yazılacağı sayı (tam sayı). Günün yazılı yeri o gün ekipte ve izinsiz olanlara eşit bölünür, yıl başından beri
+                      biriken küsurat en çok birikene verilir: yıl sonunda kimse ötekinden 1'den fazla ayrılmaz
+       devir[p]     : açık aydan önce yazıldığı sayı − planı. Fazlası ilk açık ayda düşülür, eksiği eklenir (bir ayda en çok DEVIR_AY)
+       hA[p][ay]    : gerçekte tutacağı nöbet = plan − devir − yazılı-gelmez pazarları */
+  const DEVIR_AY = 3;
   function hedef(M) {
-    const s = () => new Float64Array(M.P);
-    M.hT = s();
+    const { P, w, ay, ilk, sonI, don } = M,
+      A = M.ayAd.length,
+      /* ilk açık ay: içinde değiştirilebilecek gün olan ilk ay. Öncesi gerçekleşmiş sayılır */
+      acik = don + 1 > sonI ? A : ay[Math.max(ilk, don + 1)],
+      pay = cizelge(P, A),
+      say = cizelge(P, A),
+      yz = cizelge(P, A),
+      top = new Float64Array(A);
+    for (let d = ilk; d <= sonI; d++) {
+      const a = ay[d],
+        y = w[d] === 6 ? yzSayilan(M, d) : -1;
+      let n = 0,
+        U = 0;
+      for (let p = 0; p < P; p++) {
+        if (M.A[p][d]) {
+          n++;
+          say[p][a]++;
+        }
+        if (musait(M, p, d) && !M.PS[p][a]) U++;
+      }
+      if (y >= 0) yz[y][a]++;
+      if (!U) continue;
+      const yer = a < acik || d <= don ? n + (y >= 0 ? 1 : 0) : M.V.tahmin && M.Z[d] < 0 ? 2 : M.gerek[d] + (y >= 0 ? 1 : 0);
+      top[a] += yer;
+      for (let p = 0; p < P; p++) if (musait(M, p, d) && !M.PS[p][a]) pay[p][a] += yer / U;
+    }
+    const plan = cizelge(P, A),
+      hedefN = cizelge(P, A),
+      hA = cizelge(P, A),
+      devir = new Float64Array(P),
+      bir = new Float64Array(P), // birikmiş pay − birikmiş plan
+      S = [...Array(P).keys()];
+    for (let a = 0; a < A; a++) {
+      if (!top[a]) continue;
+      let kal = Math.round(top[a]);
+      for (const p of S) {
+        bir[p] += pay[p][a];
+        plan[p][a] = Math.max(0, Math.floor(bir[p] + 1e-6));
+        kal -= plan[p][a];
+      }
+      const kusur = p => Math.round((bir[p] - plan[p][a]) * 1e6),
+        /* tam eşitlikte sıra her yıl bir kişi kayar: fazlalık hep listenin başındakilere düşmesin */
+        kay = p => (p + +M.V.bas.slice(0, 4)) % P,
+        sira = S.filter(p => pay[p][a] > 0).sort((x, y) => kusur(y) - kusur(x) || kay(x) - kay(y));
+      for (let i = 0; kal > 0 && sira.length; i++, kal--) plan[sira[i % sira.length]][a]++;
+      for (let i = sira.length - 1; kal < 0 && i >= 0; i--) if (plan[sira[i]][a]) plan[sira[i]][a]--, kal++;
+      for (const p of S) bir[p] -= plan[p][a];
+    }
+    M.hT = new Float64Array(P);
+    for (const p of S) {
+      let dv = +((M.V.devir0 || {})[M.V.kisiler[p].key] || 0);
+      for (let a = 0; a < A; a++) {
+        if (a === acik) devir[p] = dv;
+        if (a < acik) {
+          dv += say[p][a] + yz[p][a] - plan[p][a];
+          hedefN[p][a] = say[p][a] + yz[p][a];
+          hA[p][a] = say[p][a];
+        } else {
+          /* o ay hiç çalışamayacak kişinin devri bekler */
+          const v = pay[p][a] ? Math.max(-DEVIR_AY, Math.min(DEVIR_AY, plan[p][a], dv)) : 0;
+          hedefN[p][a] = plan[p][a] - v;
+          dv -= v;
+          hA[p][a] = hedefN[p][a] - yz[p][a];
+        }
+        M.hT[p] += hA[p][a];
+      }
+      if (acik >= A) devir[p] = dv;
+    }
+    Object.assign(M, { plan, hedefN, hA, devir, acik, yzN: yz });
+    /* gün türleri (cumartesi, tatil, hafta içi): pazar listesinde olmayan hafta içinde daha çok nöbet tutar; payı da o oranda büyür */
+    const s = () => new Float64Array(P);
     M.hH = s();
     M.hC = s();
     M.hB = s();
-    M.hW = Array.from({ length: M.P }, () => new Float64Array(7));
-    M.hA = Array.from({ length: M.P }, () => new Float64Array(M.ayAd.length));
-    for (let d = M.ilk; d <= M.sonI; d++) {
-      const U = [];
-      for (let p = 0; p < M.P; p++) if (!(M.K[p][d] & (K_IZIN | K_YOK))) U.push(p);
-      const pay = U.length ? M.gerek[d] / U.length : 0;
+    M.hW = cizelge(P, 7);
+    const pzPay = cizelge(P, A),
+      gun = cizelge(P, A);
+    for (let d = ilk; d <= sonI; d++) {
+      const a = ay[d];
+      if (w[d] !== 6) {
+        for (let p = 0; p < P; p++) if (musait(M, p, d)) gun[p][a]++;
+        continue;
+      }
+      let U = S.filter(p => musait(M, p, d) && !M.PY[p][a]);
+      if (!U.length) U = S.filter(p => musait(M, p, d));
       for (const p of U) {
-        M.hT[p] += pay;
-        M.hA[p][M.ay[d]] += pay;
-        M.hW[p][M.w[d]] += pay;
-        if (M.w[d] >= 5) M.hH[p] += pay;
-        if (M.w[d] === 5) M.hC[p] += pay;
-        if (M.tat[d] && M.w[d] !== 6) M.hB[p] += pay;
+        M.hW[p][6] += 1 / U.length;
+        M.hH[p] += 1 / U.length;
+        pzPay[p][a] += (yzSayilan(M, d) >= 0 ? 2 : 1) / U.length;
+      }
+    }
+    const agirlik = (p, d, a) => (musait(M, p, d) && gun[p][a] ? Math.max(0.5, (a < acik ? pay[p][a] : hedefN[p][a]) - pzPay[p][a]) / gun[p][a] : 0);
+    for (let d = ilk; d <= sonI; d++) {
+      if (w[d] === 6) continue;
+      const a = ay[d];
+      let t = 0;
+      for (const p of S) t += agirlik(p, d, a);
+      if (!t) continue;
+      for (const p of S) {
+        const x = (M.gerek[d] * agirlik(p, d, a)) / t;
+        M.hW[p][w[d]] += x;
+        if (w[d] === 5) {
+          M.hH[p] += x;
+          M.hC[p] += x;
+        }
+        if (M.tat[d]) M.hB[p] += x;
       }
     }
   }
@@ -249,7 +389,7 @@ const NM = (() => {
           }
           if (M.PZ[p][d] - M.PZ[p][son] > 0) {
             yum += ARA_YZ(g);
-            if (g <= IZIN_GUN) zor += Z_IZIN6;
+            if (izinKisa(M, p, son, d)) zor += Z_IZIN6;
           }
           else if (g > 4 && M.PI[p][d] - M.PI[p][son] > 0) yum += 0;
           else yum += g < 8 ? ARA[g] : 7 + (g - 7) * 5;
@@ -312,40 +452,89 @@ const NM = (() => {
     };
   };
 
-  /* ---------- pazar sırası ---------- */
-  function pazarla(M, d0, d1) {
-    /* pazar geçmişi bilinmeyen (yeni gelen, uzun izinden dönen) sıranın sonuna bir kez eklenir, sonra herkes gibi döner */
-    const sonTek = new Float64Array(M.P).fill(d0 - 1);
+  /* ---------- pazar sırası ----------
+     G günlerindeki boş pazarlara kim yazılacak: sıra en uzun süredir pazar tek çalışmamış kişidedir. Sırayı bozmadan (aynı ay içinde
+     yer değiştirerek) taleplere uyan dizilişler aranır; maliyeti en düşük birkaçı döner: [{ m, L: [[pazar, kişi, gönülsüz]] }].
+     ist[p][d]: p'nin d günü için bekleyen talebinin önemi + 1 (0: talep yok) */
+  const PZ_SIRA = 100, // sırada bir kişi atlamak
+    PZ_ISTEK = [0, 150, 300, 900, 5000, 5000], // istenen pazara yazmak (mazeretsiz … yıllık izin, süren izin)
+    PZ_PZT = [0, 40, 60, 120, 400, 400], // pazartesiyi isteyene pazar yazmak: nöbet istenen günün sabahı biter
+    PZ_HAK = 600, // ertesi pazar izinde: 6 günlük hak boşa gider
+    PZ_YOK = 1e4, // pazar listesinden çıkmış kişi (yalnız başka kimse yoksa)
+    PZ_BOS = 1e6;
+  function pazarPlan(M, G, ist, n) {
+    /* pazar geçmişi bilinmeyen: yeni gelen, ekibe katıldığı ayın başında pazar tutmuş gibi sıraya girer; uzun süredir tutmamış olan
+       (listeye dönen) başa geçer. Dayanak kurulan aya göre kaymamalı: kaysaydı yeni gelen her ay sona atılır, sıra hiç gelmezdi */
+    const d0 = G[0],
+      sonTek = new Float64Array(M.P);
     M.V.kisiler.forEach((k, p) => {
       const t = (M.V.sonTek || {})[k.key];
-      if (t) sonTek[p] = no(t) - M.n0;
+      sonTek[p] = t ? no(t) - M.n0 : k.ilk ? no(k.ilk + "-01") - M.n0 - 1 : -1e6;
     });
     for (let d = 0; d < d0; d++) {
       const s = solo(M, d);
       if (s >= 0) sonTek[s] = d;
     }
-    for (let d = d0; d <= d1; d++) {
-      if (M.w[d] !== 6) continue;
-      let s = solo(M, d);
-      if (s < 0 && !kisiSay(M, d)) {
-        const once = solo(M, d - 7),
-          S = [...Array(M.P).keys()].sort((a, b) => (sonTek[a] === sonTek[b] ? a - b : sonTek[a] - sonTek[b]));
-        const uygun = (p, kati) =>
-          p !== once &&
-          M.Z[d] !== p &&
-          !(d + 7 < M.N && M.L[p][d + 7]) &&
-          !(M.K[p][d] & (K_IZIN | K_BOS | K_YOK)) &&
-          !(M.A[p][d - 1] && (M.L[p][d - 1] || d - 1 <= M.don)) &&
-          !(d + 1 < M.N && M.L[p][d + 1]) &&
-          /* bir sonraki pazar izindeyse "yazılı-gelmez" haftası boşa gider; o hafta sonu elle yerleştirilmiş nöbeti varsa
-             izni bozulur: önce başkası denenir */
-          !(kati && d + 7 + YZ_SON < M.N && (M.K[p][d + 7] & (K_IZIN | K_YOK) || [YZ_BAS, 0, YZ_SON].some(k => M.L[p][d + 7 + k])));
-        s = S.find(p => uygun(p, true)) ?? S.find(p => uygun(p, false)) ?? -1;
-        if (s >= 0) M.A[s][d] = 1;
+    const PZ = G.filter(d => M.w[d] === 6),
+      istek = (p, d) => (ist && d < M.N ? ist[p][d] : 0),
+      sabit = (p, d) => d >= 0 && d < M.N && M.A[p][d] && (M.L[p][d] || d <= M.don || d > M.sonI),
+      yok = (p, d) => d < M.N && !!(M.K[p][d] & (K_IZIN | K_YOK)),
+      EN = [];
+    const ara = (i, once, m, L) => {
+      if (EN.length >= n && m >= EN[EN.length - 1].m) return;
+      if (i === PZ.length) {
+        EN.push({ m, L });
+        EN.sort((a, b) => a.m - b.m);
+        if (EN.length > n) EN.pop();
+        return;
       }
-      if (s >= 0) sonTek[s] = d;
-      if (d + 7 < M.N) M.Z[d + 7] = s;
-    }
+      const d = PZ[i],
+        var_ = solo(M, d);
+      /* elle yerleştirilmiş pazar: yerinde kalır, sırayı ilerletir */
+      if (var_ >= 0 || kisiSay(M, d)) {
+        const e = var_ >= 0 ? sonTek[var_] : 0;
+        if (var_ >= 0) sonTek[var_] = d;
+        ara(i + 1, var_, m, L);
+        if (var_ >= 0) sonTek[var_] = e;
+        return;
+      }
+      const uygun = p =>
+          p !== once &&
+          (i ? true : M.Z[d] !== p) &&
+          !(M.K[p][d] & (K_IZIN | K_BOS | K_YOK)) &&
+          !sabit(p, d - 1) &&
+          !sabit(p, d + 1) &&
+          !sabit(p, d + 7),
+        S = [...Array(M.P).keys()].filter(uygun).sort((a, b) => sonTek[a] - sonTek[b] || a - b),
+        katil = S.filter(p => !M.PY[p][M.ay[d]]),
+        aday = (katil.length ? katil : S).map((p, sira) => [
+          p,
+          sira * PZ_SIRA +
+            (katil.length ? 0 : PZ_YOK) +
+            PZ_ISTEK[istek(p, d)] +
+            PZ_PZT[istek(p, d + 1)] +
+            /* bir sonraki pazar izindeyse "yazılı-gelmez" haftası boşa gider; o hafta sonu elle yerleştirilmiş nöbeti varsa izni bozulur */
+            (yok(p, d + 7) || istek(p, d + 7) > 3 ? PZ_HAK : 0) +
+            ([YZ_BAS, YZ_SON].some(k => sabit(p, d + 7 + k)) ? PZ_HAK : 0) -
+            /* 6 günlük boşluğu zaten istediği günlere denk gelsin */
+            [YZ_BAS, 0, YZ_SON].reduce((t, k) => t + (istek(p, d + 7 + k) && istek(p, d + 7 + k) < 4 ? 30 : 0), 0)
+        ]);
+      if (!aday.length) return ara(i + 1, -1, m + PZ_BOS, [...L, [d, -1, false]]);
+      aday.sort((a, b) => a[1] - b[1]);
+      for (const [p, f] of aday) {
+        const e = sonTek[p];
+        sonTek[p] = d;
+        ara(i + 1, p, m + f, [...L, [d, p, !katil.length]]);
+        sonTek[p] = e;
+      }
+    };
+    ara(0, solo(M, d0 - 1 - ((M.w[d0 - 1] + 1) % 7)), 0, []);
+    return EN;
+  }
+  /* pazar dizilişini listeye işler: çalışan, ertesi pazar yazılı-gelmez olur */
+  function pazarIsle(M, G, L) {
+    for (const [d, p] of L) if (p >= 0) M.A[p][d] = 1;
+    for (const d of G) if (M.w[d] === 6 && d + 7 < M.N) M.Z[d + 7] = solo(M, d);
     araKur(M);
   }
   /* ---------- eksik yerleri doldur ---------- */
@@ -422,7 +611,7 @@ const NM = (() => {
     /* ardışık iki nöbet arası: art arda cezası + aralık maliyeti */
     const cift = (x, y) => {
       const g = y - x;
-      return (g === 1 ? Z_ARD * ZOR : 0) + (PZ[y] - PZ[x] > 0 ? ARA_YZ(g) + (g <= IZIN_GUN ? Z_IZIN6 * ZOR : 0) : g > 4 && PI[y] - PI[x] > 0 ? 0 : g < 8 ? ARA[g] : 7 + (g - 7) * 5);
+      return (g === 1 ? Z_ARD * ZOR : 0) + (PZ[y] - PZ[x] > 0 ? ARA_YZ(g) + (izinKisa(M, p, x, y) ? Z_IZIN6 * ZOR : 0) : g > 4 && PI[y] - PI[x] > 0 ? 0 : g < 8 ? ARA[g] : 7 + (g - 7) * 5);
     };
     /* ay geçişindeki gün aşırının ardından ikinci gün aşırı: x, x+2, x+4 nöbetleri */
     const uclu = x => (x >= 0 && ay[x] !== ay[x + 2] && lim[ay[x + 2]] + esnek <= 2 ? ZOR : 0);
@@ -557,21 +746,256 @@ const NM = (() => {
   }
   const gunL = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
-  /* ---------- sıfırdan liste: don'dan sonraki, kilitli olmayan her şey yeniden kurulur ---------- */
-  function uret(V, o) {
-    const M = kur(V),
-      d0 = Math.max(M.ilk, M.don + 1),
-      G = gunL(d0, M.sonI);
-    for (const d of G) {
-      for (let p = 0; p < M.P; p++) if (!M.L[p][d]) M.A[p][d] = 0;
-      /* yazılı-gelmez kişi eski kayıttan değil kuraldan gelir */
-      if (M.w[d] === 6) M.Z[d] = d - 7 >= d0 ? -1 : solo(M, d - 7) >= 0 ? solo(M, d - 7) : M.Z[d];
+  /* ---------- ayın listesi ----------
+     V.son ayın son günüdür; don'dan sonraki, kilitli olmayan her şey yeniden kurulur. T: {
+       istek: [{ key, t, kod, sinif, devam }]  talepler (sinif: 3 yıllık izin, 2 önemli mazeret, 1 diğer mazeret, 0 mazeretsiz ·
+              devam: önceki ay başlamış iznin süren bölümü, en önce yerleştirilir)
+       sira:  siraPuani() çıktısı · zorla: { "key|t": "kabul" | "red" } listeyi kuranın elle verdiği kararlar }
+     Dönen: { M, karar: [{ key, t, kod, k, neden, gun, kim, elle, sigan }], pazar: [{ t, key, gonulsuz }], ihlal }
+     sigan: bölünmeden sığmayan yıllık iznin sığan en uzun parçası [ilk gün, son gün] (öneri) */
+  const PLAN_SAY = 4, // denenecek pazar dizilişi
+    PLAN_FARK = 2 * PZ_SIRA, // en iyi dizilişten bu kadar pahalısı denenmez: önce pazar sırası gelir
+    SAPMA = [1, 1, 2, 2, 2]; // talep, kimsenin sayısını hedeften bundan fazla ayırmamalı (önemine göre)
+  const sapma = M => {
+    let en = 0;
+    for (let p = 0; p < M.P; p++) {
+      const n = new Float64Array(M.ayAd.length);
+      for (let d = M.ilk; d <= M.sonI; d++) n[M.ay[d]] += M.A[p][d];
+      for (let a = M.acik; a < M.ayAd.length; a++) en = Math.max(en, Math.abs(n[a] - M.hA[p][a]));
     }
-    pazarla(M, d0, M.sonI);
-    doldur(M, G);
-    tavla(M, G, { adim: (o && o.adim) || 1500000, T0: 120, T1: 1, tohumNo: (o && o.tohumNo) || 7 });
-    ardisikAc(M, G);
-    return M;
+    return en;
+  };
+  /* talep sırası (aynı önemdekiler arasında; yıllık izin ve boş gün ayrı tutulur):
+       1) bu ay henüz günü kabul edilmemiş olan 2) son kararında sırası başkasına gitmiş olan (c) 3) en uzun süredir günü kabul edilmemiş
+       olan (son: kaç ay önce) 4) son 12 ayda daha az günü kabul edilmiş olan (puan, eskidikçe hafifler).
+     Böylece bu ay günü kabul edilen, gelecek ay çakışmada sırayı ötekine bırakır. maz: son 3 ayın kaçında mazeretle boş gün aldı.
+     G: [{ key, t, k: "kabul" | "red", c: çakışmada kaybetti, izin, maz }] · ay: kurulacak ay */
+  const SIRA_AY = 12,
+    SIRA_ESKI = 0.75,
+    MAZ_AY = 3;
+  const ayNo = a => +a.slice(0, 4) * 12 + +a.slice(5, 7);
+  function siraPuani(G, ay) {
+    const o = {},
+      M = new Set(),
+      yeni = () => ({ c: 0, son: 99, puan: 0, karar: 99 });
+    for (const g of G) {
+      const f = ayNo(ay) - ayNo(g.t);
+      if (f < 0 || f > SIRA_AY) continue;
+      const k = (o[g.key] = o[g.key] || { izin: yeni(), bos: yeni(), maz: 0, ay: { izin: 0, bos: 0 } }),
+        tur = g.izin ? "izin" : "bos",
+        x = k[tur];
+      if (!f) {
+        if (g.k === "kabul") k.ay[tur]++;
+        continue;
+      }
+      if (f < x.karar) Object.assign(x, { karar: f, c: 0 });
+      if (g.k === "red") {
+        if (g.c && f === x.karar) x.c = 1;
+        continue;
+      }
+      x.son = Math.min(x.son, f);
+      x.puan += SIRA_ESKI ** (f - 1);
+      if (g.maz && f <= MAZ_AY && !M.has(g.key + f)) {
+        M.add(g.key + f);
+        k.maz++;
+      }
+    }
+    return o;
+  }
+  function aylik(V, T, o) {
+    const { istek = [], sira = {}, zorla = {} } = T || {},
+      M0 = kur(V),
+      /* tam eşitlikte sıra her ay bir kişi kayar */
+      kayma = p => (p + ayNo(V.son)) % M0.P,
+      istekSay = p => istek.reduce((n, x) => n + (M0.ix.get(x.key) === p ? 1 : 0), 0),
+      rakip = b => istek.reduce((n, x) => n + (M0.ix.get(x.key) !== b.p && b.D.includes(no(x.t) - M0.n0) ? 1 : 0), 0),
+      d0 = Math.max(M0.ilk, M0.don + 1),
+      G = gunL(d0, M0.sonI),
+      karar = [],
+      adim = (o && o.adim) || 300000;
+    for (const d of G) for (let p = 0; p < M0.P; p++) if (!M0.L[p][d]) M0.A[p][d] = 0;
+    /* yazılı-gelmez kişi eski kayıttan değil kuraldan gelir */
+    for (let d = d0; d < M0.N; d++) if (M0.w[d] === 6 && d - 7 <= M0.sonI) M0.Z[d] = d - 7 >= d0 ? -1 : solo(M0, d - 7) >= 0 ? solo(M0, d - 7) : M0.Z[d];
+    /* yeni kurulan günlerde izinler yine tamdır */
+    M0.R.fill(IZIN_GUN, d0);
+    for (const a of M0.AK) a.fill(0, d0);
+    araKur(M0);
+    if (!G.length) return { M: M0, karar, pazar: [], ihlal: [] };
+
+    /* talepler: aynı kişinin aynı türden art arda günleri bir birimdir. Yıllık izin bölünmez; ötekiler sığmazsa gün gün denenir */
+    const B = [];
+    for (const x of [...istek].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.t < b.t ? -1 : 1))) {
+      const p = M0.ix.get(x.key),
+        d = no(x.t) - M0.n0,
+        z = zorla[x.key + "|" + x.t] || "";
+      if (p === undefined || !(d >= d0 && d <= M0.sonI)) continue;
+      const s = B[B.length - 1];
+      if (s && s.p === p && s.kod === x.kod && s.z === z && s.D[s.D.length - 1] === d - 1) s.D.push(d);
+      else {
+        const izin = x.sinif === 3;
+        /* art arda mazeret bildirenin önceliği her ay bir basamak iner: mazeret sırayı sürekli ezmesin */
+        B.push({ p, D: [d], kod: x.kod, sinif: izin ? (x.devam ? 4 : 3) : Math.max(0, x.sinif - ((sira[x.key] || {}).maz || 0)), z, izin });
+      }
+    }
+    const yaz = (L, b, k, ek) => b.D.forEach(d => L.push({ key: V.kisiler[b.p].key, t: tarih(M0.n0 + d), kod: b.kod, k, ...ek })),
+      kapat = (M, b) => {
+        for (const d of b.D) M.K[b.p][d] |= b.izin ? K_IZIN : K_BOS;
+        arifeKur(M, b.p);
+        if (b.izin) araKur(M);
+      };
+    for (const b of B) if (b.z === "red") yaz(karar, b, "red", { neden: "elle", elle: true });
+    const elle = B.filter(b => b.z === "kabul"),
+      bekleyen = B.filter(b => !b.z);
+    /* listeyi kuranın elle kabul ettiği günler kayıtlı izin gibi baştan kapalıdır; kural dışılık doğarsa denetimde görünür */
+    for (const b of elle) {
+      kapat(M0, b);
+      for (const d of b.D) if (M0.A[b.p][d]) M0.A[b.p][d] = M0.L[b.p][d] = 0;
+      yaz(karar, b, "kabul", { neden: "elle", elle: true });
+    }
+    const ist = Array.from({ length: M0.P }, () => new Uint8Array(M0.N));
+    for (const b of bekleyen) for (const d of b.D) ist[b.p][d] = b.sinif + 1;
+    /* sonraki ayın şimdiden istenen izinleri: ayın son pazarını çalışanın hakkı boşa gitmesin */
+    for (let p = 0; p < M0.P; p++) for (let d = M0.sonI + 1; d < M0.N; d++) if (M0.I[p][d]) ist[p][d] = 1;
+
+    /* birini listeye sığdır: günü kapat, çevresini yeniden dağıt. Kural ihlali artmaz ve kimsenin sayısı fazla sapmazsa yeni liste döner */
+    const DENE = [[11, 60, 25000], [23, 300, 40000], [35, 800, 70000]];
+    /* b kabul edilirse günlerden birinde nöbete yetecek kişi kalmıyor mu (m: hangi nedenle kapalı olanlar sayılır) */
+    const yetmez = (X, b, m) => b.D.some(d => !X.A.some((a, q) => q !== b.p && a[d] && X.L[q][d]) && X.K.reduce((n, K, q) => n + (q !== b.p && !(K[d] & m) ? 1 : 0), 0) < X.gerek[d]);
+    const sigdir = (X, b, z0, tol) => {
+      if (yetmez(X, b, K_IZIN | K_BOS | K_ARA | K_YOK)) return null;
+      const bosalan = b.D.filter(d => X.A[b.p][d]);
+      for (const [tn, T0, n] of DENE) {
+        const Y = kopyala(X);
+        for (const d of bosalan) Y.A[b.p][d] = 0;
+        kapat(Y, b);
+        doldur(Y, bosalan);
+        tavla(Y, G, { adim: n, T0, T1: 1, tohumNo: tn });
+        ardisikAc(Y, G);
+        if (zorSay(Y) <= z0 && sapma(Y) <= tol) return Y;
+        if (!bosalan.length && !b.izin) break;
+      }
+      return null;
+    };
+    /* b neden sığmadı: o gün çalışabilecek kaç kişi kalıyor, kimler kapalı */
+    const neden = (X, b, kabul) => {
+      for (const d of b.D) if (solo(X, d) === b.p) return { neden: "pazar", gun: tarih(X.n0 + d) };
+      for (const d of b.D) if (X.A[b.p][d] && X.L[b.p][d]) return { neden: "kilit", gun: tarih(X.n0 + d) };
+      for (const d of b.D) {
+        const kim = [...Array(X.P).keys()].filter(q => q !== b.p && X.K[q][d]);
+        if (X.P - 1 - kim.length < X.gerek[d] + 1) return { neden: "kisi", gun: tarih(X.n0 + d), kim: kim.map(q => V.kisiler[q].key) };
+      }
+      const ayni = [...new Set(kabul.filter(k => k.p !== b.p && k.D.some(d => b.D.some(e => Math.abs(d - e) < 2))).map(k => V.kisiler[k.p].key))];
+      return ayni.length ? { neden: "sira", kim: ayni } : { neden: "kural" };
+    };
+    const dagit = L => {
+      let X = kopyala(M0),
+        en = null;
+      pazarIsle(X, G, L);
+      for (const [tn, T0] of [[7, 120], [17, 400], [27, 900]]) {
+        const Y = kopyala(X);
+        doldur(Y, G);
+        tavla(Y, G, { adim: 60000, T0, T1: 1, tohumNo: tn });
+        ardisikAc(Y, G);
+        const z = zorSay(Y);
+        if (!en || z < en.z) en = { Y, z };
+        if (!z) break;
+      }
+      X = en.Y;
+      const z0 = en.z,
+        K = [],
+        kabul = [],
+        kalan = [],
+        /* pazar sırası nasıl dizilirse dizilsin karşılanamayacak ret: başka diziliş denemek boşuna */
+        caresiz = new Set(),
+        buAy = {},
+        puan = b => {
+          const tur = b.izin ? "izin" : "bos",
+            k = sira[V.kisiler[b.p].key],
+            x = (k && k[tur]) || { c: 0, son: 99, puan: 0 };
+          return [((k && k.ay[tur]) || 0) + (buAy[b.p + tur] || 0), -x.c, -x.son, x.puan, istekSay(b.p), kayma(b.p)];
+        },
+        /* önem → siraPuani sırası → bu ay daha az gün isteyen → her ay kayan sıra; kişinin kendi günlerinde en çok istenen önce */
+        once = (a, b) => {
+          if (a.sinif !== b.sinif) return b.sinif - a.sinif;
+          if (a.p === b.p) return rakip(b) - rakip(a) || a.D[0] - b.D[0];
+          const x = puan(a),
+            y = puan(b);
+          for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - y[i]) > 1e-9) return x[i] - y[i];
+          return a.p - b.p;
+        };
+      let Q = bekleyen.slice();
+      while (Q.length) {
+        Q.sort(once);
+        const b = Q.shift(),
+          engel = b.D.some(d => (X.A[b.p][d] && (X.L[b.p][d] || X.w[d] === 6)) || 0),
+          /* başkasının kabulüyle oluşmuş sapma, sonrakilerin reddine gerekçe olmaz */
+          Y = engel ? null : sigdir(X, b, z0, Math.max(sapma(X), SAPMA[b.sinif]));
+        if (Y) {
+          X = Y;
+          kabul.push(b);
+          const tur = b.p + (b.izin ? "izin" : "bos");
+          buAy[tur] = (buAy[tur] || 0) + b.D.length;
+          yaz(K, b, "kabul", {});
+        } else if (b.D.length > 1 && !b.izin) Q.push(...b.D.map(d => ({ ...b, D: [d] })));
+        else {
+          yaz(K, b, "red", neden(X, b, kabul));
+          if (yetmez(X, b, K_IZIN | K_BOS | K_YOK)) caresiz.add(b);
+          else caresiz.add(null);
+          if (b.izin) kalan.push(b);
+        }
+      }
+      /* karşılaştırma: kural ihlali, gönülsüz pazar, sonra önem sırasıyla kabul edilen günler */
+      const gun = c => kabul.reduce((t, b) => t + (Math.min(3, b.sinif) === c ? b.D.length : 0), 0);
+      return { X, K, kalan, z0, olcu: [z0, L.filter(x => x[2] || x[1] < 0).length, -gun(3), -gun(2), -gun(1), -gun(0)], tam: !z0 && !caresiz.has(null) };
+    };
+    const PL = pazarPlan(M0, G, ist, PLAN_SAY);
+    let en = null;
+    for (const { m, L } of PL) {
+      if (en && m > PL[0].m + PLAN_FARK) break;
+      const r = dagit(L);
+      const f = en ? r.olcu.reduce((t, x, i) => t || x - en.r.olcu[i], 0) : -1;
+      if (f < 0) en = { r, L };
+      if (en.r.tam) break;
+    }
+    const { r, L } = en;
+    /* bölünmeden sığmayan yıllık izin: sonundan ya da başından en az kırpılarak sığan parçası öneri olarak döner */
+    for (const b of r.kalan)
+      for (let k = 1, D = null; !D && k < Math.min(5, b.D.length); k++) {
+        D = [b.D.slice(0, -k), b.D.slice(k)].find(D => !D.some(d => r.X.A[b.p][d] && (r.X.L[b.p][d] || r.X.w[d] === 6)) && sigdir(r.X, { ...b, D }, r.z0, Math.max(sapma(r.X), SAPMA[b.sinif])));
+        if (D) for (const x of r.K) if (x.key === V.kisiler[b.p].key && x.k === "red" && b.D.includes(no(x.t) - M0.n0)) x.sigan = [tarih(M0.n0 + D[0]), tarih(M0.n0 + D[D.length - 1])];
+      }
+    /* kabul edilen günler artık kapalı: kalan denge (aralık, hafta sonu, tatil, hafta içi) uzun aramayla iyileştirilir */
+    tavla(r.X, G, { adim, T0: 120, T1: 1, tohumNo: 7 });
+    ardisikAc(r.X, G);
+    araKur(r.X);
+    const t = d => tarih(M0.n0 + d),
+      key = p => (p >= 0 ? V.kisiler[p].key : null);
+    return { M: r.X, karar: [...karar, ...r.K].sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0)), pazar: L.map(([d, p, g]) => ({ t: t(d), key: key(p), gonulsuz: g })), ihlal: denetle(r.X, d0) };
+  }
+  /* bas–son aralığını ay ay, talepsiz kurar (testler için; uygulama aylik ile her ayı ayrı kurar) */
+  function uret(V, o) {
+    const ayS = a => tarih(no((a.slice(5) === "12" ? +a.slice(0, 4) + 1 + "-01" : a.slice(0, 5) + String(+a.slice(5) + 1).padStart(2, "0")) + "-01") - 1),
+      kl = new Set((V.kilit || []).map(x => x.join("|"))),
+      don = V.don || tarih(no(V.bas) - 1),
+      nb = {},
+      yz = {};
+    for (const [t, L] of Object.entries(V.nb || {})) {
+      const K = t <= don ? L : L.filter(k => kl.has(k + "|" + t));
+      if (K.length) nb[t] = K;
+    }
+    for (const [t, k] of Object.entries(V.yz || {})) if (t <= don) yz[t] = k;
+    for (let a = tarih(no(don) + 1).slice(0, 7), b = don; b < V.son; ) {
+      const son = ayS(a) < V.son ? ayS(a) : V.son,
+        D = duz(aylik({ ...V, son, don: b, nb, yz }, null, o).M);
+      for (const t of Object.keys(D))
+        if (t > b) {
+          nb[t] = D[t].nb;
+          if (D[t].yz) yz[t] = D[t].yz;
+        }
+      b = son;
+      a = tarih(no(son) + 1).slice(0, 7);
+    }
+    return kur({ ...V, nb, yz, don });
   }
 
   /* ---------- denetim: listedeki kural ihlalleri ---------- */
@@ -753,19 +1177,23 @@ const NM = (() => {
         araKur(X);
         if (uygun(X, L.flatMap(x => [x - 7, x, x + 7]).filter(x => x > X.don && x <= X.sonI))) S.push({ X, L, m: maliyet(X) + hakKaybi(X) + L.reduce((a, x) => a + (solo(X, x) < 0 ? 0 : hucreF(M, M.A, solo(X, x), x, 0)), 0) });
       };
-    for (let q = 0; q < M.P; q++) {
-      if (q === p || M.A[q][s] || M.K[q][s] & ~K_ARA) continue;
-      const X = kopyala(M);
-      if (p >= 0) X.A[p][s] = 0;
-      X.A[q][s] = 1;
-      if (s + 7 < X.N) X.Z[s + 7] = q;
-      ekle(X, [s]);
+    /* pazar listesinden çıkmış kişi yalnız başka seçenek yoksa */
+    for (const py of [0, 1]) {
+      if (py && S.length) break;
+      for (let q = 0; q < M.P; q++) {
+        if (q === p || M.A[q][s] || M.K[q][s] & ~K_ARA || M.PY[q][M.ay[s]] !== py) continue;
+        const X = kopyala(M);
+        if (p >= 0) X.A[p][s] = 0;
+        X.A[q][s] = 1;
+        if (s + 7 < X.N) X.Z[s + 7] = q;
+        ekle(X, [s]);
+      }
     }
     if (p >= 0)
       for (let s2 = s - 56; s2 <= s + 56; s2 += 7) {
         if (s2 === s || s2 <= M.don || s2 < M.ilk || s2 > M.sonI) continue;
         const q = solo(M, s2);
-        if (q < 0 || q === p || M.L[q][s2] || M.K[q][s] & ~K_ARA || M.K[p][s2] & ~K_ARA) continue;
+        if (q < 0 || q === p || M.L[q][s2] || M.K[q][s] & ~K_ARA || M.K[p][s2] & ~K_ARA || M.PY[p][M.ay[s2]]) continue;
         const X = kopyala(M);
         X.A[p][s] = 0;
         X.A[q][s] = 1;
@@ -798,14 +1226,15 @@ const NM = (() => {
 
   /* ---------- boş gün talebi: günler kişiye kapatılır, liste en az değişiklikle yeniden şekillenir ----------
      Önce kurallar aynen denenir; olmuyorsa gün aşırı sınırı bir artırılarak denenir (istisna → yönetici onayı gerekir).
-     Başkalarının elle yerleştirilmiş nöbetleri yerinde kalır. */
-  function talep(M0, key, gunler) {
+     Başkalarının elle yerleştirilmiş nöbetleri yerinde kalır. izin: gunler içindeki yıllık izin günleri (payı da azaltır) */
+  function talep(M0, key, gunler, izin) {
     const p = M0.ix.get(key);
     if (p === undefined) return { ok: false, neden: "Kişi nöbet grubunda değil." };
     const G = gunler.map(t => no(t) - M0.n0).filter(d => d > M0.don && d >= M0.ilk && d <= M0.sonI);
     const baz = kopyala(M0);
-    for (const d of G) baz.K[p][d] |= K_BOS;
+    for (const d of G) baz.K[p][d] |= (izin || []).includes(tarih(d + M0.n0)) ? K_IZIN : K_BOS;
     arifeKur(baz, p);
+    araKur(baz);
     const isler = G.filter(d => M0.A[p][d]);
     if (!isler.length) return sonuc(M0, baz);
     /* kişinin o günkü nöbeti elle yerleştirilmiş olsa da onay daha yeni bir karardır: yalnız bu nöbetlerin kilidi kalkar */
@@ -986,13 +1415,13 @@ const NM = (() => {
   /* ---------- özet: kişi başı sayılar ---------- */
   function ozet(M) {
     return M.V.kisiler.map((k, p) => {
-      const o = { key: k.key, ad: k.ad, n: 0, cmt: 0, paz: 0, tat: 0, yz: 0, ga: 0, ara: 0, aylar: {}, pay: Math.round(M.hT[p] * 10) / 10 };
+      const o = { key: k.key, ad: k.ad, n: 0, cmt: 0, paz: 0, tat: 0, yz: 0, ga: 0, ara: 0, aylar: {}, say: 0, plan: M.plan[p].reduce((a, x) => a + x, 0), devir: M.devir[p], hedef: M.acik < M.ayAd.length ? M.hedefN[p][M.acik] : 0 };
       let son = -1,
         as = 0,
         an = 0;
       for (let d = 0; d < M.N; d++) {
         const ic = d >= M.ilk && d <= M.sonI;
-        if (ic && M.Z[d] === p) o.yz++;
+        if (ic && M.w[d] === 6 && yzSayilan(M, d) === p) o.yz++;
         if (!M.A[p][d]) continue;
         if (ic) {
           o.n++;
@@ -1010,6 +1439,19 @@ const NM = (() => {
         son = d;
       }
       o.ara = an ? as / an : 0;
+      o.say = o.n + o.yz;
+      return o;
+    });
+  }
+  /* yıllık dağılım: kişi başı ay ay plan (yazılacak sayı), sayılan (nöbet + yazılı-gelmez pazar) ve devir. Açık ayın hedefi devri içerir */
+  function dagilim(M) {
+    return M.V.kisiler.map((k, p) => {
+      const o = { key: k.key, ad: k.ad, devir: M.devir[p], aylar: {} },
+        nb = new Float64Array(M.ayAd.length);
+      for (let d = M.ilk; d <= M.sonI; d++) nb[M.ay[d]] += M.A[p][d];
+      M.ayAd.forEach((a, i) => {
+        if (a >= M.V.bas.slice(0, 7) && a <= M.V.son.slice(0, 7)) o.aylar[a] = { plan: M.plan[p][i], hedef: M.hedefN[p][i], nb: nb[i], yz: M.yzN[p][i], say: nb[i] + M.yzN[p][i], acik: i >= M.acik };
+      });
       return o;
     });
   }
@@ -1019,12 +1461,12 @@ const NM = (() => {
     for (let d = M.ilk; d <= M.sonI; d++)
       o[tarih(M.n0 + d)] = {
         nb: M.V.kisiler.filter((_, p) => M.A[p][d]).map(k => k.key),
-        yz: M.Z[d] >= 0 ? M.V.kisiler[M.Z[d]].key : null
+        yz: M.Z[d] >= 0 && !M.A[M.Z[d]][d] ? M.V.kisiler[M.Z[d]].key : null
       };
     return o;
   }
   /* yalnız test: artımlı maliyetin tam hesapla eşitliği */
-  const ic = { maliyet1, sayac, cevir, kopyala };
-  return { IZIN_GUN, YZ_BAS, YZ_SON, ic, kur, uret, denetle, talep, elle, onar, fark, ozet, duz, maliyet, no, tarih, hg };
+  const ic = { maliyet1, sayac, cevir, kopyala, pazarPlan, sapma, zorSay };
+  return { IZIN_GUN, YZ_BAS, YZ_SON, ic, kur, aylik, siraPuani, dagilim, uret, denetle, talep, elle, onar, fark, ozet, duz, maliyet, no, tarih, hg };
 })();
 if (typeof module !== "undefined") module.exports = NM;

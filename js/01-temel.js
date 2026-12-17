@@ -28,6 +28,7 @@ const S = {
   ekG: new Map(),
   ndL: new Map(),
   ntL: new Map(),
+  ayL: new Map(), // kurulmuş aylar (nobetAy)
   ekA: {},
   kulO: false,
   kulErr: "",
@@ -267,6 +268,9 @@ function kulH(u) {
   return { is: M[0], kisi: M[1], pn: M[0] !== "yok" ? "gor" : "yok", yon: M[2], ky: !!M[3], alt: {} };
 }
 const kulYon = u => !!u && kulH(u).ky;
+/* BT yöneticisi: yöneticinin ve nöbet sorumlusunun bütün yetkileri. araclar/bt-yonetici.mjs ile verilir; ekrandan kaldırılamaz.
+   Sunucuda ayrı bir rol değildir: yetki/liste.yon içindedir. Kendi talebini o da onaylayamaz */
+const kulBt = u => !!u && u.bt === true && kulYon(u);
 /* kullanıcı listesi (giris/ayar.kul); yöneticide bağlı Gmail ya da telefon (eposta) ve "henüz kaydolmadı" (bekliyor) baglanti koleksiyonundan eklenir */
 function kulL() {
   const K = Array.isArray(S.giris && S.giris.kul) ? S.giris.kul : [];
